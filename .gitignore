@@ -1,2 +1,21 @@
-.gradle/*
+# Gradle / build
+.gradle/
 build/
+bin/
+*.class
+
+# Logs de ejecución de JaCaMo
+log/
+*.log
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
