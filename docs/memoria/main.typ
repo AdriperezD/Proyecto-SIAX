@@ -24,7 +24,7 @@
 
 #include "capitulos/00_resumen.typ"
 
-#outline(title: "Índice", depth: 3, indent: auto)
+#outline(title: "Índice", depth: 2, indent: auto)
 
 #include "capitulos/01_introduccion.typ"
 #include "capitulos/02_fundamentacion.typ"
