@@ -96,9 +96,6 @@ jar {
         include '**/*.jcm'
         exclude 'test'
     }
-    from (project.buildDir.absolutePath + '/classes') {
-        include '**/*'
-    }
 
     manifest {
         attributes 'Main-Class': 'jacamo.infra.JaCaMoLauncher'
@@ -130,9 +127,6 @@ shadowJar {
         include '**/*.jcm'
         include '*.properties'
         exclude 'test'
-    }
-    from (project.buildDir.absolutePath + '/classes') {
-        include '**/*'
     }
     from (project.buildDir.absolutePath + '/jcm') {
         include '**/*'
