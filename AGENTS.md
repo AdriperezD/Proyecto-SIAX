@@ -70,9 +70,9 @@ The value of the project is a fair comparison between strategies. Preserve these
 
 Every contribution must be validated before it is reported as done:
 
-- `./gradlew compileJava`: compiles artifacts, model classes and internal actions.
-- `./gradlew test`: runs the JUnit tests in `src/test/java/`.
-- `./gradlew testJaCaMo`: runs the agent tests in `src/test/agt/`.
+- `./gradlew build`: compiles artifacts, model classes and internal actions, runs all tests and packages the jar.
+- `./gradlew test`: runs the JUnit tests in `src/test/java/`, followed by the agent tests.
+- `./gradlew testJaCaMo`: runs only the agent tests in `src/test/agt/` (tester agents that include `tester_agent.asl`). Use `--info` to see each test result.
 - `./gradlew run`: launches `main.jcm`. It opens the MAS console window and does not terminate by itself; stop only the process you started.
 - `typst compile docs/memoria/main.typ`: compiles the report when it changes.
 
