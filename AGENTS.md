@@ -22,17 +22,19 @@ These instructions apply to the whole repository. Keep changes focused on the re
 
 The repository follows the standard JaCaMo project layout plus the report:
 
-- `proyecto.jcm`: MAS definition (agents, workspaces, artifacts, organisation).
+- `main.jcm`: MAS definition (agents, workspaces, artifacts, organisation).
 - `src/agt/`: Jason agents (`.asl`).
-- `src/env/`: CArtAgO artifacts (Java).
-- `src/int/`: Jason internal actions (Java), where the coalition structure generation algorithms live.
+- `src/env/rescate/`: Java code of the environment, split into packages:
+  - `rescate.modelo`: domain model (units, focos, coalitions and the feasibility check).
+  - `rescate.env`: CArtAgO artifacts.
+  - `rescate.reparto`: payoff division criteria and core check.
+- `src/int/rescate/csg/`: coalition structure generation algorithms, exposed as Jason internal actions of the coordinator. They are Java code but belong to the agent, not to the environment, so they live outside `src/env/`.
 - `src/org/`: Moise organisational specification (`.xml`).
-- `src/test/`: JaCaMo unit tests (`tests.jcm` and tester agents in `src/test/agt/`).
+- `src/test/java/`: JUnit 5 tests of the Java code, mirroring the main packages.
+- `src/test/agt/` and `src/test/tests.jcm`: JaCaMo agent tests.
 - `docs/memoria/`: Typst report (`main.typ`, `plantilla.typ`, `capitulos/`, `figuras/`, `referencias.bib`).
 
 If there are doubts about the correctness of the structure, keep in mind that commit `e3daf76`, made by the developer, was right: anything that follows the rational evolution of that commit's structure is fine.
-
-The files `sample_agent.asl`, `example/Counter.java`, the placeholder `org.xml` and `test-sample.asl` come from the JaCaMo template and are meant to be replaced.
 
 ## Design Map
 
@@ -68,9 +70,10 @@ The value of the project is a fair comparison between strategies. Preserve these
 
 Every contribution must be validated before it is reported as done:
 
-- `./gradlew build -x test`: compiles artifacts and internal actions.
-- `./gradlew test`: runs the JaCaMo unit tests in `src/test/agt/`.
-- `./gradlew run`: launches `proyecto.jcm`. It opens the MAS console window and does not terminate by itself; stop only the process you started.
+- `./gradlew compileJava`: compiles artifacts, model classes and internal actions.
+- `./gradlew test`: runs the JUnit tests in `src/test/java/`.
+- `./gradlew testJaCaMo`: runs the agent tests in `src/test/agt/`.
+- `./gradlew run`: launches `main.jcm`. It opens the MAS console window and does not terminate by itself; stop only the process you started.
 - `typst compile docs/memoria/main.typ`: compiles the report when it changes.
 
 The validation must show:
