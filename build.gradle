@@ -141,71 +141,21 @@ shadowJar {
 }
 
 
-task testJaCaMo {
+// Ejecuta los tests de agentes (src/test/tests.jcm). El test_manager de Jason termina
+// con código de salida 1 si algún test falla, lo que hace fallar la tarea.
+task testJaCaMo (type: JavaExec, dependsOn: 'classes') {
+    group       ' JaCaMo'
     description 'runs JaCaMo unit tests'
-    def errorOnTests = false
-    outputs.upToDateWhen { false } // disable cache
+    outputs.upToDateWhen { false }
 
-    doFirst {
-        try {
-            javaexec {
-                mainClass = 'jacamo.infra.JaCaMoLauncher'
-                if (gradle.startParameter.logLevel.toString().equals("DEBUG")) {
-                    args = ['src/test/tests.jcm', '--log-conf', '$jason/templates/console-debug-logging.properties']
-                } else if (gradle.startParameter.logLevel.toString().equals("INFO")) {
-                    args = ['src/test/tests.jcm', '--log-conf', '$jason/templates/console-info-logging.properties']
-                } else {
-                    args = ['src/test/tests.jcm', '--log-conf', '$jason/templates/console-lifecycle-logging.properties']
-                }
-                classpath sourceSets.main.runtimeClasspath
+    def nivel = gradle.startParameter.logLevel
+    def plantillaLog = nivel == LogLevel.DEBUG ? 'debug' : (nivel == LogLevel.INFO ? 'info' : 'lifecycle')
 
-                errorOutput = new ByteArrayOutputStream()
-                standardOutput = new ByteArrayOutputStream()
-
-                ext.stdout = {
-                    return standardOutput.toString()
-                }
-                ext.errout = {
-                    return errorOutput.toString()
-                }
-            }
-        } catch (Exception e) {
-            errorOnTests = true
-        }
-    }
-
-    doLast {
-        def styler = 'black red green yellow blue magenta cyan white'
-            .split().toList().withIndex(30)
-            .collectEntries { key, val -> [(key) : { "\033[${val}m${it}\033[0m" }] }
-
-        def std = stdout()
-        std.splitEachLine('\n') { String line ->
-            line = line.replace("TESTING","${styler['yellow']('TESTING')}")
-            line = line.replace("PASSED","${styler['green']('PASSED')}")
-            line = line.replace("FAILED","${styler['red']('FAILED')}")
-            line = line.replace("TODO","${styler['magenta']('TODO')}")
-            line = line.replace("LAUNCHING","${styler['blue']('LAUNCHING')}")
-            println line
-        }
-
-        def err = errout()
-        err.splitEachLine('\n') { String line ->
-            line = line.replace("TESTING","${styler['yellow']('TESTING')}")
-            line = line.replace("PASSED","${styler['green']('PASSED')}")
-            line = line.replace("FAILED","${styler['red']('FAILED')}")
-            line = line.replace("TODO","${styler['magenta']('TODO')}")
-            line = line.replace("LAUNCHING","${styler['blue']('LAUNCHING')}")
-            println line
-        }
-
-        if (errorOnTests) {
-            throw new GradleException('JaCaMo unit tests: ERROR!')
-        }
-    }
+    mainClass = 'jacamo.infra.JaCaMoLauncher'
+    args = ['src/test/tests.jcm', '--log-conf', '$jason/templates/console-' + plantillaLog + '-logging.properties']
+    classpath sourceSets.main.runtimeClasspath
 }
-// Desactivado: testJaCaMo usa APIs eliminadas en Gradle 9. Reactivar cuando se adapte y haya tests de agentes.
-// tasks.test.finalizedBy testJaCaMo
+tasks.test.finalizedBy testJaCaMo
 
 clean {
     delete 'bin'
