@@ -30,6 +30,11 @@
 #include "capitulos/02_fundamentacion.typ"
 #include "capitulos/03_estado_del_arte.typ"
 #include "capitulos/04_diseno.typ"
+#include "capitulos/05_implementacion.typ"
+#include "capitulos/06_escenarios.typ"
+#include "capitulos/07_resultados.typ"
+#include "capitulos/08_discusion.typ"
+#include "capitulos/09_conclusiones.typ"
 
 // Ajustes del formato IEEE para que coincida con la versión del grupo
 #show bibliography: it => {
@@ -47,4 +52,7 @@
 #counter(heading).update(0)
 #set heading(numbering: num-anexo, supplement: "Anexo")
 
-#include "capitulos/A_glosario.typ"
+#include "capitulos/A_codigo.typ"
+#include "capitulos/B_diagramas.typ"
+#include "capitulos/C_experimentos.typ"
+#include "capitulos/D_manual.typ"
