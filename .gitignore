@@ -31,3 +31,6 @@ Thumbs.db
 .DocumentRevisions-V100
 .VolumeIcon.icns
 Icon?
+
+# Memoria compilada (se genera con typst)
+docs/memoria/main.pdf
