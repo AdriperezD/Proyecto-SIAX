@@ -1,7 +1,9 @@
 package rescate.modelo;
 
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Foco de emergencia (eq-foco): requisitos mínimos {@code req} por especialidad, ubicación
@@ -43,6 +45,17 @@ public record Foco(String id, double[] req, Posicion loc, double dl, double w) {
     /** Componente req_(t,e). */
     public double requisito(Especialidad e) {
         return req[e.ordinal()];
+    }
+
+    /** Especialidades con requisito positivo, las únicas que aparecen en una coalición minimal. */
+    public Set<Especialidad> especialidadesRequeridas() {
+        Set<Especialidad> requeridas = EnumSet.noneOf(Especialidad.class);
+        for (Especialidad e : Especialidad.values()) {
+            if (requisito(e) > 0) {
+                requeridas.add(e);
+            }
+        }
+        return requeridas;
     }
 
     @Override
