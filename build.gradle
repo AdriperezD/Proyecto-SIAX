@@ -72,7 +72,9 @@ task run (type: JavaExec, dependsOn: 'classes') {
         mkdir 'log'
     }
     mainClass = 'jacamo.infra.JaCaMoLauncher'
-    args 'main.jcm'
+    // Log en la terminal en lugar de la ventana MASConsoleGUI de Jason, que se interbloquea
+    // con los clientes de accesibilidad de macOS porque modifica Swing fuera del EDT.
+    args 'main.jcm', '--log-conf', '$jason/templates/console-info-logging.properties'
     // Reenvía los parámetros -P... pasados a Gradle como propiedades del sistema rescate.*
     def parametros = ['estrategia', 'semilla', 'unidades', 'focos']
     parametros.each { p ->
