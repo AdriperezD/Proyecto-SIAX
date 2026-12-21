@@ -1,0 +1,56 @@
+package rescate.env;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.Properties;
+
+import org.junit.jupiter.api.Test;
+
+class ConfiguracionTest {
+
+    private static Properties propiedades(String... claveValor) {
+        Properties p = new Properties();
+        for (int i = 0; i < claveValor.length; i += 2) {
+            p.setProperty("rescate." + claveValor[i], claveValor[i + 1]);
+        }
+        return p;
+    }
+
+    @Test
+    void vorazEsCentralizada() {
+        assertEquals("centralizada", Configuracion.leer(propiedades("estrategia", "voraz")).variante());
+    }
+
+    @Test
+    void contractNetEsDescentralizada() {
+        assertEquals("descentralizada", Configuracion.leer(propiedades("estrategia", "contract_net")).variante());
+    }
+
+    @Test
+    void sinParametrosUsaLosValoresPorDefecto() {
+        assertEquals(new Configuracion.Parametros("voraz", "centralizada", 1, 8, 3),
+                Configuracion.leer(propiedades()));
+    }
+
+    @Test
+    void rechazaEstrategiaDesconocida() {
+        assertThrows(IllegalArgumentException.class,
+                () -> Configuracion.leer(propiedades("estrategia", "desconocida")));
+    }
+
+    @Test
+    void rechazaUnidadesMenoresQueUno() {
+        assertThrows(IllegalArgumentException.class, () -> Configuracion.leer(propiedades("unidades", "0")));
+    }
+
+    @Test
+    void rechazaFocosMenoresQueUno() {
+        assertThrows(IllegalArgumentException.class, () -> Configuracion.leer(propiedades("focos", "0")));
+    }
+
+    @Test
+    void rechazaNumeroMalEscrito() {
+        assertThrows(IllegalArgumentException.class, () -> Configuracion.leer(propiedades("semilla", "siete")));
+    }
+}
