@@ -10,9 +10,10 @@
        focus(Id);
        !leer_configuracion.
 
+// Termina con código de salida 1 para que un script de experimentos detecte el fallo.
 +!leer_configuracion : error_config(M)
     <- .print("Configuración no válida: ", M);
-       .stopMAS.
+       .stopMAS(0, 1).
 
 +!leer_configuracion
     :  variante(V) & estrategia(E) & semilla(S) & unidades(U) & focos(F)
