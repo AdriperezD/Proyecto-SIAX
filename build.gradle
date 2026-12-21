@@ -73,6 +73,11 @@ task run (type: JavaExec, dependsOn: 'classes') {
     }
     mainClass = 'jacamo.infra.JaCaMoLauncher'
     args 'main.jcm'
+    // Reenvía los parámetros -P... pasados a Gradle como propiedades del sistema rescate.*
+    def parametros = ['estrategia', 'semilla', 'unidades', 'focos']
+    parametros.each { p ->
+        if (project.hasProperty(p)) systemProperty "rescate.$p", project.property(p)
+    }
     // jvmArgs '-Xss15m'
     classpath sourceSets.main.runtimeClasspath
 }
