@@ -6,6 +6,12 @@
     septiembre 26, 2026 - 14:28:01
 */
 
-mas main {   
+mas main {
+
+    agent lanzador : lanzador.asl
+
+    workspace zona {
+        artifact config : rescate.env.Configuracion
+    }
 
 }
