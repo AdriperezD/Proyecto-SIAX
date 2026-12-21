@@ -40,6 +40,14 @@ class ConfiguracionTest {
     }
 
     @Test
+    void elMensajeDeEstrategiaDesconocidaListaLasValidasEnOrdenFijo() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> Configuracion.leer(propiedades("estrategia", "desconocida")));
+        assertEquals("estrategia desconocida: desconocida; válidas: "
+                + "[aleatoria, contract_net, exhaustiva, idp, ip_anytime, voraz]", e.getMessage());
+    }
+
+    @Test
     void rechazaUnidadesMenoresQueUno() {
         assertThrows(IllegalArgumentException.class, () -> Configuracion.leer(propiedades("unidades", "0")));
     }
