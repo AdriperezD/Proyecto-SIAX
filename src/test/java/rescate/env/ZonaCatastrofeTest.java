@@ -7,10 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import rescate.modelo.Foco;
 import rescate.modelo.Unidad;
 
 class ZonaCatastrofeTest {
@@ -71,6 +73,30 @@ class ZonaCatastrofeTest {
             velocidades.add(u.vel());
         }
         assertEquals(Set.of(1.0, 2.0, 3.0), velocidades);
+    }
+
+    @Test
+    void laMismaSemillaGeneraLosMismosFocos() {
+        assertEquals(ZonaCatastrofe.generarFocos(30, 1, 0, new Random(7)),
+                ZonaCatastrofe.generarFocos(30, 1, 0, new Random(7)));
+        assertNotEquals(ZonaCatastrofe.generarFocos(30, 1, 0, new Random(7)),
+                ZonaCatastrofe.generarFocos(30, 1, 0, new Random(8)));
+    }
+
+    @Test
+    void losFocosRespetanLosRangosYNumeranDesdeElPrimero() {
+        List<Foco> focos = ZonaCatastrofe.generarFocos(100, 4, 50, new Random(3));
+        assertEquals("t4", focos.get(0).id());
+        assertEquals("t103", focos.get(99).id());
+        for (Foco f : focos) {
+            int requeridas = f.especialidadesRequeridas().size();
+            assertTrue(requeridas >= ZonaCatastrofe.REQUERIDAS_MINIMAS
+                    && requeridas <= ZonaCatastrofe.REQUERIDAS_MAXIMAS, f.toString());
+            assertTrue(f.loc().x() >= 0 && f.loc().x() < ZonaCatastrofe.LADO, f.toString());
+            assertTrue(f.loc().y() >= 0 && f.loc().y() < ZonaCatastrofe.LADO, f.toString());
+            assertTrue(f.dl() >= 50 + ZonaCatastrofe.HOLGURA_MINIMA
+                    && f.dl() <= 50 + ZonaCatastrofe.HOLGURA_MAXIMA, f.toString());
+        }
     }
 
     @Test

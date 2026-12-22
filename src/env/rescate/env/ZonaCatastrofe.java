@@ -1,21 +1,37 @@
 package rescate.env;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 import cartago.Artifact;
+import cartago.ArtifactConfig;
+import cartago.ArtifactId;
 import cartago.LINK;
+import cartago.OPERATION;
 import cartago.ObsProperty;
 import cartago.OpFeedbackParam;
+import cartago.OperationException;
 import jason.asSyntax.Atom;
 import rescate.modelo.Especialidad;
+import rescate.modelo.Foco;
 import rescate.modelo.Posicion;
 import rescate.modelo.Unidad;
 
 /**
  * Zona de catástrofe: cuadrícula de {@link #LADO} x {@link #LADO} casillas, instante actual de
- * simulación y estado de las unidades de rescate, que genera a partir de la semilla de la ejecución.
+ * simulación, unidades de rescate y focos, que genera a partir de la semilla de la ejecución.
+ *
+ * <p>El tiempo es discreto y avanza de uno en uno, cuando todas las unidades han terminado sus acciones
+ * en el instante actual. Así el resultado no depende del orden en que se ejecuten los agentes. Como los
+ * plazos dl_t son enteros, que una unidad llegue en el primer instante entero posterior a su llegada
+ * teórica no cambia si llega en plazo (eq-llegada).
  */
 public class ZonaCatastrofe extends Artifact {
 
@@ -33,16 +49,129 @@ public class ZonaCatastrofe extends Artifact {
     public static final int SECUNDARIA_MINIMA = 0;
     public static final int SECUNDARIA_MAXIMA = 2;
 
+    /** Rango [mínimo, máximo] del número de especialidades que requiere un foco. */
+    public static final int REQUERIDAS_MINIMAS = 2;
+    public static final int REQUERIDAS_MAXIMAS = 3;
+
+    /**
+     * Rango [mínimo, máximo] del requisito en cada especialidad requerida. Con un máximo mayor, las
+     * coaliciones minimales de una ronda de 25 unidades y 30 focos pueden no caber en memoria.
+     */
+    public static final int REQUISITO_MINIMO = 1;
+    public static final int REQUISITO_MAXIMO = 3;
+
+    /** Rango [mínimo, máximo] de la holgura entre la aparición de un foco y su plazo dl_t. */
+    public static final int HOLGURA_MINIMA = 5;
+    public static final int HOLGURA_MAXIMA = 20;
+
+    /** Rango [mínimo, máximo] del valor w_t de un foco. */
+    public static final int VALOR_MINIMO = 1;
+    public static final int VALOR_MAXIMO = 10;
+
+    /** Desplazamiento de una unidad hacia {@code destino}, iniciado en el instante {@code salida}. */
+    private record Viaje(Posicion origen, Posicion destino, double salida) {}
+
+    /** Tareas de los focos activos, por id de foco. */
+    private final Map<String, ArtifactId> tareas = new LinkedHashMap<>();
+    /** Viajes en curso, por id de unidad. */
+    private final Map<String, Viaje> viajes = new HashMap<>();
+    /** Unidades que ya han terminado sus acciones en el instante actual. */
+    private final Set<String> terminadas = new HashSet<>();
+    private int numeroUnidades;
+    private int focosGenerados;
+    private Random azarFocos;
+
     /**
      * Publica {@code dimensiones(Ancho, Alto)}, {@code instante(Tau)} y, por cada unidad,
      * {@code unidad(Id, Cap, X, Y, Vel)}.
      */
     void init(int semilla, int unidades) {
+        numeroUnidades = unidades;
+        // Los focos usan su propia secuencia para no depender del número de unidades. Se niega la
+        // semilla porque con la misma secuencia focos y unidades estarían correlacionados.
+        azarFocos = new Random(~(long) semilla);
         defineObsProperty("dimensiones", LADO, LADO);
         defineObsProperty("instante", 0.0);
         for (Unidad u : generarUnidades(unidades, semilla)) {
             defineObsProperty("unidad", new Atom(u.id()), u.cap(), u.pos().x(), u.pos().y(), u.vel());
         }
+    }
+
+    /**
+     * Genera {@code n} focos nuevos en el instante actual. Por cada uno crea su artefacto {@link Tarea},
+     * con el id del foco como nombre, y publica {@code foco_activo(Id)}.
+     */
+    @OPERATION
+    void generarFocos(int n) throws OperationException {
+        for (Foco f : generarFocos(n, focosGenerados + 1, instante(), azarFocos)) {
+            Object[] req = new Object[Especialidad.K];
+            for (Especialidad e : Especialidad.values()) {
+                req[e.ordinal()] = f.requisito(e);
+            }
+            tareas.put(f.id(), makeArtifact(f.id(), Tarea.class.getName(),
+                    new ArtifactConfig(f.id(), req, f.loc().x(), f.loc().y(), f.dl(), f.w(), getId())));
+            defineObsProperty("foco_activo", new Atom(f.id()));
+        }
+        focosGenerados += n;
+    }
+
+    /** Pone en camino a la unidad {@code id} hacia la casilla (x, y); se mueve al avanzar el tiempo. */
+    @OPERATION
+    void moverUnidad(String id, int x, int y) {
+        if (x < 0 || x >= LADO || y < 0 || y >= LADO) {
+            failed("destino fuera de la cuadrícula: (" + x + ", " + y + ")");
+        }
+        viajes.put(id, new Viaje(unidad(id).pos(), new Posicion(x, y), instante()));
+    }
+
+    /**
+     * Indica que la unidad {@code id} ha terminado sus acciones en el instante actual. Cuando lo han
+     * indicado todas, el tiempo avanza una unidad: caducan los focos vencidos, se mueven las unidades en
+     * camino y se publica el nuevo {@code instante(Tau)}.
+     */
+    @OPERATION
+    void avanzarTiempo(String id) throws OperationException {
+        unidad(id);
+        terminadas.add(id);
+        if (terminadas.size() < numeroUnidades) {
+            return;
+        }
+        terminadas.clear();
+        double tau = instante() + 1;
+        // Se recorre una copia porque cada tarea que caduca invoca cerrarFoco.
+        for (ArtifactId tarea : List.copyOf(tareas.values())) {
+            execLinkedOp(tarea, "caducar", tau);
+        }
+        // El movimiento y el instante se publican juntos, sin operaciones enlazadas entre medias.
+        for (var i = viajes.entrySet().iterator(); i.hasNext();) {
+            var entrada = i.next();
+            Viaje v = entrada.getValue();
+            Unidad u = unidad(entrada.getKey());
+            Posicion pos = v.origen().avanzar(v.destino(), (int) (u.vel() * (tau - v.salida())));
+            propiedadUnidad(u.id()).updateValues(new Atom(u.id()), u.cap(), pos.x(), pos.y(), u.vel());
+            if (pos.equals(v.destino())) {
+                i.remove();
+            }
+        }
+        getObsProperty("instante").updateValue(tau);
+    }
+
+    private double instante() {
+        return getObsProperty("instante").doubleValue();
+    }
+
+    private ObsProperty propiedadUnidad(String id) {
+        ObsProperty u = getObsPropertyByTemplate("unidad", new Atom(id), null, null, null, null);
+        if (u == null) {
+            failed("unidad desconocida: " + id);
+        }
+        return u;
+    }
+
+    /** Estado actual de la unidad {@code id}, o hace fallar la operación si no existe. */
+    private Unidad unidad(String id) {
+        ObsProperty u = propiedadUnidad(id);
+        return new Unidad(id, (int[]) u.getValue(1), new Posicion(u.intValue(2), u.intValue(3)), u.doubleValue(4));
     }
 
     /**
@@ -53,14 +182,9 @@ public class ZonaCatastrofe extends Artifact {
     void consultarUnidades(List<String> ids, OpFeedbackParam<Double> tau, OpFeedbackParam<List<Unidad>> unidades) {
         List<Unidad> encontradas = new ArrayList<>(ids.size());
         for (String id : ids) {
-            ObsProperty u = getObsPropertyByTemplate("unidad", new Atom(id), null, null, null, null);
-            if (u == null) {
-                failed("unidad desconocida: " + id);
-            }
-            encontradas.add(new Unidad(id, (int[]) u.getValue(1),
-                    new Posicion(u.intValue(2), u.intValue(3)), u.doubleValue(4)));
+            encontradas.add(unidad(id));
         }
-        tau.set(getObsProperty("instante").doubleValue());
+        tau.set(instante());
         unidades.set(encontradas);
     }
 
@@ -70,6 +194,7 @@ public class ZonaCatastrofe extends Artifact {
      */
     @LINK
     void cerrarFoco(String id) {
+        tareas.remove(id);
         if (hasObsPropertyByTemplate("foco_activo", new Atom(id))) {
             removeObsPropertyByTemplate("foco_activo", new Atom(id));
         }
@@ -103,5 +228,32 @@ public class ZonaCatastrofe extends Artifact {
             unidades.add(new Unidad("u" + i, cap, pos, vel));
         }
         return unidades;
+    }
+
+    /**
+     * Genera {@code n} focos (eq-foco) que aparecen en {@code tau}, con ids consecutivos a partir de
+     * {@code t<primero>}. Cada uno requiere entre REQUERIDAS_MINIMAS y REQUERIDAS_MAXIMAS especialidades
+     * distintas; el requisito de cada una, la ubicación, la holgura del plazo y el valor son enteros
+     * uniformes en sus rangos. No se garantiza que exista una coalición factible para cada foco.
+     */
+    public static List<Foco> generarFocos(int n, int primero, double tau, Random azar) {
+        if (n < 1) {
+            throw new IllegalArgumentException("n debe ser >= 1: " + n);
+        }
+        List<Foco> focos = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) {
+            List<Especialidad> especialidades = new ArrayList<>(List.of(Especialidad.values()));
+            Collections.shuffle(especialidades, azar);
+            double[] req = new double[Especialidad.K];
+            int requeridas = azar.nextInt(REQUERIDAS_MINIMAS, REQUERIDAS_MAXIMAS + 1);
+            for (Especialidad e : especialidades.subList(0, requeridas)) {
+                req[e.ordinal()] = azar.nextInt(REQUISITO_MINIMO, REQUISITO_MAXIMO + 1);
+            }
+            Posicion loc = new Posicion(azar.nextInt(LADO), azar.nextInt(LADO));
+            double dl = tau + azar.nextInt(HOLGURA_MINIMA, HOLGURA_MAXIMA + 1);
+            double w = azar.nextInt(VALOR_MINIMO, VALOR_MAXIMO + 1);
+            focos.add(new Foco("t" + (primero + i), req, loc, dl, w));
+        }
+        return focos;
     }
 }
