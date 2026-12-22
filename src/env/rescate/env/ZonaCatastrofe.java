@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.Random;
 
 import cartago.Artifact;
+import cartago.LINK;
+import cartago.ObsProperty;
+import cartago.OpFeedbackParam;
 import jason.asSyntax.Atom;
 import rescate.modelo.Especialidad;
 import rescate.modelo.Posicion;
@@ -39,6 +42,36 @@ public class ZonaCatastrofe extends Artifact {
         defineObsProperty("instante", 0.0);
         for (Unidad u : generarUnidades(unidades, semilla)) {
             defineObsProperty("unidad", new Atom(u.id()), u.cap(), u.pos().x(), u.pos().y(), u.vel());
+        }
+    }
+
+    /**
+     * Devuelve a otro artefacto el instante actual y el estado de las unidades {@code ids}, en el mismo
+     * orden. Falla si alguna no existe.
+     */
+    @LINK
+    void consultarUnidades(List<String> ids, OpFeedbackParam<Double> tau, OpFeedbackParam<List<Unidad>> unidades) {
+        List<Unidad> encontradas = new ArrayList<>(ids.size());
+        for (String id : ids) {
+            ObsProperty u = getObsPropertyByTemplate("unidad", new Atom(id), null, null, null, null);
+            if (u == null) {
+                failed("unidad desconocida: " + id);
+            }
+            encontradas.add(new Unidad(id, (int[]) u.getValue(1),
+                    new Posicion(u.intValue(2), u.intValue(3)), u.doubleValue(4)));
+        }
+        tau.set(getObsProperty("instante").doubleValue());
+        unidades.set(encontradas);
+    }
+
+    /**
+     * Retira la propiedad {@code foco_activo(Id)}. La invoca la tarea del foco al resolverse o caducar;
+     * no tiene efecto si la zona no lo tiene publicado.
+     */
+    @LINK
+    void cerrarFoco(String id) {
+        if (hasObsPropertyByTemplate("foco_activo", new Atom(id))) {
+            removeObsPropertyByTemplate("foco_activo", new Atom(id));
         }
     }
 
