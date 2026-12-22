@@ -18,10 +18,35 @@
 +!leer_configuracion
     :  variante(V) & estrategia(E) & semilla(S) & unidades(U) & focos(F)
     <- .print("Variante: ", V, ", estrategia: ", E, ", semilla: ", S, ", unidades: ", U, ", focos: ", F);
-       makeArtifact(zona_catastrofe, "rescate.env.ZonaCatastrofe", [S, U], _).
-       // Aquí irá la creación del resto de artefactos y de los agentes según la variante.
+       makeArtifact(zona_catastrofe, "rescate.env.ZonaCatastrofe", [S, U], Zona);
+       focus(Zona);
+       generarFocos(F);
+       for (foco_activo(T)) {
+           lookupArtifact(T, Tarea);
+           focus(Tarea);
+       };
+       !crear_agentes(V).
 
 // Las propiedades observables aún no se han percibido: espera y reintenta.
 +!leer_configuracion
     <- .wait(50);
        !leer_configuracion.
+
+// El coordinador se crea primero porque las unidades le escriben nada más arrancar.
++!crear_agentes(centralizada)
+    <- .create_agent(centro_coordinacion, "centro_coordinacion.asl");
+       for (unidad(I, _, _, _, _)) {
+           .create_agent(I, "unidad_centralizada.asl");
+       }.
++!crear_agentes(V)
+    <- .print("Variante no implementada: ", V);
+       .stopMAS(0, 1).
+
+// La ejecución termina cuando no queda ningún foco activo.
+-foco_activo(_) : not foco_activo(_) & not terminada
+    <- +terminada;
+       // El estado final lo publica otro artefacto, así que puede percibirse un poco después.
+       .wait(not estado(_, pendiente) & not estado(_, asignado));
+       .findall([T, E], estado(T, E), Estados);
+       .print("Ronda terminada: ", Estados);
+       .stopMAS.
