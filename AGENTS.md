@@ -73,7 +73,7 @@ Every contribution must be validated before it is reported as done:
 - `./gradlew build`: compiles artifacts, model classes and internal actions, runs all tests and packages the jar.
 - `./gradlew test`: runs the JUnit tests in `src/test/java/`, followed by the agent tests.
 - `./gradlew testJaCaMo`: runs only the agent tests in `src/test/agt/` (tester agents that include `tester_agent.asl`). Use `--info` to see each test result.
-- `./gradlew run`: launches `main.jcm`, logging to the terminal (not the MAS console window, whose Swing code deadlocks with macOS accessibility clients). With a valid configuration it does not terminate by itself; stop only the process you started.
+- `./gradlew run`: launches `main.jcm`, logging to the terminal (not the MAS console window, whose Swing code deadlocks with macOS accessibility clients). It terminates by itself when no foco is active (exit code 0), or with exit code 1 on an error or an unimplemented strategy or variant.
 - `typst compile docs/memoria/main.typ`: compiles the report when it changes.
 
 The validation must show:
