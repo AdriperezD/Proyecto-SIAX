@@ -79,7 +79,8 @@ public class Tarea extends Artifact {
     /**
      * Atiende el foco con los miembros presentes de la coalición asignada, que pueden ser menos que los
      * asignados si alguno ha fallado, y actualiza el estado según {@link #trasAtender}. Falla si el
-     * foco no está asignado o si algún miembro no figura con ese rol en la coalición asignada.
+     * foco no está asignado, si algún miembro no figura con ese rol en la coalición asignada o si
+     * alguno no ha llegado todavía a la casilla del foco.
      */
     @OPERATION
     void atender(Object[] coalicion) throws OperationException {
@@ -88,6 +89,9 @@ public class Tarea extends Artifact {
         for (AgenteConRol m : c.coalicion().miembros()) {
             if (!estaAsignado(m)) {
                 failed(m.unidad().id() + " no está asignada al foco " + foco.id() + " como " + m.rol().rol());
+            }
+            if (!m.unidad().pos().equals(foco.loc())) {
+                failed(m.unidad().id() + " no ha llegado al foco " + foco.id());
             }
         }
         cambiarEstado(trasAtender(c.coalicion(), foco, c.tau()));

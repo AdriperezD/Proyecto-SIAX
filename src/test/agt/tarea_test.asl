@@ -37,6 +37,13 @@
        !assert_true(estado(t3, asignado)).
 
 @[test]
++!test_no_se_atiende_hasta_haber_llegado_al_foco
+    <- !crear_tarea(t5, [1, 0, 0, 0, 0], T);
+       asignar([[u2, sanitario]])[artifact_id(T)];
+       !falla_atender([[u2, sanitario]], T);
+       !assert_true(estado(t5, asignado)).
+
+@[test]
 +!test_rechaza_coaliciones_no_validas
     <- !crear_tarea(t4, [1, 0, 0, 0, 0], T);
        !falla_atender([[u1, sanitario]], T);
