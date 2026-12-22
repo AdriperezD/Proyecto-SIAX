@@ -17,8 +17,9 @@
 
 +!leer_configuracion
     :  variante(V) & estrategia(E) & semilla(S) & unidades(U) & focos(F)
-    <- .print("Variante: ", V, ", estrategia: ", E, ", semilla: ", S, ", unidades: ", U, ", focos: ", F).
-       // Aquí irá la creación de artefactos y agentes según la variante.
+    <- .print("Variante: ", V, ", estrategia: ", E, ", semilla: ", S, ", unidades: ", U, ", focos: ", F);
+       makeArtifact(zona_catastrofe, "rescate.env.ZonaCatastrofe", [S, U], _).
+       // Aquí irá la creación del resto de artefactos y de los agentes según la variante.
 
 // Las propiedades observables aún no se han percibido: espera y reintenta.
 +!leer_configuracion
