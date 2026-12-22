@@ -17,7 +17,7 @@ La variante se deduce de la estrategia introducida en los parámetros. Una estra
                         │
 main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, variante, semilla, reparto[*]...
                 └─► agente lanzador
-                        │ crea ZonaCatastrofe(semilla), Recolector y CalculadoraReparto[*]
+                        │ crea ZonaCatastrofe(semilla), Recolector y CalculadoraShapley[*]
                         │ crea agentes SEGÚN LA VARIANTE:
                         │   centralizada    → coordinador + unidades con unidad_centralizada.asl
                         │   descentralizada →               unidades con unidad_descentralizada.asl
@@ -34,12 +34,12 @@ main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, var
        achieve adoptar_rol(Foco, Rol)   ◄── PUNTO DE CONVERGENCIA 1 (formación → ejecución)
                         │  (a partir de aquí todo es unidad_comun.asl)
                         ▼
-       desplazarse → atender(Foco, Rol) en ZonaCatastrofe (Factibilidad común)
+       desplazarse → el líder invoca atender(Coalicion) en la Tarea del foco (Factibilidad común)
                         ▼
        resuelto(Foco) ──► responsable de la coalición [*]
                           (coordinador en la centralizada, iniciador en la descentralizada)
                         ▼
-       reparto.asl: repartir(Foco, Coalicion, Criterio) en CalculadoraReparto [*]
+       reparto.asl: repartir(Foco, Coalicion, Criterio) en CalculadoraShapley [*]
                         │  ◄── PUNTO DE CONVERGENCIA 2 (mismo plan en las dos variantes)
                         ├──► pagos + núcleo ──► registrarReparto en Recolector
                         └──► tell pago(Foco, Cantidad) a cada miembro
