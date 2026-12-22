@@ -1,5 +1,6 @@
-// Comprueba las operaciones del artefacto Tarea enlazado con ZonaCatastrofe. Toda unidad generada
-// aporta entre 1 y 5 en cualquier rol, y los focos se sitúan en la casilla de u1.
+// Comprueba las operaciones del artefacto Tarea enlazado con ZonaCatastrofe. Los focos
+// se sitúan en la casilla de u1. Con la semilla 1, u1, u2 y u3 pueden ser sanitario y bombero, y u2 no
+// está en la casilla de u1.
 
 { include("tester_agent.asl") }
 
@@ -49,7 +50,7 @@
 // Cada test usa su propia zona, porque se ejecutan a la vez en el mismo workspace.
 +!crear_tarea(Id, Req, T)
     <- .concat("zona_", Id, NombreZona);
-       makeArtifact(NombreZona, "rescate.env.ZonaCatastrofe", [7, 3], Zona);
+       makeArtifact(NombreZona, "rescate.env.ZonaCatastrofe", [1, 3], Zona);
        focus(Zona);
        ?unidad(u1, _, X, Y, _);
        makeArtifact(Id, "rescate.env.Tarea", [Id, Req, X, Y, 1000, 6.5, Zona], T);

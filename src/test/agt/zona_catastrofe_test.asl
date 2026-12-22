@@ -12,11 +12,11 @@
        !assert_equals(3, N);
        ?unidad(u1, Cap, X, Y, Vel);
        !assert_equals(5, .length(Cap));
-       // Una especialidad principal en [4, 5] y el resto en [1, 2].
+       // Una especialidad principal en [4, 5] y el resto en [0, 2].
        .max(Cap, Principal);
        .min(Cap, Secundaria);
        !assert_between(Principal, 4, 5);
-       !assert_between(Secundaria, 1, 2);
+       !assert_between(Secundaria, 0, 2);
        .count(.member(C, Cap) & C >= 4, Principales);
        !assert_equals(1, Principales);
        !assert_between(X, 0, 19);

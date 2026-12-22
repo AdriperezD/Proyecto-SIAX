@@ -5,14 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
-import rescate.modelo.Especialidad;
 import rescate.modelo.Unidad;
 
 class ZonaCatastrofeTest {
@@ -34,7 +32,7 @@ class ZonaCatastrofeTest {
     }
 
     @Test
-    void cadaUnidadDestacaEnUnaEspecialidadYPuedeDesempenarTodas() {
+    void cadaUnidadDestacaEnUnaEspecialidad() {
         for (Unidad u : ZonaCatastrofe.generarUnidades(100, 3)) {
             int principales = 0;
             for (int c : u.cap()) {
@@ -46,8 +44,16 @@ class ZonaCatastrofeTest {
                 }
             }
             assertEquals(1, principales, u.toString());
-            assertEquals(EnumSet.allOf(Especialidad.class), u.roles(), u.toString());
         }
+    }
+
+    @Test
+    void hayUnidadesEspecializadasYPolivalentes() {
+        Set<Integer> numeroDeRoles = new HashSet<>();
+        for (Unidad u : ZonaCatastrofe.generarUnidades(1000, 3)) {
+            numeroDeRoles.add(u.roles().size());
+        }
+        assertEquals(Set.of(1, 2, 3, 4, 5), numeroDeRoles);
     }
 
     @Test

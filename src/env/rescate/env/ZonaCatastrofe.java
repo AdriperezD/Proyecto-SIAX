@@ -30,7 +30,7 @@ public class ZonaCatastrofe extends Artifact {
     public static final int PRINCIPAL_MAXIMA = Unidad.CAPACIDAD_MAXIMA;
 
     /** Rango [mínimo, máximo] de la capacidad en el resto de especialidades. */
-    public static final int SECUNDARIA_MINIMA = 1;
+    public static final int SECUNDARIA_MINIMA = 0;
     public static final int SECUNDARIA_MAXIMA = 2;
 
     /**
@@ -78,8 +78,8 @@ public class ZonaCatastrofe extends Artifact {
     /**
      * Genera {@code n} unidades (eq-unidad), con ids {@code u1} a {@code un}. Cada una tiene una
      * especialidad principal, elegida al azar, con capacidad en [PRINCIPAL_MINIMA, PRINCIPAL_MAXIMA], y
-     * capacidad en [SECUNDARIA_MINIMA, SECUNDARIA_MAXIMA] en el resto, así que puede desempeñar
-     * cualquier rol (eq-roles); la máscara del rol se aplica después, en {@link
+     * capacidad en [SECUNDARIA_MINIMA, SECUNDARIA_MAXIMA] en el resto. Solo puede desempeñar los
+     * roles en los que su capacidad no es 0 (eq-roles); la máscara del rol se aplica después, en {@link
      * rescate.modelo.AgenteConRol} (eq-mascara). Ocupa una casilla aleatoria de la cuadrícula y su
      * velocidad es una de {@link #VELOCIDADES}, elegida al azar. La misma semilla da siempre las mismas
      * unidades.
