@@ -55,12 +55,12 @@ La unidad de rescate es un agente autónomo en ambas variantes: aunque en la cen
     columns: (1fr, 1.4fr, 1.6fr),
     table.header[Artefacto][Propiedades observables y señales][Operaciones],
     [`ZonaCatastrofe` \ (uno)],
-    [Dimensiones de la cuadrícula, instante actual $tau$, lista de focos activos. Señales `nuevoFoco(t)` y `fallo(i)`.],
-    [`tiempoViaje(i, t)`, `avanzarTiempo`, `moverUnidad(i, destino)`],
+    [Dimensiones de la cuadrícula, instante actual $tau$, un `foco_activo(t)` por cada foco sin cerrar y un `averiada(i)` por cada unidad averiada.],
+    [`tiempoViaje(i, t)`, `avanzarTiempo`, `moverUnidad(i, destino)`. \ `cerrarFoco(t)`: la invoca la tarea al resolverse o caducar y retira `foco_activo(t)`.],
 
     [`Tarea` \ (una por foco)],
     [$req_t$, $loc_t$, $dl_t$, $w_t$ y estado (pendiente, asignado, resuelto, caducado).],
-    [`atender(coalicion)`: comprueba la cobertura y la llegada en plazo, y marca el foco como resuelto o fallido.],
+    [`asignar(coalicion)`: reserva un foco pendiente para una coalición; falla si ya está asignado o si su plazo ha vencido. \ `atender(coalicion)`: comprueba la cobertura y la llegada en plazo. Si se cumplen, marca el foco como resuelto; si no, lo devuelve a pendiente mientras quede plazo y, si no queda, lo marca como caducado. \ `caducar(tau)`: la invoca la zona al avanzar el tiempo y marca como caducado un foco pendiente o asignado cuyo plazo ha vencido.],
 
     [`CalculadoraShapley` \ (uno)],
     [—],
