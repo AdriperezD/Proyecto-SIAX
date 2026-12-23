@@ -41,6 +41,7 @@ public class formar extends DefaultInternalAction {
 
     /** Crea cada estrategia a partir de la semilla, que las deterministas no usan. */
     private static final Map<String, LongFunction<EstrategiaCSG>> ESTRATEGIAS = Map.of(
+            "exhaustiva", semilla -> new Exhaustiva(),
             "voraz", semilla -> new Voraz(),
             "aleatoria", Aleatoria::new);
 

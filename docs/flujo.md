@@ -2,6 +2,7 @@
 
 ```bash
 ./gradlew run -Pestrategia=voraz        -Psemilla=7   # centralizada
+./gradlew run -Pestrategia=exhaustiva   -Psemilla=7   # centralizada
 ./gradlew run -Pestrategia=aleatoria    -Psemilla=7   # centralizada
 ./gradlew run -Pestrategia=contract_net -Psemilla=7   # descentralizada
 ./gradlew run -Pestrategia=contract_net -Psemilla=7 -Punidades=12 -Pfocos=4

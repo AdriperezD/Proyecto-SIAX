@@ -29,6 +29,17 @@
        .count(asignaciones(_), N);
        !assert_true(N > 1).
 
+// Atender t1, el foco de más valor, ocuparía a las dos unidades e impediría atender t2 y t3.
+@[test]
++!test_formar_exhaustiva_devuelve_el_optimo
+    <- U1 = unidad(u1, [1, 0, 0, 0, 0], 0, 0, 1);
+       U2 = unidad(u2, [0, 1, 0, 0, 0], 0, 0, 1);
+       F1 = foco(t1, [1, 1, 0, 0, 0], 0, 0, 10, 5);
+       F2 = foco(t2, [1, 0, 0, 0, 0], 0, 0, 10, 4);
+       F3 = foco(t3, [0, 1, 0, 0, 0], 0, 0, 10, 4);
+       rescate.csg.formar(exhaustiva, 1, [U1, U2], [F1, F2, F3], 0, A, _);
+       !assert_equals([asignacion(t2, [[u1, sanitario]]), asignacion(t3, [[u2, bombero]])], A).
+
 @[test]
 +!test_formar_falla_si_la_estrategia_no_esta_implementada
     <- rescate.csg.formar(inexistente, 1, [], [], 0, _, _);
