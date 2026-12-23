@@ -1,11 +1,13 @@
 package rescate.csg;
 
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
+import rescate.modelo.AgenteConRol;
 import rescate.modelo.Coalicion;
 import rescate.modelo.Foco;
 
@@ -14,55 +16,80 @@ import rescate.modelo.Foco;
  * devuelve la de mayor valor (eq-objetivo), que por la Propiedad 1 es un óptimo del problema completo. A
  * igualdad de valor se queda con la primera que encuentra. No descarta soluciones con cotas, porque es
  * la referencia sin optimizar de la comparación, así que su tiempo crece exponencialmente con el número
- * de focos.
+ * de unidades y de focos.
  */
 public final class Exhaustiva implements EstrategiaCSG {
 
     @Override
     public Map<Foco, Coalicion> formar(Map<Foco, List<Coalicion>> minimales) {
-        Busqueda busqueda = new Busqueda(minimales);
-        busqueda.decidirDesde(0, 0);
-        return busqueda.mejor;
+        return new Busqueda(minimales).resolver();
     }
 
-    /** Búsqueda en profundidad que decide los focos uno a uno. */
+    /**
+     * Una coalición y el conjunto de sus unidades, representadas por su índice. Se prepara una sola vez
+     * para que el tiempo medido sea el de la enumeración y no el de comparar ids.
+     */
+    private record Opcion(Coalicion coalicion, BitSet unidades) {}
+
+    /** Búsqueda en profundidad con un nivel por foco. */
     private static final class Busqueda {
-        private final Map<Foco, List<Coalicion>> minimales;
         private final List<Foco> focos;
-        private final Set<String> ocupadas = new HashSet<>();
-        private final Map<Foco, Coalicion> parcial = new LinkedHashMap<>();
-        private Map<Foco, Coalicion> mejor = Map.of();
-        private double mejorValor = 0;
+        private final List<List<Opcion>> opciones = new ArrayList<>();
+        private final BitSet ocupadas = new BitSet();
+        /** Coalición asignada a cada foco en la asignación parcial, o null si queda sin atender. */
+        private final Coalicion[] parcial;
+        private Coalicion[] mejor;
+        private double mejorValor = -1;
 
         Busqueda(Map<Foco, List<Coalicion>> minimales) {
-            this.minimales = minimales;
-            this.focos = List.copyOf(minimales.keySet());
+            focos = List.copyOf(minimales.keySet());
+            parcial = new Coalicion[focos.size()];
+            Map<String, Integer> indices = new HashMap<>();
+            for (Foco t : focos) {
+                List<Opcion> deFoco = new ArrayList<>();
+                for (Coalicion c : minimales.get(t)) {
+                    BitSet unidades = new BitSet();
+                    for (AgenteConRol m : c.miembros()) {
+                        unidades.set(indices.computeIfAbsent(m.unidad().id(), id -> indices.size()));
+                    }
+                    deFoco.add(new Opcion(c, unidades));
+                }
+                opciones.add(deFoco);
+            }
         }
 
-        /** Prueba todas las opciones del foco k y los siguientes; {@code valor} es el de los ya decididos. */
-        void decidirDesde(int k, double valor) {
+        Map<Foco, Coalicion> resolver() {
+            asignarDesde(0, 0);
+            Map<Foco, Coalicion> asignacion = new LinkedHashMap<>();
+            for (int k = 0; k < mejor.length; k++) {
+                if (mejor[k] != null) {
+                    asignacion.put(focos.get(k), mejor[k]);
+                }
+            }
+            return asignacion;
+        }
+
+        /** Prueba las opciones del foco k y los siguientes; {@code valor} es el de la asignación parcial. */
+        private void asignarDesde(int k, double valor) {
             if (k == focos.size()) {
                 if (valor > mejorValor) {
                     mejorValor = valor;
-                    mejor = new LinkedHashMap<>(parcial);
+                    mejor = parcial.clone();
                 }
                 return;
             }
-            Foco t = focos.get(k);
-            for (Coalicion c : minimales.get(t)) {
-                List<String> ids = c.miembros().stream().map(m -> m.unidad().id()).toList();
+            for (Opcion o : opciones.get(k)) {
                 // Una unidad no puede estar en dos coaliciones.
-                if (ids.stream().anyMatch(ocupadas::contains)) {
-                    continue;
+                if (!ocupadas.intersects(o.unidades())) {
+                    ocupadas.or(o.unidades());
+                    parcial[k] = o.coalicion();
+                    asignarDesde(k + 1, valor + focos.get(k).w());
+                    ocupadas.andNot(o.unidades());
                 }
-                ocupadas.addAll(ids);
-                parcial.put(t, c);
-                decidirDesde(k + 1, valor + t.w());
-                parcial.remove(t);
-                ids.forEach(ocupadas::remove);
             }
             // El foco también puede quedar sin atender, para reservar sus unidades a otros.
-            decidirDesde(k + 1, valor);
+            parcial[k] = null;
+            asignarDesde(k + 1, valor);
         }
     }
 }
