@@ -39,7 +39,7 @@ public final class Factibilidad {
         return tau + maximo;
     }
 
-    /** F^r(C, t): cobertura (eq-cobertura) y llegada en plazo, lleg^r(C, t) <= dl_t (eq-llegada). */
+    /** F^r(C, t): cobertura (eq-cobertura) y llegada en plazo, {@code lleg^r(C, t) <= dl_t} (eq-llegada). */
     public static boolean esFactible(Coalicion c, Foco t, double tau) {
         return cubre(c, t) && llegada(c, t, tau) <= t.dl();
     }
