@@ -1,6 +1,8 @@
 // Centro de coordinación (solo variante centralizada): forma las coaliciones de la ronda con la
 // estrategia configurada y comunica a cada unidad libre su asignación.
 
+{ include("mensajeria.asl") }
+
 // Todas las unidades de la zona han comunicado que están libres.
 todas_libres :- .count(unidad(_, _, _, _, _), N) & .count(libre(_), N).
 
@@ -27,13 +29,14 @@ todas_libres :- .count(unidad(_, _, _, _, _), N) & .count(libre(_), N).
        ?instante(Tau);
        .findall(unidad(I, Cap, X, Y, Vel), libre(I) & unidad(I, Cap, X, Y, Vel), Unidades);
        .findall(foco(T, Req, X, Y, Dl, W), estado(T, pendiente) & foco(T, Req, X, Y, Dl, W), Focos);
-       rescate.csg.formar(Estrategia, Unidades, Focos, Tau, Asignaciones);
+       rescate.csg.formar(Estrategia, Unidades, Focos, Tau, Asignaciones, Tiempos);
+       registrar(Tiempos);
        for (.member(asignacion(T, C), Asignaciones)) {
            !comunicar(T, C);
        };
        // Las unidades restantes también reciben respuesta: la esperan para dar por terminado el instante.
        for (libre(I) & not (.member(asignacion(_, C), Asignaciones) & .member([I, _], C))) {
-           .send(I, tell, sin_foco);
+           !enviar(I, tell, sin_foco);
        }.
 
 // El líder es el primer miembro. Se le nombra antes de darle su rol para que ya lo sepa al actuar.
@@ -42,7 +45,7 @@ todas_libres :- .count(unidad(_, _, _, _, _), N) & .count(libre(_), N).
        lookupArtifact(T, Tarea);
        asignar(C)[artifact_id(Tarea)];
        .nth(0, C, [Lider, _]);
-       .send(Lider, tell, lider(T, C));
+       !enviar(Lider, tell, lider(T, C));
        for (.member([I, Rol], C)) {
-           .send(I, achieve, adoptar_rol(T, Rol));
+           !enviar(I, achieve, adoptar_rol(T, Rol));
        }.

@@ -7,7 +7,8 @@
 +!arrancar
     <- !entrar_en_zona;
        .my_name(Yo);
-       .send(centro_coordinacion, tell, libre(Yo)).
+       !enviar(centro_coordinacion, tell, libre(Yo)).
+-!arrancar[error_msg(M)] <- !abortar(M).
 
 // No forma parte de ninguna coalición en esta ronda.
 +sin_foco <- !terminar_instante.

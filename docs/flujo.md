@@ -41,8 +41,9 @@ main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, var
                         ▼
        reparto.asl: repartir(Foco, Coalicion, Criterio) en CalculadoraShapley [*]
                         │  ◄── PUNTO DE CONVERGENCIA 2 (mismo plan en las dos variantes)
-                        ├──► pagos + núcleo ──► registrarReparto en Recolector
+                        ├──► pagos + núcleo ──► registrar(evento) en Recolector
                         └──► tell pago(Foco, Cantidad) a cada miembro
                         ▼
-       ronda_terminada ──► lanzador: volcar en Recolector → resultados.csv → .stopMAS
+       ronda_terminada ──► lanzador: registrar los focos cerrados y exportar(fichero) en Recolector
+                                        → resultados/<estrategia>_s<semilla>_u<unidades>_f<focos>.csv → .stopMAS
 ```

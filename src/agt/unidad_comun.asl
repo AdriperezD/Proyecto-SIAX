@@ -1,6 +1,8 @@
 // Comportamiento de la unidad de rescate común a las dos variantes, a partir de que conoce su
 // asignación. En cada instante actúa si le corresponde y avisa a la zona de que ha terminado.
 
+{ include("mensajeria.asl") }
+
 // Todos los miembros de la coalición están en la casilla (X, Y).
 han_llegado([], _, _).
 han_llegado([[I, _] | Resto], X, Y) :- unidad(I, _, X, Y, _) & han_llegado(Resto, X, Y).

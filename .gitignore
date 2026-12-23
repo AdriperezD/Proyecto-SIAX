@@ -8,6 +8,9 @@ bin/
 log/
 *.log
 
+# Métricas exportadas por cada ejecución
+/resultados/
+
 # IDEs
 .idea/
 *.iml

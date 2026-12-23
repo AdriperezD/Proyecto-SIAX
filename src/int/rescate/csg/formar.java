@@ -25,13 +25,15 @@ import rescate.modelo.Posicion;
 import rescate.modelo.Unidad;
 
 /**
- * Acción interna {@code rescate.csg.formar(Estrategia, Unidades, Focos, Tau, Asignaciones)}: forma las
- * coaliciones de una ronda con la estrategia indicada.
+ * Acción interna {@code rescate.csg.formar(Estrategia, Unidades, Focos, Tau, Asignaciones, Tiempos)}:
+ * forma las coaliciones de una ronda con la estrategia indicada.
  *
  * <p>{@code Unidades} es una lista de {@code unidad(Id, Cap, X, Y, Vel)} y {@code Focos}, de
  * {@code foco(Id, Req, X, Y, Dl, W)}, como los publica el entorno. {@code Asignaciones} se unifica con
  * una lista de {@code asignacion(Foco, [[Unidad, Rol], ...])}. El resultado no depende del orden de las
- * listas de entrada. Falla con un error si la estrategia no está implementada.
+ * listas de entrada. {@code Tiempos} se unifica con {@code tiempos(Enumeracion, Busqueda)}, los
+ * milisegundos dedicados a enumerar las coaliciones minimales, lo que es común a todas las estrategias, y
+ * a la búsqueda de la estrategia. Falla con un error si la estrategia no está implementada.
  */
 public class formar extends DefaultInternalAction {
 
@@ -39,12 +41,12 @@ public class formar extends DefaultInternalAction {
 
     @Override
     public int getMinArgs() {
-        return 5;
+        return 6;
     }
 
     @Override
     public int getMaxArgs() {
-        return 5;
+        return 6;
     }
 
     @Override
@@ -74,14 +76,21 @@ public class formar extends DefaultInternalAction {
         focos.sort(Comparator.comparing(Foco::id));
 
         double tau = numero(args[3]);
+        long inicio = System.nanoTime();
         Map<Foco, List<Coalicion>> minimales = new LinkedHashMap<>();
         for (Foco f : focos) {
             minimales.put(f, Factibilidad.coalicionesMinimales(libres, f, tau));
         }
+        long enumeradas = System.nanoTime();
+        Map<Foco, Coalicion> asignacion = estrategia.formar(minimales);
+        long fin = System.nanoTime();
+
         ListTerm asignaciones = new ListTermImpl();
-        estrategia.formar(minimales).forEach((f, c) -> asignaciones.add(
+        asignacion.forEach((f, c) -> asignaciones.add(
                 ASSyntax.createStructure("asignacion", ASSyntax.createAtom(f.id()), miembros(c))));
-        return un.unifies(args[4], asignaciones);
+        Structure tiempos = ASSyntax.createStructure("tiempos",
+                ASSyntax.createNumber((enumeradas - inicio) / 1e6), ASSyntax.createNumber((fin - enumeradas) / 1e6));
+        return un.unifies(args[4], asignaciones) && un.unifies(args[5], tiempos);
     }
 
     private static ListTerm miembros(Coalicion c) {
