@@ -92,7 +92,7 @@ public class ZonaCatastrofe extends Artifact {
         azarFocos = new Random(~(long) semilla);
         defineObsProperty("dimensiones", LADO, LADO);
         defineObsProperty("instante", 0.0);
-        for (Unidad u : generarUnidades(unidades, semilla)) {
+        for (Unidad u : crearUnidades(unidades, semilla)) {
             defineObsProperty("unidad", new Atom(u.id()), u.cap(), u.pos().x(), u.pos().y(), u.vel());
         }
     }
@@ -103,7 +103,7 @@ public class ZonaCatastrofe extends Artifact {
      */
     @OPERATION
     void generarFocos(int n) throws OperationException {
-        for (Foco f : generarFocos(n, focosGenerados + 1, instante(), azarFocos)) {
+        for (Foco f : crearFocos(n, focosGenerados + 1, instante(), azarFocos)) {
             Object[] req = new Object[Especialidad.K];
             for (Especialidad e : Especialidad.values()) {
                 req[e.ordinal()] = f.requisito(e);
@@ -209,7 +209,7 @@ public class ZonaCatastrofe extends Artifact {
      * velocidad es una de {@link #VELOCIDADES}, elegida al azar. La misma semilla da siempre las mismas
      * unidades.
      */
-    public static List<Unidad> generarUnidades(int n, long semilla) {
+    public static List<Unidad> crearUnidades(int n, long semilla) {
         if (n < 1) {
             throw new IllegalArgumentException("n debe ser >= 1: " + n);
         }
@@ -236,7 +236,7 @@ public class ZonaCatastrofe extends Artifact {
      * distintas; el requisito de cada una, la ubicación, la holgura del plazo y el valor son enteros
      * uniformes en sus rangos. No se garantiza que exista una coalición factible para cada foco.
      */
-    public static List<Foco> generarFocos(int n, int primero, double tau, Random azar) {
+    public static List<Foco> crearFocos(int n, int primero, double tau, Random azar) {
         if (n < 1) {
             throw new IllegalArgumentException("n debe ser >= 1: " + n);
         }
