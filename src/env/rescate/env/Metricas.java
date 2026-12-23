@@ -1,0 +1,108 @@
+package rescate.env;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import jason.NoValueException;
+import jason.asSyntax.Literal;
+import jason.asSyntax.NumberTerm;
+
+/**
+ * Métricas acumuladas de una ejecución. Todas empiezan en 0 y cada evento registrado se suma a las que
+ * le corresponden.
+ */
+public final class Metricas {
+
+    public static final String VALOR_TOTAL = "valor_total";
+    public static final String FOCOS_RESUELTOS = "focos_resueltos";
+    public static final String FOCOS_CADUCADOS = "focos_caducados";
+    public static final String MENSAJES = "mensajes";
+    public static final String MS_ENUMERACION = "ms_enumeracion";
+    public static final String MS_BUSQUEDA = "ms_busqueda";
+
+    /** Valor de cada métrica, en el orden de las columnas del CSV. */
+    private final Map<String, Double> valores = new LinkedHashMap<>();
+
+    public Metricas() {
+        for (String metrica : new String[] {
+                VALOR_TOTAL, FOCOS_RESUELTOS, FOCOS_CADUCADOS, MENSAJES, MS_ENUMERACION, MS_BUSQUEDA}) {
+            valores.put(metrica, 0.0);
+        }
+    }
+
+    /**
+     * Acumula un evento:
+     * <ul>
+     *   <li>{@code mensaje}: un agente envía un mensaje a otro.</li>
+     *   <li>{@code tiempos(Enumeracion, Busqueda)}: milisegundos de cómputo de una formación de
+     *       coaliciones, separando la enumeración de coaliciones minimales, común a todas las
+     *       estrategias, de la búsqueda propia de cada una.</li>
+     *   <li>{@code foco_cerrado(Estado, W)}: un foco de valor w_t termina {@code resuelto} o
+     *       {@code caducado}. Solo los resueltos aportan su valor.</li>
+     * </ul>
+     *
+     * @throws IllegalArgumentException si el evento no es ninguno de los anteriores
+     */
+    public void registrar(Literal evento) {
+        switch (evento.getFunctor() + "/" + evento.getArity()) {
+            case "mensaje/0" -> sumar(MENSAJES, 1);
+            case "tiempos/2" -> {
+                double enumeracion = numero(evento, 0);
+                double busqueda = numero(evento, 1);
+                sumar(MS_ENUMERACION, enumeracion);
+                sumar(MS_BUSQUEDA, busqueda);
+            }
+            case "foco_cerrado/2" -> {
+                double w = numero(evento, 1);
+                switch (evento.getTerm(0).toString()) {
+                    case "resuelto" -> {
+                        sumar(FOCOS_RESUELTOS, 1);
+                        sumar(VALOR_TOTAL, w);
+                    }
+                    case "caducado" -> sumar(FOCOS_CADUCADOS, 1);
+                    default -> throw new IllegalArgumentException("estado no final: " + evento);
+                }
+            }
+            default -> throw new IllegalArgumentException("evento desconocido: " + evento);
+        }
+    }
+
+    /** Valor actual de cada métrica, en el orden de las columnas del CSV. */
+    public Map<String, Double> valores() {
+        return Collections.unmodifiableMap(valores);
+    }
+
+    /**
+     * Escribe en {@code fichero} el CSV de la ejecución: la cabecera y una fila con su configuración
+     * seguida de las métricas. Crea el directorio si no existe y sustituye el fichero si ya existía.
+     */
+    public void exportar(Path fichero, Map<String, ?> configuracion) throws IOException {
+        Map<String, Object> fila = new LinkedHashMap<>(configuracion);
+        fila.putAll(valores);
+        String csv = String.join(",", fila.keySet()) + "\n"
+                + fila.values().stream().map(String::valueOf).collect(Collectors.joining(",")) + "\n";
+        Path ruta = fichero.toAbsolutePath();
+        Files.createDirectories(ruta.getParent());
+        Files.writeString(ruta, csv);
+    }
+
+    private void sumar(String metrica, double cantidad) {
+        valores.merge(metrica, cantidad, Double::sum);
+    }
+
+    private static double numero(Literal evento, int i) {
+        try {
+            if (evento.getTerm(i) instanceof NumberTerm n) {
+                return n.solve();
+            }
+        } catch (NoValueException e) {
+            // Se trata igual que un argumento que no es un número.
+        }
+        throw new IllegalArgumentException("se esperaba un número en el argumento " + (i + 1) + ": " + evento);
+    }
+}
