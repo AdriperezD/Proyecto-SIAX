@@ -26,10 +26,11 @@ todas_libres :- .count(unidad(_, _, _, _, _), N) & .count(libre(_), N).
 
 +!formar_coaliciones
     <- ?estrategia(Estrategia);
+       ?semilla(Semilla);
        ?instante(Tau);
        .findall(unidad(I, Cap, X, Y, Vel), libre(I) & unidad(I, Cap, X, Y, Vel), Unidades);
        .findall(foco(T, Req, X, Y, Dl, W), estado(T, pendiente) & foco(T, Req, X, Y, Dl, W), Focos);
-       rescate.csg.formar(Estrategia, Unidades, Focos, Tau, Asignaciones, Tiempos);
+       rescate.csg.formar(Estrategia, Semilla, Unidades, Focos, Tau, Asignaciones, Tiempos);
        registrar(Tiempos);
        for (.member(asignacion(T, C), Asignaciones)) {
            !comunicar(T, C);

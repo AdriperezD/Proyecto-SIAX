@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.LongFunction;
 
 import jason.JasonException;
 import jason.NoValueException;
@@ -25,8 +26,9 @@ import rescate.modelo.Posicion;
 import rescate.modelo.Unidad;
 
 /**
- * Acción interna {@code rescate.csg.formar(Estrategia, Unidades, Focos, Tau, Asignaciones, Tiempos)}:
- * forma las coaliciones de una ronda con la estrategia indicada.
+ * Acción interna {@code rescate.csg.formar(Estrategia, Semilla, Unidades, Focos, Tau, Asignaciones,
+ * Tiempos)}: forma las coaliciones de una ronda con la estrategia indicada. {@code Semilla} es un entero
+ * que solo influye en las estrategias con azar.
  *
  * <p>{@code Unidades} es una lista de {@code unidad(Id, Cap, X, Y, Vel)} y {@code Focos}, de
  * {@code foco(Id, Req, X, Y, Dl, W)}, como los publica el entorno. {@code Asignaciones} se unifica con
@@ -37,27 +39,31 @@ import rescate.modelo.Unidad;
  */
 public class formar extends DefaultInternalAction {
 
-    private static final Map<String, EstrategiaCSG> ESTRATEGIAS = Map.of("voraz", new Voraz());
+    /** Crea cada estrategia a partir de la semilla, que las deterministas no usan. */
+    private static final Map<String, LongFunction<EstrategiaCSG>> ESTRATEGIAS = Map.of(
+            "voraz", semilla -> new Voraz(),
+            "aleatoria", Aleatoria::new);
 
     @Override
     public int getMinArgs() {
-        return 6;
+        return 7;
     }
 
     @Override
     public int getMaxArgs() {
-        return 6;
+        return 7;
     }
 
     @Override
     public Object execute(TransitionSystem ts, Unifier un, Term[] args) throws Exception {
         checkArguments(args);
-        EstrategiaCSG estrategia = ESTRATEGIAS.get(args[0].toString());
-        if (estrategia == null) {
+        LongFunction<EstrategiaCSG> creador = ESTRATEGIAS.get(args[0].toString());
+        if (creador == null) {
             throw new JasonException("estrategia no implementada: " + args[0]);
         }
+        EstrategiaCSG estrategia = creador.apply((long) numero(args[1]));
         List<Unidad> libres = new ArrayList<>();
-        for (Term t : (ListTerm) args[1]) {
+        for (Term t : (ListTerm) args[2]) {
             Structure u = (Structure) t;
             double[] valores = numeros(u.getTerm(1));
             int[] cap = new int[valores.length];
@@ -68,14 +74,14 @@ public class formar extends DefaultInternalAction {
         }
         libres.sort(Comparator.comparing(Unidad::id));
         List<Foco> focos = new ArrayList<>();
-        for (Term t : (ListTerm) args[2]) {
+        for (Term t : (ListTerm) args[3]) {
             Structure f = (Structure) t;
             focos.add(new Foco(f.getTerm(0).toString(), numeros(f.getTerm(1)), posicion(f),
                     numero(f.getTerm(4)), numero(f.getTerm(5))));
         }
         focos.sort(Comparator.comparing(Foco::id));
 
-        double tau = numero(args[3]);
+        double tau = numero(args[4]);
         long inicio = System.nanoTime();
         Map<Foco, List<Coalicion>> minimales = new LinkedHashMap<>();
         for (Foco f : focos) {
@@ -90,7 +96,7 @@ public class formar extends DefaultInternalAction {
                 ASSyntax.createStructure("asignacion", ASSyntax.createAtom(f.id()), miembros(c))));
         Structure tiempos = ASSyntax.createStructure("tiempos",
                 ASSyntax.createNumber((enumeradas - inicio) / 1e6), ASSyntax.createNumber((fin - enumeradas) / 1e6));
-        return un.unifies(args[4], asignaciones) && un.unifies(args[5], tiempos);
+        return un.unifies(args[5], asignaciones) && un.unifies(args[6], tiempos);
     }
 
     private static ListTerm miembros(Coalicion c) {

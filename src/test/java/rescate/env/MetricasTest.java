@@ -14,20 +14,21 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import jason.asSyntax.Literal;
+import jason.asSyntax.ASSyntax;
+import jason.asSyntax.parser.ParseException;
 
 class MetricasTest {
 
     private final Metricas metricas = new Metricas();
 
-    private void registrar(String... eventos) {
+    private void registrar(String... eventos) throws ParseException {
         for (String e : eventos) {
-            metricas.registrar(Literal.parseLiteral(e));
+            metricas.registrar(ASSyntax.parseLiteral(e));
         }
     }
 
     @Test
-    void soloLosFocosResueltosAportanValor() {
+    void soloLosFocosResueltosAportanValor() throws ParseException {
         registrar("foco_cerrado(resuelto, 6)", "foco_cerrado(caducado, 9)", "foco_cerrado(resuelto, 2.5)");
         assertEquals(8.5, metricas.valores().get(Metricas.VALOR_TOTAL));
         assertEquals(2, metricas.valores().get(Metricas.FOCOS_RESUELTOS));
@@ -35,7 +36,7 @@ class MetricasTest {
     }
 
     @Test
-    void acumulaMensajesYTiemposPorSeparado() {
+    void acumulaMensajesYTiemposPorSeparado() throws ParseException {
         registrar("mensaje", "tiempos(10, 0.5)", "mensaje", "tiempos(5, 0.25)");
         assertEquals(2, metricas.valores().get(Metricas.MENSAJES));
         assertEquals(15, metricas.valores().get(Metricas.MS_ENUMERACION));
@@ -51,7 +52,7 @@ class MetricasTest {
     }
 
     @Test
-    void elCsvLlevaLaConfiguracionYDespuesLasMetricas(@TempDir Path dir) throws IOException {
+    void elCsvLlevaLaConfiguracionYDespuesLasMetricas(@TempDir Path dir) throws IOException, ParseException {
         Map<String, Object> configuracion = new LinkedHashMap<>();
         configuracion.put("estrategia", "voraz");
         configuracion.put("semilla", 7);
