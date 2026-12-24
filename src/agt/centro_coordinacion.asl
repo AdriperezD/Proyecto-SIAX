@@ -4,7 +4,7 @@
 { include("mensajeria.asl") }
 
 // Todas las unidades de la zona han comunicado que están libres.
-todas_libres :- .count(unidad(_, _, _, _, _), N) & .count(libre(_), N).
+todas_libres :- unidades(N) & .count(libre(_), N).
 
 !arrancar.
 
