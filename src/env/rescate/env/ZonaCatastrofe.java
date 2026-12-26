@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.SplittableRandom;
 
 import cartago.Artifact;
 import cartago.ArtifactConfig;
@@ -67,6 +68,20 @@ public class ZonaCatastrofe extends Artifact {
     /** Rango [mínimo, máximo] del valor w_t de un foco. */
     public static final int VALOR_MINIMO = 1;
     public static final int VALOR_MAXIMO = 10;
+
+    /** Rango [mínimo, máximo] del número de focos que aparecen a la vez. */
+    public static final int APARICION_MINIMA = 1;
+    public static final int APARICION_MAXIMA = 3;
+
+    /**
+     * Rango [mínimo, máximo] de los instantes entre dos apariciones. Con estos valores, al aparecer focos
+     * suele haber a la vez unidades libres y ocupadas; con huecos mayores suelen estar todas libres.
+     */
+    public static final int INTERVALO_MINIMO = 1;
+    public static final int INTERVALO_MAXIMO = 5;
+
+    /** Aparición de {@code focos} focos nuevos en {@code instante}. */
+    public record Aparicion(int instante, int focos) {}
 
     /** Desplazamiento de una unidad hacia {@code destino}, iniciado en el instante {@code salida}. */
     private record Viaje(Posicion origen, Posicion destino, double salida) {}
@@ -233,6 +248,30 @@ public class ZonaCatastrofe extends Artifact {
             unidades.add(new Unidad("u" + i, cap, pos, vel));
         }
         return unidades;
+    }
+
+    /**
+     * Reparte {@code n} focos en apariciones ordenadas por instante, la primera en el 0. El número de focos
+     * de cada una y el intervalo hasta la siguiente son uniformes en sus rangos, salvo la última, que se
+     * queda con los que falten. Solo depende de {@code n} y de la semilla, para que todas las estrategias se
+     * enfrenten al mismo escenario.
+     */
+    public static List<Aparicion> crearCalendario(int n, long semilla) {
+        if (n < 1) {
+            throw new IllegalArgumentException("n debe ser >= 1: " + n);
+        }
+        // Otro generador distinto del de unidades y focos, y con la semilla negada para no repetir la
+        // secuencia de la estrategia aleatoria.
+        SplittableRandom azar = new SplittableRandom(~semilla);
+        List<Aparicion> calendario = new ArrayList<>();
+        int instante = 0;
+        for (int restantes = n; restantes > 0;) {
+            int focos = Math.min(restantes, azar.nextInt(APARICION_MINIMA, APARICION_MAXIMA + 1));
+            calendario.add(new Aparicion(instante, focos));
+            restantes -= focos;
+            instante += azar.nextInt(INTERVALO_MINIMO, INTERVALO_MAXIMO + 1);
+        }
+        return calendario;
     }
 
     /**

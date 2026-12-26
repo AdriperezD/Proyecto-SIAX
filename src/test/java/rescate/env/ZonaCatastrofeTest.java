@@ -113,6 +113,30 @@ class ZonaCatastrofeTest {
     }
 
     @Test
+    void elCalendarioReparteTodosLosFocosEnSusRangos() {
+        for (int semilla = -50; semilla < 50; semilla++) {
+            List<ZonaCatastrofe.Aparicion> calendario = ZonaCatastrofe.crearCalendario(30, semilla);
+            assertEquals(30, calendario.stream().mapToInt(ZonaCatastrofe.Aparicion::focos).sum());
+            assertEquals(0, calendario.get(0).instante());
+            for (int i = 0; i < calendario.size(); i++) {
+                int focos = calendario.get(i).focos();
+                assertTrue(focos >= 1 && focos <= ZonaCatastrofe.APARICION_MAXIMA, calendario.toString());
+                if (i > 0) {
+                    int intervalo = calendario.get(i).instante() - calendario.get(i - 1).instante();
+                    assertTrue(intervalo >= ZonaCatastrofe.INTERVALO_MINIMO
+                            && intervalo <= ZonaCatastrofe.INTERVALO_MAXIMO, calendario.toString());
+                }
+            }
+        }
+    }
+
+    @Test
+    void elCalendarioSoloDependeDeLaSemilla() {
+        assertEquals(ZonaCatastrofe.crearCalendario(30, 7), ZonaCatastrofe.crearCalendario(30, 7));
+        assertNotEquals(ZonaCatastrofe.crearCalendario(30, 7), ZonaCatastrofe.crearCalendario(30, 8));
+    }
+
+    @Test
     void rechazaMenosDeUnaUnidad() {
         assertThrows(IllegalArgumentException.class, () -> ZonaCatastrofe.crearUnidades(0, 1, false));
     }
