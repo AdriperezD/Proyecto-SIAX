@@ -20,6 +20,7 @@ import rescate.modelo.Unidad;
 import rescate.reparto.CriterioReparto;
 import rescate.reparto.Estabilidad;
 import rescate.reparto.Igualitario;
+import rescate.reparto.Medidas;
 import rescate.reparto.Proporcional;
 import rescate.reparto.RepartoEstable;
 import rescate.reparto.ShapleyAproximado;
@@ -84,17 +85,38 @@ public class CalculadoraShapley extends Artifact {
         exigirRonda();
         try {
             Foco t = buscar(pendientes, foco);
-            List<AgenteConRol> miembros = new ArrayList<>();
-            for (Object o : coalicion) {
-                Object[] par = (Object[]) o;
-                miembros.add(new AgenteConRol(buscar(libres, par[0].toString()), Especialidad.deRol(par[1].toString())));
-            }
             List<Object> pares = new ArrayList<>();
-            criterio(criterio, m).repartir(new Coalicion(miembros), t)
+            criterio(criterio, m).repartir(coalicion(coalicion), t)
                     .forEach((id, x) -> pares.add(new Object[] {new Atom(id), x}));
             pagos.set(pares.toArray());
         } catch (IllegalArgumentException e) {
             failed("no se puede repartir el foco " + foco + ": " + e.getMessage());
+        }
+    }
+
+    /** Índice de Gini de los pagos de una coalición ({@link Medidas#gini}). Falla si alguno es negativo. */
+    @OPERATION
+    void calcularGini(Object[] pagos, OpFeedbackParam<Double> gini) {
+        try {
+            gini.set(Medidas.gini(porUnidad(pagos)));
+        } catch (IllegalArgumentException e) {
+            failed(e.getMessage());
+        }
+    }
+
+    /**
+     * Error de los pagos de una coalición respecto a su valor de Shapley exacto ({@link
+     * Medidas#errorRelativo}). Falla si el foco o alguna unidad no estaban en la ronda.
+     */
+    @OPERATION
+    void calcularErrorShapley(Object[] coalicion, String foco, Object[] pagos, OpFeedbackParam<Double> error) {
+        exigirRonda();
+        try {
+            Foco t = buscar(pendientes, foco);
+            Map<String, Double> exacto = criterio("shapley", 0).repartir(coalicion(coalicion), t);
+            error.set(Medidas.errorRelativo(porUnidad(pagos), exacto, t.w()));
+        } catch (IllegalArgumentException e) {
+            failed("no se puede medir el error del foco " + foco + ": " + e.getMessage());
         }
     }
 
@@ -107,13 +129,8 @@ public class CalculadoraShapley extends Artifact {
     void comprobarNucleo(Object[] pagos, OpFeedbackParam<Boolean> enNucleo, OpFeedbackParam<Boolean> existeEstable,
             OpFeedbackParam<Integer> unidadesConIncentivo, OpFeedbackParam<Double> incentivoMaximo) {
         exigirRonda();
-        Map<String, Double> porUnidad = new HashMap<>();
-        double total = 0;
-        for (Object o : pagos) {
-            Object[] par = (Object[]) o;
-            porUnidad.put(par[0].toString(), numero(par[1]));
-            total += numero(par[1]);
-        }
+        Map<String, Double> porUnidad = porUnidad(pagos);
+        double total = porUnidad.values().stream().mapToDouble(Double::doubleValue).sum();
         Map<Foco, List<Coalicion>> minimales = new LinkedHashMap<>();
         for (Foco t : pendientes.values()) {
             minimales.put(t, Factibilidad.coalicionesMinimales(List.copyOf(libres.values()), t, tau));
@@ -123,6 +140,25 @@ public class CalculadoraShapley extends Artifact {
         existeEstable.set(RepartoEstable.minimoPagoTotal(minimales) <= total + TOLERANCIA);
         unidadesConIncentivo.set(e.unidadesConIncentivo());
         incentivoMaximo.set(e.incentivoMaximo());
+    }
+
+    /** Coalición a partir de pares {@code [Unidad, Rol]}, con las unidades como estaban al abrirse la ronda. */
+    private Coalicion coalicion(Object[] pares) {
+        List<AgenteConRol> miembros = new ArrayList<>();
+        for (Object o : pares) {
+            Object[] par = (Object[]) o;
+            miembros.add(new AgenteConRol(buscar(libres, par[0].toString()), Especialidad.deRol(par[1].toString())));
+        }
+        return new Coalicion(miembros);
+    }
+
+    private static Map<String, Double> porUnidad(Object[] pagos) {
+        Map<String, Double> porUnidad = new HashMap<>();
+        for (Object o : pagos) {
+            Object[] par = (Object[]) o;
+            porUnidad.put(par[0].toString(), numero(par[1]));
+        }
+        return porUnidad;
     }
 
     private CriterioReparto criterio(String nombre, int m) {

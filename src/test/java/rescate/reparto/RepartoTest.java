@@ -109,6 +109,22 @@ class RepartoTest {
         assertThrows(IllegalArgumentException.class, () -> new ShapleyAproximado(FOCOS, 0, 0, 7));
     }
 
+    @Test
+    void giniDeLosPagosDeUnaCoalicion() {
+        assertEquals(0, Medidas.gini(Map.of("a", 2.0, "b", 2.0)), DELTA);
+        assertEquals(0.5, Medidas.gini(Map.of("a", 0.0, "b", 6.0)), DELTA);
+        assertEquals(0.25, Medidas.gini(Map.of("a", 1.0, "b", 3.0)), DELTA);
+        assertThrows(IllegalArgumentException.class, () -> Medidas.gini(Map.of("a", -2.0, "b", 8.0)));
+    }
+
+    @Test
+    void errorRelativoAlValorRepartido() {
+        Map<String, Double> exacto = Map.of("a", 1.0, "b", 3.0);
+        assertEquals(0, Medidas.errorRelativo(exacto, exacto, 4), DELTA);
+        // Cada unidad se desvía 1 de un total de 4.
+        assertEquals(0.25, Medidas.errorRelativo(Map.of("a", 2.0, "b", 2.0), exacto, 4), DELTA);
+    }
+
     /** En el ejemplo existe un reparto estable; si tres parejas valen lo mismo, ninguno lo es. */
     @Test
     void minimoPagoTotalEstable() {

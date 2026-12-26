@@ -18,6 +18,28 @@
        !assert_equals([true, true, 0, 0], [EnNucleo2, Existe2, Unidades2, Incentivo2]).
 
 @[test]
++!test_mide_la_equidad_y_el_error_de_un_reparto
+    <- !crear_calculadora(calculadora_medidas, C);
+       !abrir_ronda(C);
+       Coalicion = [[u3, sanitario], [u4, canino], [u5, excarcelacion]];
+       calcularGini([[u3, 2], [u4, 2], [u5, 4]], G)[artifact_id(C)];
+       !assert_true(G > 0.166 & G < 0.167);
+       repartir(Coalicion, t2, shapley, 1, Exacto)[artifact_id(C)];
+       calcularErrorShapley(Coalicion, t2, Exacto, E1)[artifact_id(C)];
+       !assert_equals(0, E1);
+       repartir(Coalicion, t2, igualitario, 1, Iguales)[artifact_id(C)];
+       calcularErrorShapley(Coalicion, t2, Iguales, E2)[artifact_id(C)];
+       // (7/3 + 7/6 + 7/6) / 3 unidades / valor 8.
+       !assert_true(E2 > 0.194 & E2 < 0.195).
+
+@[test]
++!test_el_gini_no_admite_pagos_negativos
+    <- !crear_calculadora(calculadora_negativos, C);
+       calcularGini([[u3, -1], [u4, 9]], _)[artifact_id(C)];
+       !assert_true(false).
+-!test_el_gini_no_admite_pagos_negativos[error(action_failed)] <- !assert_true(true).
+
+@[test]
 +!test_no_se_reparte_sin_haber_abierto_la_ronda
     <- !crear_calculadora(calculadora_sin_ronda, C);
        !falla_repartir([[u3, sanitario]], t2, C).

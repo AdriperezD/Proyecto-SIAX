@@ -34,6 +34,12 @@ public final class Metricas {
     public static final String UNIDADES_CON_INCENTIVO = "unidades_con_incentivo";
     public static final String INCENTIVO_MAXIMO = "incentivo_maximo";
 
+    /** Suma de los índices de Gini de los repartos sin pagos negativos, uno por foco resuelto. */
+    public static final String SUMA_GINI = "suma_gini";
+    public static final String REPARTOS_CON_PAGO_NEGATIVO = "repartos_con_pago_negativo";
+    /** Suma de los errores de Shapley aproximado, uno por foco resuelto; 0 con los demás criterios. */
+    public static final String SUMA_ERROR_SHAPLEY = "suma_error_shapley";
+
     /** Valor de cada métrica, en el orden de las columnas del CSV. */
     private final Map<String, Double> valores = new LinkedHashMap<>();
 
@@ -41,7 +47,7 @@ public final class Metricas {
         for (String metrica : new String[] {
                 VALOR_TOTAL, FOCOS_RESUELTOS, FOCOS_CADUCADOS, MENSAJES, MS_ENUMERACION, MS_BUSQUEDA,
                 RONDAS, RONDAS_CON_REPARTO, RONDAS_EN_NUCLEO, RONDAS_CON_NUCLEO_NO_VACIO, UNIDADES_CON_INCENTIVO,
-                INCENTIVO_MAXIMO}) {
+                INCENTIVO_MAXIMO, SUMA_GINI, REPARTOS_CON_PAGO_NEGATIVO, SUMA_ERROR_SHAPLEY}) {
             valores.put(metrica, 0.0);
         }
     }
@@ -57,6 +63,9 @@ public final class Metricas {
      *       {@code caducado}. Solo los resueltos aportan su valor.</li>
      *   <li>{@code estabilidad(EnNucleo, ExisteEstable, Unidades, Incentivo)}: comprobación del núcleo de
      *       una ronda con reparto, como la devuelve {@link CalculadoraShapley}.</li>
+     *   <li>{@code gini(G)}: índice de Gini del reparto de un foco sin pagos negativos.</li>
+     *   <li>{@code pago_negativo}: el reparto de un foco tiene algún pago negativo, así que no tiene Gini.</li>
+     *   <li>{@code error_shapley(E)}: error del reparto aproximado de un foco frente al exacto.</li>
      *   <li>{@code ronda_cerrada}: termina una ronda, con o sin reparto.</li>
      * </ul>
      *
@@ -93,6 +102,9 @@ public final class Metricas {
                 sumar(UNIDADES_CON_INCENTIVO, unidades);
                 valores.merge(INCENTIVO_MAXIMO, incentivo, Double::max);
             }
+            case "gini/1" -> sumar(SUMA_GINI, numero(evento, 0));
+            case "pago_negativo/0" -> sumar(REPARTOS_CON_PAGO_NEGATIVO, 1);
+            case "error_shapley/1" -> sumar(SUMA_ERROR_SHAPLEY, numero(evento, 0));
             case "ronda_cerrada/0" -> sumar(RONDAS, 1);
             default -> throw new IllegalArgumentException("evento desconocido: " + evento);
         }

@@ -55,6 +55,14 @@ class MetricasTest {
         assertEquals(2.5, metricas.valores().get(Metricas.INCENTIVO_MAXIMO));
     }
 
+    @Test
+    void acumulaLasMedidasDeCadaReparto() throws ParseException {
+        registrar("gini(0.25)", "gini(0.5)", "pago_negativo", "error_shapley(0.125)", "error_shapley(0.25)");
+        assertEquals(0.75, metricas.valores().get(Metricas.SUMA_GINI));
+        assertEquals(1, metricas.valores().get(Metricas.REPARTOS_CON_PAGO_NEGATIVO));
+        assertEquals(0.375, metricas.valores().get(Metricas.SUMA_ERROR_SHAPLEY));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"otro", "mensaje(1)", "foco_cerrado(pendiente, 3)", "foco_cerrado(resuelto, x)",
             "tiempos(1, x)", "estabilidad(true, quizas, 1, 1)"})
@@ -73,8 +81,9 @@ class MetricasTest {
         metricas.exportar(fichero, configuracion);
         assertEquals("""
                 estrategia,semilla,valor_total,focos_resueltos,focos_caducados,mensajes,ms_enumeracion,ms_busqueda,\
-                rondas,rondas_con_reparto,rondas_en_nucleo,rondas_con_nucleo_no_vacio,unidades_con_incentivo,incentivo_maximo
-                voraz,7,6.0,1.0,0.0,1.0,12.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0
+                rondas,rondas_con_reparto,rondas_en_nucleo,rondas_con_nucleo_no_vacio,unidades_con_incentivo,incentivo_maximo,\
+                suma_gini,repartos_con_pago_negativo,suma_error_shapley
+                voraz,7,6.0,1.0,0.0,1.0,12.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
                 """, Files.readString(fichero));
     }
 }

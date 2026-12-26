@@ -27,7 +27,12 @@ Todos los parámetros son opcionales porque tienen un valor por defect y se pasa
 
 Las estrategias `idp`, `ip_anytime` y `contract_net` también se reconocen, pero **aún no están implementadas**: la ejecución se detiene con un error.
 
-La ejecución termina sola cuando no queda ningún foco activo. Las métricas se guardan en `resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>.csv`; repetir una configuración sobrescribe su fichero. Si algún parámetro no es válido o se produce un error, el programa termina con código de salida 1.
+La ejecución termina sola cuando no queda ningún foco activo. Las métricas se guardan en `resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>.csv`; repetir una configuración sobrescribe su fichero. Las columnas `suma_*` acumulan un valor por reparto. Las medias se obtienen así:
+
+- **Gini:** `suma_gini / (focos_resueltos - repartos_con_pago_negativo)`, porque el índice no está definido con pagos negativos.
+- **Error de Shapley:** `suma_error_shapley / focos_resueltos`. Solo tiene sentido con `shapley_aproximado`; con los demás criterios vale 0.
+
+Si algún parámetro no es válido o se produce un error, el programa termina con código de salida 1.
 
 ## Variantes
 

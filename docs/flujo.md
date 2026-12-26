@@ -44,6 +44,7 @@ main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, var
                     comprobarNucleo(Pagos) una vez por ronda, en CalculadoraShapley
                         │  ◄── PUNTO DE CONVERGENCIA 2 (mismo plan en las dos variantes)
                         │      Requiere haber llamado a abrirRonda al formar las coaliciones
+                        ├──► registrar(gini(G)) o registrar(pago_negativo), y registrar(error_shapley(E)), por foco
                         ├──► registrar(estabilidad(...)) y registrar(ronda_cerrada) en Recolector
                         └──► tell pago(Foco, Cantidad) a cada miembro [*]
                         ▼
