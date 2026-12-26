@@ -1,0 +1,28 @@
+# Cambios pendientes en la memoria
+
+La memoria se actualiza de una vez al final del proyecto. Aquí se anota cada diferencia entre el código y `docs/memoria/` en cuanto aparece, y se marca al trasladarla.
+
+## Capítulo 2: fundamentación
+
+- [ ] **Pagos negativos de Shapley** (_Reparto del valor_). Se exige `x_i >= 0`, pero el valor de Shapley del juego interno puede ser negativo si un subgrupo tiene una alternativa que vale más que `w_t`. El código mantiene la fórmula.
+- [ ] **Propiedad 2** (_Medida de la estabilidad_). Supone pagos no negativos. Hay que añadir que una unidad con pago negativo se bloquea sola, porque `v({i}) >= 0`, y que en ese caso el incentivo máximo calculado es una cota inferior.
+- [ ] **Unidades con incentivo** (_Medida de la estabilidad_). Precisar que se cuentan las que pertenecen a alguna coalición _minimal_ bloqueante, no a cualquier grupo bloqueante.
+- [ ] **Existencia de un reparto estable** (_Medida de la estabilidad_). Añadir la métrica y cómo se calcula: el núcleo de una solución de valor `V` no está vacío si y solo si el mínimo pago total que satisface a todas las coaliciones minimales es `V`.
+
+## Capítulo 4: diseño
+
+Tabla de artefactos (`tab-artefactos`):
+
+- [ ] `ZonaCatastrofe`: añadir `generarFocos(n)`, que crea los focos y sus `Tarea`; `avanzarTiempo` es ahora `avanzarTiempo(i)`; también publica `unidad(Id, Cap, X, Y, Vel)`. `tiempoViaje` y `averiada` no están implementados.
+- [ ] `Tarea.atender`: falla si algún miembro no ha llegado a la casilla del foco.
+- [ ] `CalculadoraShapley`: añadir `abrirRonda(unidades, focos, tau)`, que guarda la situación al abrirse la ronda. `comprobarNucleo` se llama una vez por ronda con los pagos de todas las coaliciones.
+- [ ] `Recolector`: lo usan todos los agentes (mensajes) y `lanzador` (focos cerrados y exportación), no solo el coordinador. Afecta también a `fig-entorno`.
+
+Diseño de la evaluación:
+
+- [ ] Añadir a las métricas las rondas en las que existe algún reparto estable.
+- [ ] Concretar la heterogeneidad: las unidades especializadas son las mismas que las polivalentes (posición, velocidad y especialidad principal), con capacidad 0 en el resto.
+
+## Capítulos 7 y 8: resultados y discusión
+
+- [ ] **H3 no se reescribe**; si los experimentos la refutan, se explica aquí. Mediciones preliminares (8 unidades, 200 semillas, una ronda, asignación óptima; 2, 5 y 15 focos): con unidades polivalentes solo existe algún reparto estable en el 10-15 % de las rondas y con especializadas, en el 66-88 %. En ambos casos Shapley no está en el núcleo más veces que el igualitario.
