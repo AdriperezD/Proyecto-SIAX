@@ -37,4 +37,6 @@ Diseño de la evaluación:
 
 ## Capítulos 7 y 8: resultados y discusión
 
-- [ ] **H3 no se reescribe**; si los experimentos la refutan, se explica aquí. Mediciones preliminares (8 unidades, 200 semillas, una ronda, asignación óptima; 2, 5 y 15 focos): con unidades polivalentes solo existe algún reparto estable en el 10-15 % de las rondas y con especializadas, en el 66-88 %. En ambos casos Shapley no está en el núcleo más veces que el igualitario.
+- [ ] **H3 no se reescribe**; si los experimentos la refutan, se explica aquí. Mediciones preliminares, todas con `exhaustiva` y 8 unidades:
+  - Con varias rondas (8 semillas, 10 focos en total): con polivalentes existe algún reparto estable en 19 de 33 rondas, y tanto Shapley como el igualitario están en el núcleo en 11. Con especializadas, en 10 de 13, y ambos criterios en 3.
+  - Con todos los focos a la vez, como antes de añadir las rondas (200 semillas; 2, 5 y 15 focos): existe en el 10-15 % de las rondas con polivalentes y en el 66-88 % con especializadas. Ya no representa el sistema actual.
