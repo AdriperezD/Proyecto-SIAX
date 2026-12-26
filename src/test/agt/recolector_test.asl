@@ -34,5 +34,5 @@
 -!test_exportar_falla_si_no_puede_escribir[error(action_failed)] <- !assert_true(true).
 
 +!crear_recolector(Nombre, R)
-    <- makeArtifact(Nombre, "rescate.env.Recolector", [voraz, 7, 8, 3], R);
+    <- makeArtifact(Nombre, "rescate.env.Recolector", [voraz, polivalentes, 7, 8, 3], R);
        focus(R).

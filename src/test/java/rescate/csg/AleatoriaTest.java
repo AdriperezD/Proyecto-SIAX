@@ -47,7 +47,7 @@ class AleatoriaTest {
 
     /** Escenario con focos que compiten por las unidades. */
     private static Map<Foco, List<Coalicion>> escenario(int semilla) {
-        return minimales(ZonaCatastrofe.crearUnidades(8, semilla),
+        return minimales(ZonaCatastrofe.crearUnidades(8, semilla, false),
                 ZonaCatastrofe.crearFocos(5, 1, 0, new Random(~(long) semilla)));
     }
 

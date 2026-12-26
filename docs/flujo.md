@@ -46,5 +46,5 @@ main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, var
                         └──► tell pago(Foco, Cantidad) a cada miembro
                         ▼
        ronda_terminada ──► lanzador: registrar los focos cerrados y exportar(fichero) en Recolector
-                                        → resultados/<estrategia>_s<semilla>_u<unidades>_f<focos>.csv → .stopMAS
+                                        → resultados/<estrategia>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>.csv → .stopMAS
 ```

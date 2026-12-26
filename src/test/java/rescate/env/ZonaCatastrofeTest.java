@@ -19,23 +19,23 @@ class ZonaCatastrofeTest {
 
     @Test
     void laMismaSemillaGeneraLasMismasUnidades() {
-        assertEquals(ZonaCatastrofe.crearUnidades(25, 7), ZonaCatastrofe.crearUnidades(25, 7));
+        assertEquals(ZonaCatastrofe.crearUnidades(25, 7, false), ZonaCatastrofe.crearUnidades(25, 7, false));
     }
 
     @Test
     void semillasDistintasGeneranUnidadesDistintas() {
-        assertNotEquals(ZonaCatastrofe.crearUnidades(25, 7), ZonaCatastrofe.crearUnidades(25, 8));
+        assertNotEquals(ZonaCatastrofe.crearUnidades(25, 7, false), ZonaCatastrofe.crearUnidades(25, 8, false));
     }
 
     @Test
     void generaNUnidadesConIdsConsecutivos() {
-        List<Unidad> unidades = ZonaCatastrofe.crearUnidades(3, 1);
+        List<Unidad> unidades = ZonaCatastrofe.crearUnidades(3, 1, false);
         assertEquals(List.of("u1", "u2", "u3"), unidades.stream().map(Unidad::id).toList());
     }
 
     @Test
     void cadaUnidadDestacaEnUnaEspecialidad() {
-        for (Unidad u : ZonaCatastrofe.crearUnidades(100, 3)) {
+        for (Unidad u : ZonaCatastrofe.crearUnidades(100, 3, false)) {
             int principales = 0;
             for (int c : u.cap()) {
                 if (c >= ZonaCatastrofe.PRINCIPAL_MINIMA && c <= ZonaCatastrofe.PRINCIPAL_MAXIMA) {
@@ -52,15 +52,28 @@ class ZonaCatastrofeTest {
     @Test
     void hayUnidadesEspecializadasYPolivalentes() {
         Set<Integer> numeroDeRoles = new HashSet<>();
-        for (Unidad u : ZonaCatastrofe.crearUnidades(1000, 3)) {
+        for (Unidad u : ZonaCatastrofe.crearUnidades(1000, 3, false)) {
             numeroDeRoles.add(u.roles().size());
         }
         assertEquals(Set.of(1, 2, 3, 4, 5), numeroDeRoles);
     }
 
     @Test
+    void lasEspecializadasSoloSeDiferencianEnTenerUnUnicoRol() {
+        List<Unidad> polivalentes = ZonaCatastrofe.crearUnidades(100, 3, false);
+        List<Unidad> especializadas = ZonaCatastrofe.crearUnidades(100, 3, true);
+        for (int i = 0; i < 100; i++) {
+            Unidad p = polivalentes.get(i);
+            Unidad e = especializadas.get(i);
+            assertEquals(1, e.roles().size());
+            assertTrue(e.capacidad(e.roles().iterator().next()) >= ZonaCatastrofe.PRINCIPAL_MINIMA);
+            assertEquals(new Unidad(p.id(), e.cap(), p.pos(), p.vel()), e);
+        }
+    }
+
+    @Test
     void cadaUnidadEstaEnLaCuadricula() {
-        for (Unidad u : ZonaCatastrofe.crearUnidades(100, 3)) {
+        for (Unidad u : ZonaCatastrofe.crearUnidades(100, 3, false)) {
             assertTrue(u.pos().x() >= 0 && u.pos().x() < ZonaCatastrofe.LADO, u.toString());
             assertTrue(u.pos().y() >= 0 && u.pos().y() < ZonaCatastrofe.LADO, u.toString());
         }
@@ -69,7 +82,7 @@ class ZonaCatastrofeTest {
     @Test
     void lasVelocidadesSonUnoDosOTresYAparecenTodas() {
         Set<Double> velocidades = new HashSet<>();
-        for (Unidad u : ZonaCatastrofe.crearUnidades(100, 3)) {
+        for (Unidad u : ZonaCatastrofe.crearUnidades(100, 3, false)) {
             velocidades.add(u.vel());
         }
         assertEquals(Set.of(1.0, 2.0, 3.0), velocidades);
@@ -101,6 +114,6 @@ class ZonaCatastrofeTest {
 
     @Test
     void rechazaMenosDeUnaUnidad() {
-        assertThrows(IllegalArgumentException.class, () -> ZonaCatastrofe.crearUnidades(0, 1));
+        assertThrows(IllegalArgumentException.class, () -> ZonaCatastrofe.crearUnidades(0, 1, false));
     }
 }

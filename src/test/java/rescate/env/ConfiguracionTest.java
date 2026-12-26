@@ -29,7 +29,7 @@ class ConfiguracionTest {
 
     @Test
     void sinParametrosUsaLosValoresPorDefecto() {
-        assertEquals(new Configuracion.Parametros("voraz", "centralizada", 1, 8, 3),
+        assertEquals(new Configuracion.Parametros("voraz", "centralizada", "polivalentes", 1, 8, 3),
                 Configuracion.leer(propiedades()));
     }
 
@@ -45,6 +45,11 @@ class ConfiguracionTest {
                 () -> Configuracion.leer(propiedades("estrategia", "desconocida")));
         assertEquals("estrategia desconocida: desconocida; válidas: "
                 + "[aleatoria, contract_net, exhaustiva, idp, ip_anytime, voraz]", e.getMessage());
+    }
+
+    @Test
+    void rechazaHeterogeneidadDesconocida() {
+        assertThrows(IllegalArgumentException.class, () -> Configuracion.leer(propiedades("heterogeneidad", "otra")));
     }
 
     @Test

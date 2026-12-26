@@ -16,10 +16,10 @@
        .stopMAS(0, 1).
 
 +!leer_configuracion
-    :  variante(V) & estrategia(E) & semilla(S) & unidades(U) & focos(F)
-    <- .print("Variante: ", V, ", estrategia: ", E, ", semilla: ", S, ", unidades: ", U, ", focos: ", F);
-       makeArtifact(recolector, "rescate.env.Recolector", [E, S, U, F], _);
-       makeArtifact(zona_catastrofe, "rescate.env.ZonaCatastrofe", [S, U], Zona);
+    :  variante(V) & estrategia(E) & heterogeneidad(H) & semilla(S) & unidades(U) & focos(F)
+    <- .print("Variante: ", V, ", estrategia: ", E, ", heterogeneidad: ", H, ", semilla: ", S, ", unidades: ", U, ", focos: ", F);
+       makeArtifact(recolector, "rescate.env.Recolector", [E, H, S, U, F], _);
+       makeArtifact(zona_catastrofe, "rescate.env.ZonaCatastrofe", [S, U, H], Zona);
        focus(Zona);
        generarFocos(F);
        for (foco_activo(T)) {
@@ -58,10 +58,11 @@
            registrar(foco_cerrado(E, W));
        };
        ?estrategia(Estrategia);
+       ?heterogeneidad(H);
        ?semilla(S);
        ?unidades(U);
        ?focos(F);
-       .concat("resultados/", Estrategia, "_s", S, "_u", U, "_f", F, ".csv", Fichero);
+       .concat("resultados/", Estrategia, "_", H, "_s", S, "_u", U, "_f", F, ".csv", Fichero);
        exportar(Fichero);
        .print("Métricas exportadas a ", Fichero);
        .stopMAS.

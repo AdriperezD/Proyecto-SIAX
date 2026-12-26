@@ -84,15 +84,17 @@ public class ZonaCatastrofe extends Artifact {
     /**
      * Publica {@code dimensiones(Ancho, Alto)}, {@code instante(Tau)} y, por cada unidad,
      * {@code unidad(Id, Cap, X, Y, Vel)}.
+     *
+     * @param heterogeneidad {@code especializadas} o {@code polivalentes}
      */
-    void init(int semilla, int unidades) {
+    void init(int semilla, int unidades, String heterogeneidad) {
         numeroUnidades = unidades;
         // Los focos usan su propia secuencia para no depender del número de unidades. Se niega la
         // semilla porque con la misma secuencia focos y unidades estarían correlacionados.
         azarFocos = new Random(~(long) semilla);
         defineObsProperty("dimensiones", LADO, LADO);
         defineObsProperty("instante", 0.0);
-        for (Unidad u : crearUnidades(unidades, semilla)) {
+        for (Unidad u : crearUnidades(unidades, semilla, heterogeneidad.equals("especializadas"))) {
             defineObsProperty("unidad", new Atom(u.id()), u.cap(), u.pos().x(), u.pos().y(), u.vel());
         }
     }
@@ -207,9 +209,9 @@ public class ZonaCatastrofe extends Artifact {
      * roles en los que su capacidad no es 0 (eq-roles); la máscara del rol se aplica después, en {@link
      * rescate.modelo.AgenteConRol} (eq-mascara). Ocupa una casilla aleatoria de la cuadrícula y su
      * velocidad es una de {@link #VELOCIDADES}, elegida al azar. La misma semilla da siempre las mismas
-     * unidades.
+     * unidades. Si son {@code especializadas}, solo cambia que su capacidad en el resto es 0.
      */
-    public static List<Unidad> crearUnidades(int n, long semilla) {
+    public static List<Unidad> crearUnidades(int n, long semilla, boolean especializadas) {
         if (n < 1) {
             throw new IllegalArgumentException("n debe ser >= 1: " + n);
         }
@@ -222,6 +224,9 @@ public class ZonaCatastrofe extends Artifact {
                 cap[e] = e == principal
                         ? azar.nextInt(PRINCIPAL_MINIMA, PRINCIPAL_MAXIMA + 1)
                         : azar.nextInt(SECUNDARIA_MINIMA, SECUNDARIA_MAXIMA + 1);
+                if (especializadas && e != principal) {
+                    cap[e] = 0;
+                }
             }
             Posicion pos = new Posicion(azar.nextInt(LADO), azar.nextInt(LADO));
             double vel = VELOCIDADES.get(azar.nextInt(VELOCIDADES.size()));

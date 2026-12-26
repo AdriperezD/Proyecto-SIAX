@@ -18,13 +18,14 @@ Todos los parámetros son opcionales porque tienen un valor por defect y se pasa
 | Parámetro | Valores aceptados | Por defecto | Descripción |
 | --- | --- | --- | --- |
 | `estrategia` | `voraz`, `exhaustiva`, `aleatoria` | `voraz` | Algoritmo de formación de coaliciones. |
+| `heterogeneidad` | `polivalentes`, `especializadas` | `polivalentes` | Unidades con varios roles posibles o con uno solo. |
 | `semilla` | Cualquier entero de 32 bits | `1` | Determina las unidades y los focos generados y las elecciones de `aleatoria`. |
 | `unidades` | Entero ≥ 1 | `8` | Número de unidades de rescate. |
 | `focos` | Entero ≥ 1 | `3` | Número de focos de emergencia. |
 
 Las estrategias `idp`, `ip_anytime` y `contract_net` también se reconocen, pero **aún no están implementadas**: la ejecución se detiene con un error.
 
-La ejecución termina sola cuando no queda ningún foco activo. Las métricas se guardan en `resultados/<estrategia>_s<semilla>_u<unidades>_f<focos>.csv`; repetir una configuración sobrescribe su fichero. Si algún parámetro no es válido o se produce un error, el programa termina con código de salida 1.
+La ejecución termina sola cuando no queda ningún foco activo. Las métricas se guardan en `resultados/<estrategia>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>.csv`; repetir una configuración sobrescribe su fichero. Si algún parámetro no es válido o se produce un error, el programa termina con código de salida 1.
 
 ## Variantes
 

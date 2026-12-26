@@ -4,7 +4,7 @@
 
 @[test]
 +!test_el_tiempo_avanza_cuando_terminan_todas_las_unidades
-    <- makeArtifact(zona_reloj, "rescate.env.ZonaCatastrofe", [1, 2], Z);
+    <- makeArtifact(zona_reloj, "rescate.env.ZonaCatastrofe", [1, 2, polivalentes], Z);
        focus(Z);
        // Repetir el aviso de la misma unidad no cuenta dos veces.
        avanzarTiempo(u1)[artifact_id(Z)];
@@ -16,7 +16,7 @@
 // Con la semilla 1, u1 está en (14, 6) y su velocidad es 2.
 @[test]
 +!test_una_unidad_se_mueve_a_su_velocidad_y_se_detiene_en_el_destino
-    <- makeArtifact(zona_viaje, "rescate.env.ZonaCatastrofe", [1, 1], Z);
+    <- makeArtifact(zona_viaje, "rescate.env.ZonaCatastrofe", [1, 1, polivalentes], Z);
        focus(Z);
        moverUnidad(u1, 13, 8)[artifact_id(Z)];
        !assert_true(unidad(u1, _, 14, 6, _)[artifact_id(Z)]);
@@ -32,7 +32,7 @@
     <- // En su propio workspace, porque la zona da a las tareas el nombre de su foco.
        createWorkspace(ronda_focos);
        joinWorkspace(ronda_focos, W);
-       makeArtifact(zona_focos, "rescate.env.ZonaCatastrofe", [1, 1], Z)[wid(W)];
+       makeArtifact(zona_focos, "rescate.env.ZonaCatastrofe", [1, 1, polivalentes], Z)[wid(W)];
        focus(Z);
        generarFocos(1)[artifact_id(Z)];
        !assert_true(foco_activo(t1)[artifact_id(Z)]);

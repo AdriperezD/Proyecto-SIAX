@@ -1,5 +1,6 @@
 package rescate.env;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.TreeMap;
@@ -25,14 +26,19 @@ public class Configuracion extends Artifact {
             "aleatoria", "centralizada",
             "contract_net", "descentralizada"));
 
+    /** Unidades con varios roles posibles o con uno solo. */
+    private static final List<String> HETEROGENEIDADES = List.of("polivalentes", "especializadas");
+
     /** Configuración validada de una ejecución. */
-    public record Parametros(String estrategia, String variante, int semilla, int unidades, int focos) {}
+    public record Parametros(String estrategia, String variante, String heterogeneidad, int semilla,
+            int unidades, int focos) {}
 
     void init() {
         try {
             Parametros p = leer(System.getProperties());
             defineObsProperty("estrategia", new Atom(p.estrategia()));
             defineObsProperty("variante", new Atom(p.variante()));
+            defineObsProperty("heterogeneidad", new Atom(p.heterogeneidad()));
             defineObsProperty("semilla", p.semilla());
             defineObsProperty("unidades", p.unidades());
             defineObsProperty("focos", p.focos());
@@ -54,10 +60,20 @@ public class Configuracion extends Artifact {
             throw new IllegalArgumentException("estrategia desconocida: " + estrategia
                     + "; válidas: " + VARIANTE_DE_ESTRATEGIA.keySet());
         }
+        String heterogeneidad = leerOpcion(propiedades, "heterogeneidad", HETEROGENEIDADES);
         int semilla = leerEntero(propiedades, "semilla", 1, Integer.MIN_VALUE);
         int unidades = leerEntero(propiedades, "unidades", 8, 1);
         int focos = leerEntero(propiedades, "focos", 3, 1);
-        return new Parametros(estrategia, variante, semilla, unidades, focos);
+        return new Parametros(estrategia, variante, heterogeneidad, semilla, unidades, focos);
+    }
+
+    /** Lee una de las opciones {@code validas}; la primera es el valor por defecto. */
+    private static String leerOpcion(Properties propiedades, String nombre, List<String> validas) {
+        String valor = propiedades.getProperty("rescate." + nombre, validas.get(0));
+        if (!validas.contains(valor)) {
+            throw new IllegalArgumentException(nombre + " no válido: " + valor + "; válidos: " + validas);
+        }
+        return valor;
     }
 
     private static int leerEntero(Properties propiedades, String nombre, int porDefecto, int minimo) {
