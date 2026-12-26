@@ -17,7 +17,7 @@ Todos los parámetros son opcionales porque tienen un valor por defect y se pasa
 
 | Parámetro | Valores aceptados | Por defecto | Descripción |
 | --- | --- | --- | --- |
-| `estrategia` | `voraz`, `exhaustiva`, `aleatoria` | `voraz` | Algoritmo de formación de coaliciones. |
+| `estrategia` | `voraz`, `exhaustiva`, `aleatoria`, `contract_net` | `voraz` | Algoritmo de formación de coaliciones. |
 | `reparto` | `igualitario`, `proporcional`, `shapley`, `shapley_aproximado` | `igualitario` | Criterio con el que cada coalición se reparte el valor de su foco. |
 | `permutaciones` | Entero ≥ 1 | `1000` | Órdenes que muestrea `shapley_aproximado`; no afecta al resto. |
 | `heterogeneidad` | `polivalentes`, `especializadas` | `polivalentes` | Unidades con varios roles posibles o con uno solo. |
@@ -25,7 +25,7 @@ Todos los parámetros son opcionales porque tienen un valor por defect y se pasa
 | `unidades` | Entero ≥ 1 | `8` | Número de unidades de rescate. |
 | `focos` | Entero ≥ 1 | `3` | Número total de focos de emergencia, que aparecen de forma escalonada. |
 
-Las estrategias `idp`, `ip_anytime` y `contract_net` también se reconocen, pero **aún no están implementadas**: la ejecución se detiene con un error.
+Las estrategias `idp` e `ip_anytime` también se reconocen, pero **aún no están implementadas**: la ejecución se detiene con un error.
 
 La ejecución termina sola cuando no queda ningún foco activo ni por aparecer. Las métricas se guardan en `resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>.csv`; repetir una configuración sobrescribe su fichero. Las columnas `suma_*` acumulan un valor por reparto. Las medias se obtienen así:
 
@@ -44,8 +44,8 @@ Las coaliciones se forman por rondas, en las que participan las unidades libres 
 
 La variante no se configura: se deduce de la estrategia.
 
-- **Centralizada**: las unidades libres avisan al agente `centro_coordinacion`, que decide todas las coaliciones con la estrategia elegida y comunica a cada unidad su foco y su rol. Es la variante de todas las estrategias implementadas.
-- **Descentralizada** (pendiente de implementar): no hay coordinador. Las propias unidades negocian las coaliciones mediante el protocolo Contract Net (`contract_net`).
+- **Centralizada**: las unidades libres avisan al agente `centro_coordinacion`, que decide todas las coaliciones con la estrategia elegida y comunica a cada unidad su foco y su rol. Es la variante de todas las estrategias salvo `contract_net`.
+- **Descentralizada**: no hay coordinador. Las propias unidades negocian las coaliciones mediante el protocolo Contract Net (`contract_net`).
 
 ## Estrategias implementadas
 
@@ -54,6 +54,7 @@ Todas parten de la misma lista de coaliciones minimales factibles de cada foco: 
 - **`exhaustiva`**: prueba todas las combinaciones posibles y devuelve la de mayor valor total. Garantiza el óptimo de cada ronda, pero no el del conjunto de la simulación, porque no conoce los focos que aparecerán después. Además, su tiempo crece exponencialmente con el número de unidades y focos.
 - **`voraz`**: recorre los focos de mayor a menor valor y asigna a cada uno la coalición disponible con menos miembros y, en caso de empate, la que antes llega. Es rápida, pero no garantiza el óptimo.
 - **`aleatoria`**: recorre los focos en orden aleatorio y asigna a cada uno una coalición disponible al azar. Sirve como línea base, y la misma semilla da siempre el mismo resultado; en cada ronda usa una secuencia distinta.
+- **`contract_net`**: la unidad libre más cercana a cada foco lo anuncia a las demás, recibe sus propuestas y elige entre ellas con el criterio de `voraz`. Una unidad elegida para varios focos confirma solo el de más valor, y los demás se vuelven a anunciar. No necesita un centro, a cambio de más mensajes.
 
 ## Tests
 

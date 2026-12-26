@@ -37,17 +37,20 @@ main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, var
         ┌───────────────┴─────────────────┐
   centralizada                       descentralizada
   unidad --tell libre(I, R)--► coordinador  iniciador --cfp--► unidades
-  rescate.csg.formar(estrategia)      unidades --propuesta/rechazo--► iniciador
-                                      rescate.cnet.seleccionar
+  rescate.csg.formar(estrategia)      unidades --propuesta/sin_propuesta--► iniciador
+                                      rescate.csg.formar(voraz) con las propuestas de su foco
+                                      iniciador --aceptada/rechazada/desierto--► unidades
+                                      unidades --confirma/renuncia--► iniciador
+                                      si alguna renuncia, el iniciador repite el cfp
         └───────────────┬─────────────────┘
                         ▼
-       achieve adoptar_rol(Foco, Rol)   ◄── PUNTO DE CONVERGENCIA 1 (formación → ejecución)
+       adoptar_rol(Foco, Rol)   ◄── PUNTO DE CONVERGENCIA 1 (formación → ejecución)
                         │  (a partir de aquí todo es unidad_comun.asl)
                         ▼
        desplazarse → el líder invoca atender(Coalicion) en la Tarea del foco (Factibilidad común)
                         ▼
        el responsable percibe que se han cerrado todas las tareas asignadas en la ronda
-       (el coordinador en la centralizada; en la descentralizada, por decidir)
+       (el coordinador en la centralizada; el lanzador en la descentralizada)
                         ▼
        reparto.asl: repartir(Coalicion, Foco, Criterio, M) por cada foco resuelto y, al final,
                     comprobarNucleo(Pagos) una vez por ronda, en CalculadoraShapley

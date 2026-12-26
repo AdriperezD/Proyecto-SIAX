@@ -21,6 +21,15 @@ Tabla de artefactos (`tab-artefactos`):
 - [ ] `ZonaCatastrofe`: también publica `coalicion_asignada(r, t, coalicion)`, que la tarea le comunica al asignarse. En la variante descentralizada las unidades deducen de ella, sin mensajes, qué unidades están libres y qué focos siguen pendientes.
 - [ ] `Recolector`: lo usan todos los agentes (mensajes) y `lanzador` (focos cerrados y exportación), no solo el coordinador. Afecta también a `fig-entorno`.
 
+Variante descentralizada (_Interacciones_):
+
+- [ ] Una unidad aceptada para varios focos no confirma el primero que llega, sino el de más valor. Así el resultado es reproducible y la negociación siempre termina. Por eso el protocolo avanza por vueltas, en las que cada paso espera a todas las respuestas.
+- [ ] Las unidades que no pueden aportar nada, o que ya están comprometidas, también responden (`sin_propuesta`). Si no hay coalición posible, el iniciador avisa a todas (`desierto`).
+- [ ] La propuesta lleva capacidades, posición y velocidad, en lugar de roles e instante de llegada, para usar la misma comprobación de factibilidad que el resto. El iniciador elige entre las coaliciones minimales con el criterio de `voraz`.
+- [ ] El iniciador puede no formar parte de la coalición. En ese caso lidera su primer miembro.
+- [ ] El reparto lo solicita `lanzador`, que no interviene en la negociación.
+- [ ] El tiempo de cómputo registrado es la suma del de todos los iniciadores, sin la espera de los mensajes.
+
 Diseño de la evaluación:
 
 - [ ] Añadir a las métricas las rondas en las que existe algún reparto estable.

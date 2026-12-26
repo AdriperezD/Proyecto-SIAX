@@ -1,5 +1,7 @@
 // Agente lanzador: lee la configuración publicada por el artefacto Configuracion y arranca el SMA.
 
+{ include("reparto.asl") }
+
 !arrancar.
 
 // En JaCaMo 1.3.1 los atributos join:/focus: del .jcm hacen fallar al agente,
@@ -37,9 +39,21 @@
        for (unidad(I, _, _, _, _)) {
            .create_agent(I, "unidad_centralizada.asl");
        }.
-+!crear_agentes(V)
-    <- .print("Variante no implementada: ", V);
-       .stopMAS(0, 1).
++!crear_agentes(descentralizada)
+    <- for (unidad(I, _, _, _, _)) {
+           .create_agent(I, "unidad_descentralizada.asl");
+       }.
+
+// Sin coordinador, el reparto de cada ronda lo solicita este agente, que no interviene en la negociación. Las
+// coaliciones ya están formadas cuando avanza el tiempo.
++ronda(R, Tau) : R > 0 & variante(descentralizada)
+    <- .wait(instante(Ahora) & Ahora > Tau);
+       .findall(asignacion(T, C), coalicion_asignada(R, T, C), Asignaciones);
+       for (.member(asignacion(T, _), Asignaciones)) {
+           lookupArtifact(T, Tarea);
+           focus(Tarea);
+       };
+       !repartir_ronda(R, Asignaciones).
 
 // La ejecución termina cuando no queda ningún foco activo ni por aparecer.
 -foco_activo(_) : not foco_activo(_) & focos_por_aparecer(0) & not terminada
