@@ -58,11 +58,14 @@ public class formar extends DefaultInternalAction {
     @Override
     public Object execute(TransitionSystem ts, Unifier un, Term[] args) throws Exception {
         checkArguments(args);
+
         LongFunction<EstrategiaCSG> creador = ESTRATEGIAS.get(args[0].toString());
         if (creador == null) {
             throw new JasonException("estrategia no implementada: " + args[0]);
         }
         EstrategiaCSG estrategia = creador.apply((long) numero(args[1]));
+
+        // Traduce las unidades y los focos de términos de Jason a objetos del modelo en Java.
         List<Unidad> libres = new ArrayList<>();
         for (Term t : (ListTerm) args[2]) {
             Structure u = (Structure) t;
@@ -82,6 +85,7 @@ public class formar extends DefaultInternalAction {
         }
         focos.sort(Comparator.comparing(Foco::id));
 
+        // Enumera las coaliciones minimales de cada foco y busca la asignación, midiendo cada fase por separado.
         double tau = numero(args[4]);
         long inicio = System.nanoTime();
         Map<Foco, List<Coalicion>> minimales = new LinkedHashMap<>();
@@ -92,6 +96,8 @@ public class formar extends DefaultInternalAction {
         Map<Foco, Coalicion> asignacion = estrategia.formar(minimales);
         long fin = System.nanoTime();
 
+        // Traduce el resultado a términos de Jason y lo unifica con los argumentos de salida, Asignaciones y
+        // Tiempos: el valor de retorno solo indica si la acción ha tenido éxito.
         ListTerm asignaciones = new ListTermImpl();
         asignacion.forEach((f, c) -> asignaciones.add(
                 ASSyntax.createStructure("asignacion", ASSyntax.createAtom(f.id()), miembros(c))));
