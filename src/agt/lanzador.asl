@@ -23,11 +23,7 @@
        makeArtifact(calculadora, "rescate.env.CalculadoraShapley", [S], _);
        makeArtifact(zona_catastrofe, "rescate.env.ZonaCatastrofe", [S, U, H], Zona);
        focus(Zona);
-       generarFocos(F);
-       for (foco_activo(T)) {
-           lookupArtifact(T, Tarea);
-           focus(Tarea);
-       };
+       programarFocos(F);
        !crear_agentes(V).
 
 // Las propiedades observables aún no se han percibido: espera y reintenta.
@@ -35,7 +31,7 @@
     <- .wait(50);
        !leer_configuracion.
 
-// El coordinador se crea primero porque las unidades le escriben nada más arrancar.
+// El coordinador se crea primero porque las unidades le escriben al abrirse la primera ronda.
 +!crear_agentes(centralizada)
     <- .create_agent(centro_coordinacion, "centro_coordinacion.asl");
        for (unidad(I, _, _, _, _)) {
@@ -45,18 +41,25 @@
     <- .print("Variante no implementada: ", V);
        .stopMAS(0, 1).
 
-// La ejecución termina cuando no queda ningún foco activo.
--foco_activo(_) : not foco_activo(_) & not terminada
+// La ejecución termina cuando no queda ningún foco activo ni por aparecer.
+-foco_activo(_) : not foco_activo(_) & focos_por_aparecer(0) & not terminada
     <- +terminada;
        !terminar.
 
 +!terminar
-    <- // El estado final lo publica otro artefacto, así que puede percibirse un poco después.
-       .wait(not estado(_, pendiente) & not estado(_, asignado));
-       // El reparto se hace después de cerrarse los focos y también se exporta.
-       .wait(rondas(N) & N > 0);
+    <- ?focos(F);
+       // Observa las tareas ahora, cuando todas existen y su estado ya es final.
+       for (.range(K, 1, F)) {
+           .concat("t", K, T);
+           lookupArtifact(T, Tarea);
+           focus(Tarea);
+       };
+       .wait(.count(estado(_, _), F));
+       // El reparto de cada ronda se hace después de cerrarse sus focos y también se exporta.
+       ?ronda(UltimaRonda, _);
+       .wait(rondas(UltimaRonda));
        .findall([T, E], estado(T, E), Estados);
-       .print("Ronda terminada: ", Estados);
+       .print("Simulación terminada tras ", UltimaRonda, " rondas: ", Estados);
        // Lo registra este agente, y no quien atiende, para que esté completo antes de exportar.
        for (estado(T, E) & foco(T, _, _, _, _, W)) {
            registrar(foco_cerrado(E, W));
@@ -67,7 +70,6 @@
        ?heterogeneidad(H);
        ?semilla(S);
        ?unidades(U);
-       ?focos(F);
        .concat("resultados/", Estrategia, "_", R, "_", H, "_s", S, "_u", U, "_f", F, "_m", M, ".csv", Fichero);
        exportar(Fichero);
        .print("Métricas exportadas a ", Fichero);

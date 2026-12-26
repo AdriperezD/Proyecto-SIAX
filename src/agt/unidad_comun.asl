@@ -1,7 +1,12 @@
 // Comportamiento de la unidad de rescate común a las dos variantes, a partir de que conoce su
-// asignación. En cada instante actúa si le corresponde y avisa a la zona de que ha terminado.
+// asignación. En cada instante actúa si le corresponde y avisa a la zona de que ha terminado. Cada variante
+// define ofrecerse(R), con lo que hace una unidad libre al abrirse la ronda R.
 
 { include("mensajeria.asl") }
+
+// Está ocupada mientras siga activo un foco que se le haya asignado. La zona retira foco_activo antes de
+// publicar la ronda siguiente, así que al abrirse una ronda no se confunde con los focos ya cerrados.
+ocupada :- asignada(T) & foco_activo(T).
 
 // Todos los miembros de la coalición están en la casilla (X, Y).
 han_llegado([], _, _).
@@ -13,7 +18,8 @@ han_llegado([[I, _] | Resto], X, Y) :- unidad(I, _, X, Y, _) & han_llegado(Resto
        focus(Zona).
 
 +!adoptar_rol(T, Rol)
-    <- lookupArtifact(T, Tarea);
+    <- +asignada(T);
+       lookupArtifact(T, Tarea);
        focus(Tarea);
        ?foco(T, _, X, Y, _, _);
        .my_name(Yo);
@@ -22,10 +28,15 @@ han_llegado([[I, _] | Resto], X, Y) :- unidad(I, _, X, Y, _) & han_llegado(Resto
        !terminar_instante.
 -!adoptar_rol(T, _)[error_msg(M)] <- !abortar(M).
 
-// En el instante 0 la unidad termina al recibir su asignación, no aquí.
+// En el instante 0 la unidad termina al entrar en la zona, no aquí.
 +instante(Tau) : Tau > 0
     <- !atender_foco;
        !terminar_instante.
+
+// La zona espera a que todas las unidades terminen también la ronda. Las libres lo hacen al recibir
+// respuesta, de modo que el tiempo no avanza mientras se forman las coaliciones.
++ronda(R, _) : R > 0 & ocupada <- !terminar_instante.
++ronda(R, _) : R > 0 <- !ofrecerse(R).
 
 // El líder atiende el foco cuando ha llegado toda la coalición.
 +!atender_foco

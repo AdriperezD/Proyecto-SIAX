@@ -6,9 +6,13 @@
 
 +!arrancar
     <- !entrar_en_zona;
-       .my_name(Yo);
-       !enviar(centro_coordinacion, tell, libre(Yo)).
+       !terminar_instante.
 -!arrancar[error_msg(M)] <- !abortar(M).
 
-// No forma parte de ninguna coalición en esta ronda.
-+sin_foco <- !terminar_instante.
++!ofrecerse(R)
+    <- .my_name(Yo);
+       !enviar(centro_coordinacion, tell, libre(Yo, R)).
+-!ofrecerse(_)[error_msg(M)] <- !abortar(M).
+
+// No forma parte de ninguna coalición con foco en esta ronda, así que sigue libre.
++sin_foco(_) <- !terminar_instante.

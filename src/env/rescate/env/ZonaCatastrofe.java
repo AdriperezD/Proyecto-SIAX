@@ -1,7 +1,9 @@
 package rescate.env;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -33,6 +35,12 @@ import rescate.modelo.Unidad;
  * en el instante actual. Así el resultado no depende del orden en que se ejecuten los agentes. Como los
  * plazos dl_t son enteros, que una unidad llegue en el primer instante entero posterior a su llegada
  * teórica no cambia si llega en plazo (eq-llegada).
+ *
+ * <p>Abre una ronda en cada instante en que aparecen focos, según un calendario que solo depende de la
+ * semilla, o en que se libera alguna unidad y quedan focos pendientes. Sin ninguna de las dos cosas, un foco
+ * que no se pudo atender sigue sin poder atenderse. La ronda se abre cuando todas las unidades han
+ * terminado el instante, así que las que se liberan en él también participan, y el tiempo no avanza hasta
+ * que vuelven a terminar.
  */
 public class ZonaCatastrofe extends Artifact {
 
@@ -92,34 +100,54 @@ public class ZonaCatastrofe extends Artifact {
     private final Map<String, Viaje> viajes = new HashMap<>();
     /** Unidades que ya han terminado sus acciones en el instante actual. */
     private final Set<String> terminadas = new HashSet<>();
+    /** Apariciones de focos que faltan, por orden. */
+    private final Deque<Aparicion> calendario = new ArrayDeque<>();
     private int numeroUnidades;
     private int focosGenerados;
+    private long semilla;
+    /** Si ya se ha abierto una ronda en el instante actual. */
+    private boolean rondaAbierta;
+    /** Si alguna unidad se ha liberado desde la última vez que se decidió si abrir una ronda. */
+    private boolean unidadesLiberadas;
     private Random azarFocos;
 
     /**
-     * Publica {@code dimensiones(Ancho, Alto)}, {@code instante(Tau)} y, por cada unidad,
-     * {@code unidad(Id, Cap, X, Y, Vel)}.
+     * Publica {@code dimensiones(Ancho, Alto)}, {@code instante(Tau)}, {@code ronda(R, Tau)}, con el
+     * número de la última ronda y el instante en que se abrió (0 si no hay ninguna), {@code
+     * focos_por_aparecer(N)} y, por cada unidad, {@code unidad(Id, Cap, X, Y, Vel)}.
      *
      * @param heterogeneidad {@code especializadas} o {@code polivalentes}
      */
     void init(int semilla, int unidades, String heterogeneidad) {
         numeroUnidades = unidades;
+        this.semilla = semilla;
         // Los focos usan su propia secuencia para no depender del número de unidades. Se niega la
         // semilla porque con la misma secuencia focos y unidades estarían correlacionados.
         azarFocos = new Random(~(long) semilla);
         defineObsProperty("dimensiones", LADO, LADO);
         defineObsProperty("instante", 0.0);
+        defineObsProperty("ronda", 0, 0.0);
+        defineObsProperty("focos_por_aparecer", 0);
         for (Unidad u : crearUnidades(unidades, semilla, heterogeneidad.equals("especializadas"))) {
             defineObsProperty("unidad", new Atom(u.id()), u.cap(), u.pos().x(), u.pos().y(), u.vel());
         }
     }
 
     /**
+     * Programa la aparición de los {@code n} focos de la simulación ({@link #crearCalendario}). Hay que
+     * invocarla una sola vez, antes de que el tiempo empiece a avanzar.
+     */
+    @OPERATION
+    void programarFocos(int n) {
+        calendario.addAll(crearCalendario(n, semilla));
+        getObsProperty("focos_por_aparecer").updateValue(n);
+    }
+
+    /**
      * Genera {@code n} focos nuevos en el instante actual. Por cada uno crea su artefacto {@link Tarea},
      * con el id del foco como nombre, y publica {@code foco_activo(Id)}.
      */
-    @OPERATION
-    void generarFocos(int n) throws OperationException {
+    private void generarFocos(int n) throws OperationException {
         for (Foco f : crearFocos(n, focosGenerados + 1, instante(), azarFocos)) {
             Object[] req = new Object[Especialidad.K];
             for (Especialidad e : Especialidad.values()) {
@@ -130,6 +158,9 @@ public class ZonaCatastrofe extends Artifact {
             defineObsProperty("foco_activo", new Atom(f.id()));
         }
         focosGenerados += n;
+        // Después de los focos: quien vea que no falta ninguno por aparecer ya los conoce todos.
+        ObsProperty porAparecer = getObsProperty("focos_por_aparecer");
+        porAparecer.updateValue(porAparecer.intValue() - n);
     }
 
     /** Pone en camino a la unidad {@code id} hacia la casilla (x, y); se mueve al avanzar el tiempo. */
@@ -143,8 +174,9 @@ public class ZonaCatastrofe extends Artifact {
 
     /**
      * Indica que la unidad {@code id} ha terminado sus acciones en el instante actual. Cuando lo han
-     * indicado todas, el tiempo avanza una unidad: caducan los focos vencidos, se mueven las unidades en
-     * camino y se publica el nuevo {@code instante(Tau)}.
+     * indicado todas, si corresponde abrir una ronda se publica {@code ronda(R, Tau)} y todas tienen que
+     * volver a indicarlo. En otro caso el tiempo avanza una unidad: caducan los focos vencidos, se mueven
+     * las unidades en camino y se publica el nuevo {@code instante(Tau)}.
      */
     @OPERATION
     void avanzarTiempo(String id) throws OperationException {
@@ -154,6 +186,12 @@ public class ZonaCatastrofe extends Artifact {
             return;
         }
         terminadas.clear();
+        if (!rondaAbierta && debeAbrirRonda()) {
+            rondaAbierta = true;
+            getObsProperty("ronda").updateValues(getObsProperty("ronda").intValue(0) + 1, instante());
+            return;
+        }
+        rondaAbierta = false;
         double tau = instante() + 1;
         // Se recorre una copia porque cada tarea que caduca invoca cerrarFoco.
         for (ArtifactId tarea : List.copyOf(tareas.values())) {
@@ -171,6 +209,28 @@ public class ZonaCatastrofe extends Artifact {
             }
         }
         getObsProperty("instante").updateValue(tau);
+    }
+
+    /** Genera los focos que aparecen en el instante actual e indica si hay que abrir una ronda en él. */
+    private boolean debeAbrirRonda() throws OperationException {
+        boolean liberadas = unidadesLiberadas;
+        unidadesLiberadas = false;
+        if (!calendario.isEmpty() && calendario.peek().instante() == instante()) {
+            generarFocos(calendario.remove().focos());
+            return true;
+        }
+        return liberadas && hayFocosPendientes();
+    }
+
+    private boolean hayFocosPendientes() throws OperationException {
+        for (ArtifactId tarea : List.copyOf(tareas.values())) {
+            OpFeedbackParam<Boolean> pendiente = new OpFeedbackParam<>();
+            execLinkedOp(tarea, "consultarPendiente", instante(), pendiente);
+            if (pendiente.get()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private double instante() {
@@ -207,11 +267,13 @@ public class ZonaCatastrofe extends Artifact {
 
     /**
      * Retira la propiedad {@code foco_activo(Id)}. La invoca la tarea del foco al resolverse o caducar;
-     * no tiene efecto si la zona no lo tiene publicado.
+     * no lo retira si la zona no lo tiene publicado. {@code libera} indica si tenía una coalición asignada,
+     * cuyas unidades quedan libres.
      */
     @LINK
-    void cerrarFoco(String id) {
+    void cerrarFoco(String id, boolean libera) {
         tareas.remove(id);
+        unidadesLiberadas |= libera;
         if (hasObsPropertyByTemplate("foco_activo", new Atom(id))) {
             removeObsPropertyByTemplate("foco_activo", new Atom(id));
         }

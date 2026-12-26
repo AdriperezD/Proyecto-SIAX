@@ -119,6 +119,12 @@ public class Tarea extends Artifact {
         }
     }
 
+    /** Indica si el foco sigue pendiente en {@code tau} con plazo por delante, es decir, si está en T^r. */
+    @LINK
+    void consultarPendiente(double tau, OpFeedbackParam<Boolean> pendiente) {
+        pendiente.set(estado == Estado.PENDIENTE && foco.dl() > tau);
+    }
+
     /**
      * Indica si un foco abierto caduca en {@code tau}. En tau = dl_t todavía no, porque llegar justo en
      * el plazo es válido (eq-llegada).
@@ -129,10 +135,11 @@ public class Tarea extends Artifact {
 
     /** Publica el nuevo estado y, si es final, avisa a la zona de que el foco ya no está activo. */
     private void cambiarEstado(Estado nuevo) throws OperationException {
+        boolean libera = estado == Estado.ASIGNADO;
         estado = nuevo;
         updateObsProperty("estado", new Atom(foco.id()), nuevo.atomo());
         if (nuevo == Estado.RESUELTO || nuevo == Estado.CADUCADO) {
-            execLinkedOp(zona, "cerrarFoco", foco.id());
+            execLinkedOp(zona, "cerrarFoco", foco.id(), libera);
         }
     }
 

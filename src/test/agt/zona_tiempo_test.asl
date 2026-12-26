@@ -34,7 +34,8 @@
        joinWorkspace(ronda_focos, W);
        makeArtifact(zona_focos, "rescate.env.ZonaCatastrofe", [1, 1, polivalentes], Z)[wid(W)];
        focus(Z);
-       generarFocos(1)[artifact_id(Z)];
+       programarFocos(1)[artifact_id(Z)];
+       avanzarTiempo(u1)[artifact_id(Z)];
        !assert_true(foco_activo(t1)[artifact_id(Z)]);
        ?foco_activo(F)[artifact_id(Z)];
        lookupArtifact(F, T)[wid(W)];
@@ -48,3 +49,56 @@
        avanzarTiempo(u1)[artifact_id(Z)];
        !assert_true(estado(F, caducado)[artifact_id(T)]);
        !assert_false(foco_activo(F)[artifact_id(Z)]).
+
+// Cada aparición de focos abre una ronda sin avanzar el tiempo. Después no hay más, aunque queden focos
+// pendientes, porque no se libera ninguna unidad.
+@[test]
++!test_abre_una_ronda_en_cada_aparicion_de_focos
+    <- createWorkspace(ronda_calendario);
+       joinWorkspace(ronda_calendario, W);
+       makeArtifact(zona_calendario, "rescate.env.ZonaCatastrofe", [1, 1, polivalentes], Z)[wid(W)];
+       focus(Z);
+       programarFocos(5)[artifact_id(Z)];
+       !assert_true(focos_por_aparecer(5)[artifact_id(Z)]);
+       !assert_true(ronda(0, 0)[artifact_id(Z)]);
+       avanzarTiempo(u1)[artifact_id(Z)];
+       !assert_true(ronda(1, 0)[artifact_id(Z)]);
+       !assert_true(instante(0)[artifact_id(Z)]);
+       avanzarTiempo(u1)[artifact_id(Z)];
+       !assert_true(instante(1)[artifact_id(Z)]);
+       !avanzar_hasta_que_aparezcan_todos(Z);
+       ?ronda(R, Tau)[artifact_id(Z)];
+       !assert_true(instante(Tau)[artifact_id(Z)]);
+       for (.range(I, 1, 30)) {
+           avanzarTiempo(u1)[artifact_id(Z)];
+       };
+       !assert_true(ronda(R, Tau)[artifact_id(Z)]).
+
++!avanzar_hasta_que_aparezcan_todos(Z) : focos_por_aparecer(0)[artifact_id(Z)].
++!avanzar_hasta_que_aparezcan_todos(Z)
+    <- avanzarTiempo(u1)[artifact_id(Z)];
+       !avanzar_hasta_que_aparezcan_todos(Z).
+
+// t1 sigue pendiente cuando u1 resuelve otro foco.
+@[test]
++!test_abre_una_ronda_al_liberarse_unidades_si_quedan_focos_pendientes
+    <- createWorkspace(ronda_liberadas);
+       joinWorkspace(ronda_liberadas, W);
+       makeArtifact(zona_liberadas, "rescate.env.ZonaCatastrofe", [1, 1, polivalentes], Z)[wid(W)];
+       focus(Z);
+       programarFocos(1)[artifact_id(Z)];
+       avanzarTiempo(u1)[artifact_id(Z)];
+       avanzarTiempo(u1)[artifact_id(Z)];
+       !assert_true(instante(1)[artifact_id(Z)]);
+       ?unidad(u1, _, X, Y, _)[artifact_id(Z)];
+       // Un foco en la casilla de u1, que lo resuelve al momento y queda libre.
+       makeArtifact(foco_inmediato, "rescate.env.Tarea", [foco_inmediato, [1, 0, 0, 0, 0], X, Y, 1000, 1, Z], T)[wid(W)];
+       asignar([[u1, sanitario]])[artifact_id(T)];
+       atender([[u1, sanitario]])[artifact_id(T)];
+       avanzarTiempo(u1)[artifact_id(Z)];
+       !assert_true(ronda(2, 1)[artifact_id(Z)]);
+       !assert_true(instante(1)[artifact_id(Z)]);
+       avanzarTiempo(u1)[artifact_id(Z)];
+       avanzarTiempo(u1)[artifact_id(Z)];
+       !assert_true(ronda(2, 1)[artifact_id(Z)]);
+       !assert_true(instante(3)[artifact_id(Z)]).
