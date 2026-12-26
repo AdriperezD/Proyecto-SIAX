@@ -37,3 +37,6 @@ Icon?
 
 # Memoria compilada (se genera con typst)
 docs/memoria/main.pdf
+
+# Documentos internos sobre el desarrollo del trabajo
+docs/cache/*
