@@ -34,6 +34,21 @@ La ejecución termina sola cuando no queda ningún foco activo ni por aparecer. 
 
 Si algún parámetro no es válido o se produce un error, el programa termina con código de salida 1.
 
+## Experimentos
+
+`experimentos` ejecuta todas las combinaciones de los parámetros y reúne sus métricas en `resultados/experimentos.csv`, con una fila por ejecución. Los parámetros se llaman igual que los de `run`, pero admiten listas y rangos:
+
+```bash
+./gradlew experimentos -Pestrategia=voraz,contract_net -Punidades=8,15 -Pfocos=5,15 -Psemilla=1-10
+```
+
+Sin parámetros lanza una tanda pequeña: `voraz`, `aleatoria` y `contract_net` con 8 unidades, 5 focos y las semillas 1 a 5. Tiene dos opciones más:
+
+- `-Pparalelo=<n>` (por defecto, 1): ejecuciones a la vez. Con más de una, las columnas `ms_*` no sirven para comparar tiempos, porque las ejecuciones compiten por el procesador.
+- `-Plimite=<segundos>` (por defecto, 120): tiempo máximo de cada ejecución, incluido el arranque.
+
+Si alguna falla o supera el límite, el resto continúa, pero la tarea termina con error e indica cuáles han sido. Esas no aparecen en el CSV y su salida queda en `resultados/fallos/`. Cada tanda sustituye a `experimentos.csv`; copia el fichero si quieres conservarlo.
+
 ## Rondas
 
 Los focos aparecen en grupos de 1 a 3, separados entre 1 y 5 instantes. Este calendario se sortea con la semilla y no depende de la estrategia ni del número de unidades.

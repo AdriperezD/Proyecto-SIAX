@@ -1,0 +1,108 @@
+// Tarea experimentos: ejecuta todas las combinaciones de los parámetros indicados, cada una en su propia
+// JVM, y reúne sus métricas en resultados/experimentos.csv. Los parámetros se llaman igual que los de run,
+// pero admiten listas separadas por comas y rangos de enteros (por ejemplo, -Psemilla=1-10).
+
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+
+task experimentos(dependsOn: 'classes') {
+    group       ' JaCaMo'
+    description 'runs every combination of the given parameters and gathers their metrics'
+    outputs.upToDateWhen { false }
+
+    // Valores por defecto de una tanda pequeña, en el orden en que se combinan.
+    def porDefecto = [estrategia    : 'voraz,aleatoria,contract_net', reparto: 'igualitario',
+                      heterogeneidad: 'polivalentes', unidades: '8', focos: '5', semilla: '1-5',
+                      permutaciones : '1000']
+    def valores = porDefecto.collectEntries { nombre, texto ->
+        [nombre, expandir((project.findProperty(nombre) ?: texto).toString())]
+    }
+    // Con más de una ejecución a la vez, los tiempos de cómputo medidos dejan de ser comparables.
+    def paralelo = (project.findProperty('paralelo') ?: '1').toInteger()
+    def limite = (project.findProperty('limite') ?: '120').toInteger()
+
+    def directorio = projectDir
+    def rutaClases = sourceSets.main.runtimeClasspath
+    def java = javaToolchains.launcherFor(project.java.toolchain)
+
+    doLast {
+        def combinaciones = valores.values().toList().combinations().collect {
+            [valores.keySet().toList(), it].transpose().collectEntries()
+        }
+        def resultados = new File(directorio, 'resultados')
+        def registros = new File(resultados, 'fallos')
+        def reunido = new File(resultados, 'experimentos.csv')
+        resultados.mkdirs()
+        // Lo de la tanda anterior se borra antes de empezar para no confundirlo con lo de esta.
+        reunido.delete()
+        registros.listFiles()?.each { it.delete() }
+        new File(directorio, 'log').mkdirs()
+        println "${combinaciones.size()} ejecuciones, ${paralelo} a la vez, con un límite de ${limite} s cada una"
+
+        // Se resuelven aquí porque Gradle no lo permite desde otros hilos.
+        def ejecutable = java.get().executablePath.asFile.path
+        def clases = rutaClases.asPath
+        def ejecutar = { c ->
+            // Mismo nombre que el que da lanzador.asl al CSV de cada ejecución.
+            def nombre = "${c.estrategia}_${c.reparto}_${c.heterogeneidad}_s${c.semilla}_u${c.unidades}_f${c.focos}_m${c.permutaciones}"
+            def registro = new File(registros, "${nombre}.txt")
+            registros.mkdirs()
+            def orden = [ejecutable] +
+                    c.collect { k, v -> "-Drescate.${k}=${v}".toString() } +
+                    ['-cp', clases, 'jacamo.infra.JaCaMoLauncher', 'main.jcm',
+                     '--log-conf', '$jason/templates/console-info-logging.properties']
+            def proceso = new ProcessBuilder(orden).directory(directorio)
+                    .redirectErrorStream(true).redirectOutput(registro).start()
+            def error = null
+            try {
+                if (!proceso.waitFor(limite, TimeUnit.SECONDS)) {
+                    error = "supera el límite de ${limite} s"
+                } else if (proceso.exitValue() != 0) {
+                    error = "código de salida ${proceso.exitValue()}"
+                }
+            } finally {
+                proceso.destroyForcibly()
+            }
+            if (error == null) {
+                registro.delete()
+            }
+            println "${error == null ? 'OK   ' : 'FALLO'} ${nombre}${error == null ? '' : ': ' + error}"
+            [nombre: nombre, error: error]
+        }
+
+        def hilos = Executors.newFixedThreadPool(paralelo)
+        def terminadas
+        try {
+            terminadas = hilos.invokeAll(combinaciones.collect { c -> ({ ejecutar(c) } as Callable) })*.get()
+        } finally {
+            hilos.shutdownNow()
+        }
+
+        def correctas = terminadas.findAll { it.error == null }
+        def fallidas = terminadas.findAll { it.error != null }
+        if (correctas) {
+            def lineas = correctas.collect { new File(resultados, "${it.nombre}.csv").readLines() }
+            reunido.text = ([lineas[0][0]] + lineas.collect { it[1] }).join('\n') + '\n'
+            println "${correctas.size()} ejecuciones reunidas en ${directorio.toPath().relativize(reunido.toPath())}"
+        }
+        // Las que fallan no se incluyen en el CSV: la tarea falla para que no pasen inadvertidas.
+        if (fallidas) {
+            throw new GradleException("${fallidas.size()} de ${terminadas.size()} ejecuciones han fallado; "
+                    + "su salida está en resultados/fallos/:\n  " + fallidas.collect { "${it.nombre}: ${it.error}" }.join('\n  '))
+        }
+        registros.delete()
+    }
+}
+
+/** Convierte "a,b" en [a, b] y "1-3" en [1, 2, 3]. */
+List<String> expandir(String texto) {
+    def valores = texto.split(',').collectMany { parte ->
+        def rango = parte.trim() =~ /^(\d+)-(\d+)$/
+        rango ? (rango[0][1].toInteger()..rango[0][2].toInteger())*.toString() : [parte.trim()]
+    }
+    if (valores.any { it.isEmpty() }) {
+        throw new GradleException("lista de valores no válida: ${texto}")
+    }
+    return valores.unique()
+}
