@@ -1,0 +1,62 @@
+# Coaliciones de Rescate
+
+Una simulación de un escenario de emergencia en el que múltiples focos aparecen conforme avanza el tiempo y las unidades deben coordinarse para formar coaliciones y desplazarse para atenderlos. El sistema está desarrollado bajo el paradigma de la programación orientada a agentes e implementada en JaCaMo. El objetivo principal del sistema es comparar distintas estrategias de formación de coaliciones en una versión centralizada en el que un agente centro_coordinador comanda a los agentes. También se prueba una versión descentralizada utilizando ContractNet para evalúar el rendimiento cuando los agentes deben comunicarse para organizarse. La especificación completa está en la memoria (`docs/memoria/`).
+
+## Requisitos
+
+- Java 21. El resto de dependencias, incluidos Gradle y JaCaMo, las descarga el wrapper (`./gradlew`; en Windows, `gradlew.bat`).
+
+## Ejecución
+
+```bash
+./gradlew run
+./gradlew run -Pestrategia=exhaustiva -Psemilla=7 -Punidades=6 -Pfocos=3
+```
+
+Todos los parámetros son opcionales porque tienen un valor por defect y se pasan con `-P<parámetro>=<valor>`:
+
+| Parámetro | Valores aceptados | Por defecto | Descripción |
+| --- | --- | --- | --- |
+| `estrategia` | `voraz`, `exhaustiva`, `aleatoria` | `voraz` | Algoritmo de formación de coaliciones. |
+| `semilla` | Cualquier entero de 32 bits | `1` | Determina las unidades y los focos generados y las elecciones de `aleatoria`. |
+| `unidades` | Entero ≥ 1 | `8` | Número de unidades de rescate. |
+| `focos` | Entero ≥ 1 | `3` | Número de focos de emergencia. |
+
+Las estrategias `idp`, `ip_anytime` y `contract_net` también se reconocen, pero **aún no están implementadas**: la ejecución se detiene con un error.
+
+La ejecución termina sola cuando no queda ningún foco activo. Las métricas se guardan en `resultados/<estrategia>_s<semilla>_u<unidades>_f<focos>.csv`; repetir una configuración sobrescribe su fichero. Si algún parámetro no es válido o se produce un error, el programa termina con código de salida 1.
+
+## Variantes
+
+La variante no se configura: se deduce de la estrategia.
+
+- **Centralizada**: las unidades libres avisan al agente `centro_coordinacion`, que decide todas las coaliciones con la estrategia elegida y comunica a cada unidad su foco y su rol. Es la variante de todas las estrategias implementadas.
+- **Descentralizada** (pendiente de implementar): no hay coordinador. Las propias unidades negocian las coaliciones mediante el protocolo Contract Net (`contract_net`).
+
+## Estrategias implementadas
+
+Todas parten de la misma lista de coaliciones minimales factibles de cada foco: las que cubren sus requisitos, llegan antes del plazo y no tienen miembros prescindibles. Solo cambia cómo eligen entre ellas, sin asignar una unidad a más de un foco.
+
+- **`exhaustiva`**: prueba todas las combinaciones posibles y devuelve la de mayor valor total. Garantiza el óptimo, pero su tiempo crece exponencialmente con el número de unidades y focos.
+- **`voraz`**: recorre los focos de mayor a menor valor y asigna a cada uno la coalición disponible con menos miembros y, en caso de empate, la que antes llega. Es rápida, pero no garantiza el óptimo.
+- **`aleatoria`**: recorre los focos en orden aleatorio y asigna a cada uno una coalición disponible al azar. Sirve como línea base, y la misma semilla da siempre el mismo resultado.
+
+## Tests
+
+| Comando | Qué ejecuta |
+| --- | --- |
+| `./gradlew test` | Todos los tests: los de JUnit y, después, los de agentes. |
+| `./gradlew test -x testJaCaMo` | Solo los de JUnit (`src/test/java/`). |
+| `./gradlew test -x testJaCaMo --tests '*VorazTest'` | Una sola clase de JUnit. |
+| `./gradlew testJaCaMo --info` | Solo los de agentes (`src/test/agt/`), con el resultado de cada uno. |
+| `./gradlew build` | Compila, ejecuta todos los tests y genera el jar. |
+
+Gradle no repite los tests de JUnit si nada ha cambiado; para forzarlos, añade `--rerun` a `test`. Su informe queda en `build/reports/tests/test/index.html`.
+
+## Javadoc
+
+```bash
+./gradlew javadoc
+```
+
+La documentación se genera en `build/docs/javadoc/`; para consultarla, abre `index.html` en el navegador. Los avisos sobre `@param` o `@return` ausentes no impiden generarla.
