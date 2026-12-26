@@ -29,17 +29,19 @@ import rescate.reparto.ShapleyExacto;
 /**
  * Calcula el reparto del valor de los focos resueltos y comprueba su estabilidad. Ambas cosas dependen de
  * lo que cada grupo podría haber conseguido al abrirse la ronda, así que guarda las unidades libres y los
- * focos pendientes de ese instante: después las unidades se desplazan.
+ * focos pendientes de ese instante: después las unidades se desplazan. Conserva la situación de cada ronda por
+ * separado, porque puede abrirse otra antes de que se cierren los focos asignados en las anteriores.
  */
 public class CalculadoraShapley extends Artifact {
 
     private static final double TOLERANCIA = 1e-6;
 
     private long semilla;
-    private double tau;
-    /** Unidades libres A^r y focos pendientes T^r de la ronda, por id; {@code null} antes de la primera. */
-    private Map<String, Unidad> libres;
-    private Map<String, Foco> pendientes;
+    /** Rondas abiertas, por número. */
+    private final Map<Integer, Ronda> rondas = new HashMap<>();
+
+    /** Unidades libres A^r y focos pendientes T^r, por id, de una ronda abierta en {@code tau}. */
+    private record Ronda(Map<String, Unidad> libres, Map<String, Foco> pendientes, double tau) {}
 
     /** {@code semilla} solo influye en el valor de Shapley aproximado. */
     void init(int semilla) {
@@ -47,11 +49,11 @@ public class CalculadoraShapley extends Artifact {
     }
 
     /**
-     * Guarda la situación al abrir una ronda en {@code tau} y sustituye la anterior. Cada unidad es una lista
+     * Guarda la situación al abrir la ronda número {@code r} en {@code tau}. Cada unidad es una lista
      * {@code [Id, Cap, X, Y, Vel]} y cada foco, {@code [Id, Req, X, Y, Dl, W]}.
      */
     @OPERATION
-    void abrirRonda(Object[] unidades, Object[] focos, double tau) {
+    void abrirRonda(int r, Object[] unidades, Object[] focos, double tau) {
         Map<String, Unidad> nuevasUnidades = new LinkedHashMap<>();
         for (Object o : unidades) {
             Object[] u = (Object[]) o;
@@ -69,24 +71,23 @@ public class CalculadoraShapley extends Artifact {
             Foco foco = new Foco(f[0].toString(), numeros(f[1]), posicion(f), numero(f[4]), numero(f[5]));
             nuevosFocos.put(foco.id(), foco);
         }
-        this.tau = tau;
-        libres = nuevasUnidades;
-        pendientes = nuevosFocos;
+        rondas.put(r, new Ronda(nuevasUnidades, nuevosFocos, tau));
     }
 
     /**
-     * Reparte el valor de un foco resuelto entre su coalición, una lista de pares {@code [Unidad, Rol]}.
+     * Reparte el valor de un foco resuelto entre la coalición que se le asignó en la ronda {@code r}, una
+     * lista de pares {@code [Unidad, Rol]}.
      * {@code criterio} es {@code igualitario}, {@code proporcional}, {@code shapley} o
      * {@code shapley_aproximado}, el único que usa las {@code m} permutaciones. {@code pagos} devuelve una
      * lista de pares {@code [Unidad, Pago]}. Falla si el foco o alguna unidad no estaban en la ronda.
      */
     @OPERATION
-    void repartir(Object[] coalicion, String foco, String criterio, int m, OpFeedbackParam<Object[]> pagos) {
-        exigirRonda();
+    void repartir(int r, Object[] coalicion, String foco, String criterio, int m, OpFeedbackParam<Object[]> pagos) {
+        Ronda ronda = ronda(r);
         try {
-            Foco t = buscar(pendientes, foco);
+            Foco t = buscar(ronda.pendientes(), foco);
             List<Object> pares = new ArrayList<>();
-            criterio(criterio, m).repartir(coalicion(coalicion), t)
+            criterio(ronda, criterio, m).repartir(coalicion(ronda, coalicion), t)
                     .forEach((id, x) -> pares.add(new Object[] {new Atom(id), x}));
             pagos.set(pares.toArray());
         } catch (IllegalArgumentException e) {
@@ -109,11 +110,12 @@ public class CalculadoraShapley extends Artifact {
      * Medidas#errorRelativo}). Falla si el foco o alguna unidad no estaban en la ronda.
      */
     @OPERATION
-    void calcularErrorShapley(Object[] coalicion, String foco, Object[] pagos, OpFeedbackParam<Double> error) {
-        exigirRonda();
+    void calcularErrorShapley(int r, Object[] coalicion, String foco, Object[] pagos,
+            OpFeedbackParam<Double> error) {
+        Ronda ronda = ronda(r);
         try {
-            Foco t = buscar(pendientes, foco);
-            Map<String, Double> exacto = criterio("shapley", 0).repartir(coalicion(coalicion), t);
+            Foco t = buscar(ronda.pendientes(), foco);
+            Map<String, Double> exacto = criterio(ronda, "shapley", 0).repartir(coalicion(ronda, coalicion), t);
             error.set(Medidas.errorRelativo(porUnidad(pagos), exacto, t.w()));
         } catch (IllegalArgumentException e) {
             failed("no se puede medir el error del foco " + foco + ": " + e.getMessage());
@@ -121,19 +123,20 @@ public class CalculadoraShapley extends Artifact {
     }
 
     /**
-     * Comprueba si los pagos de todas las coaliciones de la ronda, una lista de pares {@code [Unidad, Pago]},
+     * Comprueba si los pagos de todas las coaliciones de la ronda {@code r}, una lista de pares
+     * {@code [Unidad, Pago]},
      * están en el núcleo ({@link Estabilidad}). {@code existeEstable} indica si algún otro reparto del mismo
      * valor lo estaría: si no, ningún criterio puede ser estable con las coaliciones formadas.
      */
     @OPERATION
-    void comprobarNucleo(Object[] pagos, OpFeedbackParam<Boolean> enNucleo, OpFeedbackParam<Boolean> existeEstable,
+    void comprobarNucleo(int r, Object[] pagos, OpFeedbackParam<Boolean> enNucleo, OpFeedbackParam<Boolean> existeEstable,
             OpFeedbackParam<Integer> unidadesConIncentivo, OpFeedbackParam<Double> incentivoMaximo) {
-        exigirRonda();
+        Ronda ronda = ronda(r);
         Map<String, Double> porUnidad = porUnidad(pagos);
         double total = porUnidad.values().stream().mapToDouble(Double::doubleValue).sum();
         Map<Foco, List<Coalicion>> minimales = new LinkedHashMap<>();
-        for (Foco t : pendientes.values()) {
-            minimales.put(t, Factibilidad.coalicionesMinimales(List.copyOf(libres.values()), t, tau));
+        for (Foco t : ronda.pendientes().values()) {
+            minimales.put(t, Factibilidad.coalicionesMinimales(List.copyOf(ronda.libres().values()), t, ronda.tau()));
         }
         Estabilidad e = Estabilidad.comprobar(minimales, porUnidad);
         enNucleo.set(e.enNucleo());
@@ -143,11 +146,11 @@ public class CalculadoraShapley extends Artifact {
     }
 
     /** Coalición a partir de pares {@code [Unidad, Rol]}, con las unidades como estaban al abrirse la ronda. */
-    private Coalicion coalicion(Object[] pares) {
+    private static Coalicion coalicion(Ronda ronda, Object[] pares) {
         List<AgenteConRol> miembros = new ArrayList<>();
         for (Object o : pares) {
             Object[] par = (Object[]) o;
-            miembros.add(new AgenteConRol(buscar(libres, par[0].toString()), Especialidad.deRol(par[1].toString())));
+            miembros.add(new AgenteConRol(buscar(ronda.libres(), par[0].toString()), Especialidad.deRol(par[1].toString())));
         }
         return new Coalicion(miembros);
     }
@@ -161,21 +164,24 @@ public class CalculadoraShapley extends Artifact {
         return porUnidad;
     }
 
-    private CriterioReparto criterio(String nombre, int m) {
-        List<Foco> focos = List.copyOf(pendientes.values());
+    private CriterioReparto criterio(Ronda ronda, String nombre, int m) {
+        List<Foco> focos = List.copyOf(ronda.pendientes().values());
         return switch (nombre) {
             case "igualitario" -> new Igualitario();
             case "proporcional" -> new Proporcional();
-            case "shapley" -> new ShapleyExacto(focos, tau);
-            case "shapley_aproximado" -> new ShapleyAproximado(focos, tau, m, semilla);
+            case "shapley" -> new ShapleyExacto(focos, ronda.tau());
+            case "shapley_aproximado" -> new ShapleyAproximado(focos, ronda.tau(), m, semilla);
             default -> throw new IllegalArgumentException("criterio desconocido: " + nombre);
         };
     }
 
-    private void exigirRonda() {
-        if (libres == null) {
-            failed("no se ha abierto ninguna ronda");
+    /** Situación de la ronda {@code r}, o hace fallar la operación si no se ha abierto. */
+    private Ronda ronda(int r) {
+        Ronda ronda = rondas.get(r);
+        if (ronda == null) {
+            failed("no se ha abierto la ronda " + r);
         }
+        return ronda;
     }
 
     private static <T> T buscar(Map<String, T> elementos, String id) {

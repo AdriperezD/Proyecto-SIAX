@@ -17,7 +17,7 @@ Tabla de artefactos (`tab-artefactos`):
 
 - [ ] `ZonaCatastrofe`: también publica `unidad(Id, Cap, X, Y, Vel)`. `tiempoViaje` y `averiada` no están implementados.
 - [ ] `Tarea.atender`: falla si algún miembro no ha llegado a la casilla del foco.
-- [ ] `CalculadoraShapley`: añadir `abrirRonda(unidades, focos, tau)`, que guarda la situación al abrirse la ronda. `comprobarNucleo` se llama una vez por ronda con los pagos de todas las coaliciones. Añadir también `calcularGini(pagos)` y `calcularErrorShapley(coalicion, foco, pagos)`.
+- [ ] `CalculadoraShapley`: añadir `abrirRonda(r, unidades, focos, tau)`, que guarda la situación al abrirse la ronda `r`; las demás operaciones que dependen de esa situación también reciben `r`, porque las rondas pueden solaparse. `comprobarNucleo` se llama una vez por ronda con los pagos de todas las coaliciones. Añadir también `calcularGini(pagos)` y `calcularErrorShapley(r, coalicion, foco, pagos)`.
 - [ ] `Recolector`: lo usan todos los agentes (mensajes) y `lanzador` (focos cerrados y exportación), no solo el coordinador. Afecta también a `fig-entorno`.
 
 Diseño de la evaluación:

@@ -33,7 +33,7 @@ todas_libres :- unidades(N) & .count(libre(_), N).
        .findall(foco(T, Req, X, Y, Dl, W), estado(T, pendiente) & foco(T, Req, X, Y, Dl, W), Focos);
        .findall([I, Cap, X, Y, Vel], .member(unidad(I, Cap, X, Y, Vel), Unidades), DatosUnidades);
        .findall([T, Req, X, Y, Dl, W], .member(foco(T, Req, X, Y, Dl, W), Focos), DatosFocos);
-       abrirRonda(DatosUnidades, DatosFocos, Tau);
+       abrirRonda(1, DatosUnidades, DatosFocos, Tau);
        rescate.csg.formar(Estrategia, Semilla, Unidades, Focos, Tau, Asignaciones, Tiempos);
        registrar(Tiempos);
        for (.member(asignacion(T, C), Asignaciones)) {
@@ -43,7 +43,7 @@ todas_libres :- unidades(N) & .count(libre(_), N).
        for (libre(I) & not (.member(asignacion(_, C), Asignaciones) & .member([I, _], C))) {
            !enviar(I, tell, sin_foco);
        };
-       !repartir_ronda(Asignaciones).
+       !repartir_ronda(1, Asignaciones).
 
 // El líder es el primer miembro. Se le nombra antes de darle su rol para que ya lo sepa al actuar.
 +!comunicar(T, C)

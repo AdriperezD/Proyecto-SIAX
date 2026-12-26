@@ -7,25 +7,25 @@ cerrado(T) :- estado(T, caducado).
 // Ninguna de las tareas asignadas sigue abierta.
 todas_cerradas(Asignaciones) :- not (.member(asignacion(T, _), Asignaciones) & not cerrado(T)).
 
-// Espera a que se cierren los focos asignados, reparte el valor de los resueltos y comprueba el núcleo
+// Espera a que se cierren los focos asignados en la ronda R, reparte el valor de los resueltos y comprueba el núcleo
 // una sola vez, porque depende de los pagos de todas las coaliciones.
-+!repartir_ronda(Asignaciones)
++!repartir_ronda(R, Asignaciones)
     <- .wait(todas_cerradas(Asignaciones));
        .findall([T, C], .member(asignacion(T, C), Asignaciones) & estado(T, resuelto), Resueltos);
-       !repartir(Resueltos, Pagos);
-       !comprobar_nucleo(Pagos);
+       !repartir(R, Resueltos, Pagos);
+       !comprobar_nucleo(R, Pagos);
        // El lanzador espera a este evento para exportar.
        registrar(ronda_cerrada).
 
-+!repartir([], []).
-+!repartir([[T, C] | Resto], Pagos)
++!repartir(_, [], []).
++!repartir(R, [[T, C] | Resto], Pagos)
     <- ?reparto(Criterio);
        ?permutaciones(M);
-       repartir(C, T, Criterio, M, PagosT);
+       repartir(R, C, T, Criterio, M, PagosT);
        .print("Reparto ", Criterio, " de ", T, ": ", PagosT);
        !medir_equidad(PagosT);
-       !medir_error(Criterio, C, T, PagosT);
-       !repartir(Resto, PagosResto);
+       !medir_error(R, Criterio, C, T, PagosT);
+       !repartir(R, Resto, PagosResto);
        .concat(PagosT, PagosResto, Pagos).
 
 // El índice de Gini no está definido con pagos negativos. El margen descarta los debidos al redondeo.
@@ -36,13 +36,13 @@ todas_cerradas(Asignaciones) :- not (.member(asignacion(T, _), Asignaciones) & n
        registrar(gini(G)).
 
 // Solo el criterio aproximado tiene un valor exacto con el que compararse.
-+!medir_error(shapley_aproximado, C, T, Pagos)
-    <- calcularErrorShapley(C, T, Pagos, E);
++!medir_error(R, shapley_aproximado, C, T, Pagos)
+    <- calcularErrorShapley(R, C, T, Pagos, E);
        registrar(error_shapley(E)).
-+!medir_error(_, _, _, _).
++!medir_error(_, _, _, _, _).
 
 // Sin focos resueltos no hay nada que repartir ni cuya estabilidad medir.
-+!comprobar_nucleo([]).
-+!comprobar_nucleo(Pagos)
-    <- comprobarNucleo(Pagos, EnNucleo, ExisteEstable, Unidades, Incentivo);
++!comprobar_nucleo(_, []).
++!comprobar_nucleo(R, Pagos)
+    <- comprobarNucleo(R, Pagos, EnNucleo, ExisteEstable, Unidades, Incentivo);
        registrar(estabilidad(EnNucleo, ExisteEstable, Unidades, Incentivo)).
