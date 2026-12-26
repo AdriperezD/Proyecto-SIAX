@@ -14,7 +14,7 @@ import jason.asSyntax.NumberTerm;
 
 /**
  * Métricas acumuladas de una ejecución. Todas empiezan en 0 y cada evento registrado se suma a las que
- * le corresponden.
+ * le corresponden, salvo el incentivo máximo, que conserva el mayor de los registrados.
  */
 public final class Metricas {
 
@@ -25,12 +25,23 @@ public final class Metricas {
     public static final String MS_ENUMERACION = "ms_enumeracion";
     public static final String MS_BUSQUEDA = "ms_busqueda";
 
+    public static final String RONDAS = "rondas";
+    /** Rondas con algún foco resuelto: solo en ellas hay un reparto cuya estabilidad se mide. */
+    public static final String RONDAS_CON_REPARTO = "rondas_con_reparto";
+    public static final String RONDAS_EN_NUCLEO = "rondas_en_nucleo";
+    /** Rondas en las que algún reparto del valor obtenido estaría en el núcleo. */
+    public static final String RONDAS_CON_NUCLEO_NO_VACIO = "rondas_con_nucleo_no_vacio";
+    public static final String UNIDADES_CON_INCENTIVO = "unidades_con_incentivo";
+    public static final String INCENTIVO_MAXIMO = "incentivo_maximo";
+
     /** Valor de cada métrica, en el orden de las columnas del CSV. */
     private final Map<String, Double> valores = new LinkedHashMap<>();
 
     public Metricas() {
         for (String metrica : new String[] {
-                VALOR_TOTAL, FOCOS_RESUELTOS, FOCOS_CADUCADOS, MENSAJES, MS_ENUMERACION, MS_BUSQUEDA}) {
+                VALOR_TOTAL, FOCOS_RESUELTOS, FOCOS_CADUCADOS, MENSAJES, MS_ENUMERACION, MS_BUSQUEDA,
+                RONDAS, RONDAS_CON_REPARTO, RONDAS_EN_NUCLEO, RONDAS_CON_NUCLEO_NO_VACIO, UNIDADES_CON_INCENTIVO,
+                INCENTIVO_MAXIMO}) {
             valores.put(metrica, 0.0);
         }
     }
@@ -44,6 +55,9 @@ public final class Metricas {
      *       estrategias, de la búsqueda propia de cada una.</li>
      *   <li>{@code foco_cerrado(Estado, W)}: un foco de valor w_t termina {@code resuelto} o
      *       {@code caducado}. Solo los resueltos aportan su valor.</li>
+     *   <li>{@code estabilidad(EnNucleo, ExisteEstable, Unidades, Incentivo)}: comprobación del núcleo de
+     *       una ronda con reparto, como la devuelve {@link CalculadoraShapley}.</li>
+     *   <li>{@code ronda_cerrada}: termina una ronda, con o sin reparto.</li>
      * </ul>
      *
      * @throws IllegalArgumentException si el evento no es ninguno de los anteriores
@@ -68,6 +82,18 @@ public final class Metricas {
                     default -> throw new IllegalArgumentException("estado no final: " + evento);
                 }
             }
+            case "estabilidad/4" -> {
+                boolean enNucleo = booleano(evento, 0);
+                boolean existeEstable = booleano(evento, 1);
+                double unidades = numero(evento, 2);
+                double incentivo = numero(evento, 3);
+                sumar(RONDAS_CON_REPARTO, 1);
+                sumar(RONDAS_EN_NUCLEO, enNucleo ? 1 : 0);
+                sumar(RONDAS_CON_NUCLEO_NO_VACIO, existeEstable ? 1 : 0);
+                sumar(UNIDADES_CON_INCENTIVO, unidades);
+                valores.merge(INCENTIVO_MAXIMO, incentivo, Double::max);
+            }
+            case "ronda_cerrada/0" -> sumar(RONDAS, 1);
             default -> throw new IllegalArgumentException("evento desconocido: " + evento);
         }
     }
@@ -93,6 +119,14 @@ public final class Metricas {
 
     private void sumar(String metrica, double cantidad) {
         valores.merge(metrica, cantidad, Double::sum);
+    }
+
+    private static boolean booleano(Literal evento, int i) {
+        return switch (evento.getTerm(i).toString()) {
+            case "true" -> true;
+            case "false" -> false;
+            default -> throw new IllegalArgumentException("se esperaba true o false en el argumento " + (i + 1) + ": " + evento);
+        };
     }
 
     private static double numero(Literal evento, int i) {

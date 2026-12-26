@@ -29,7 +29,7 @@ class ConfiguracionTest {
 
     @Test
     void sinParametrosUsaLosValoresPorDefecto() {
-        assertEquals(new Configuracion.Parametros("voraz", "centralizada", "polivalentes", 1, 8, 3),
+        assertEquals(new Configuracion.Parametros("voraz", "centralizada", "igualitario", 1000, "polivalentes", 1, 8, 3),
                 Configuracion.leer(propiedades()));
     }
 
@@ -48,7 +48,8 @@ class ConfiguracionTest {
     }
 
     @Test
-    void rechazaHeterogeneidadDesconocida() {
+    void rechazaRepartoYHeterogeneidadDesconocidos() {
+        assertThrows(IllegalArgumentException.class, () -> Configuracion.leer(propiedades("reparto", "otro")));
         assertThrows(IllegalArgumentException.class, () -> Configuracion.leer(propiedades("heterogeneidad", "otra")));
     }
 

@@ -43,9 +43,21 @@ class MetricasTest {
         assertEquals(0.75, metricas.valores().get(Metricas.MS_BUSQUEDA));
     }
 
+    @Test
+    void acumulaLaEstabilidadYConservaElMayorIncentivo() throws ParseException {
+        registrar("estabilidad(false, true, 3, 2.5)", "ronda_cerrada", "estabilidad(true, true, 0, 0)",
+                "ronda_cerrada", "ronda_cerrada");
+        assertEquals(3, metricas.valores().get(Metricas.RONDAS));
+        assertEquals(2, metricas.valores().get(Metricas.RONDAS_CON_REPARTO));
+        assertEquals(1, metricas.valores().get(Metricas.RONDAS_EN_NUCLEO));
+        assertEquals(2, metricas.valores().get(Metricas.RONDAS_CON_NUCLEO_NO_VACIO));
+        assertEquals(3, metricas.valores().get(Metricas.UNIDADES_CON_INCENTIVO));
+        assertEquals(2.5, metricas.valores().get(Metricas.INCENTIVO_MAXIMO));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"otro", "mensaje(1)", "foco_cerrado(pendiente, 3)", "foco_cerrado(resuelto, x)",
-            "tiempos(1, x)"})
+            "tiempos(1, x)", "estabilidad(true, quizas, 1, 1)"})
     void unEventoNoValidoSeRechazaSinCambiarLasMetricas(String evento) {
         assertThrows(IllegalArgumentException.class, () -> registrar(evento));
         assertEquals(new Metricas().valores(), metricas.valores());
@@ -60,8 +72,9 @@ class MetricasTest {
         registrar("mensaje", "tiempos(12.5, 0.5)", "foco_cerrado(resuelto, 6)");
         metricas.exportar(fichero, configuracion);
         assertEquals("""
-                estrategia,semilla,valor_total,focos_resueltos,focos_caducados,mensajes,ms_enumeracion,ms_busqueda
-                voraz,7,6.0,1.0,0.0,1.0,12.5,0.5
+                estrategia,semilla,valor_total,focos_resueltos,focos_caducados,mensajes,ms_enumeracion,ms_busqueda,\
+                rondas,rondas_con_reparto,rondas_en_nucleo,rondas_con_nucleo_no_vacio,unidades_con_incentivo,incentivo_maximo
+                voraz,7,6.0,1.0,0.0,1.0,12.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0
                 """, Files.readString(fichero));
     }
 }

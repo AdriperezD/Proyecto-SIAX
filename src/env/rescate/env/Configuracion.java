@@ -26,18 +26,24 @@ public class Configuracion extends Artifact {
             "aleatoria", "centralizada",
             "contract_net", "descentralizada"));
 
+    /** Criterios de reparto válidos. */
+    private static final List<String> REPARTOS =
+            List.of("igualitario", "proporcional", "shapley", "shapley_aproximado");
+
     /** Unidades con varios roles posibles o con uno solo. */
     private static final List<String> HETEROGENEIDADES = List.of("polivalentes", "especializadas");
 
     /** Configuración validada de una ejecución. */
-    public record Parametros(String estrategia, String variante, String heterogeneidad, int semilla,
-            int unidades, int focos) {}
+    public record Parametros(String estrategia, String variante, String reparto, int permutaciones,
+            String heterogeneidad, int semilla, int unidades, int focos) {}
 
     void init() {
         try {
             Parametros p = leer(System.getProperties());
             defineObsProperty("estrategia", new Atom(p.estrategia()));
             defineObsProperty("variante", new Atom(p.variante()));
+            defineObsProperty("reparto", new Atom(p.reparto()));
+            defineObsProperty("permutaciones", p.permutaciones());
             defineObsProperty("heterogeneidad", new Atom(p.heterogeneidad()));
             defineObsProperty("semilla", p.semilla());
             defineObsProperty("unidades", p.unidades());
@@ -60,11 +66,13 @@ public class Configuracion extends Artifact {
             throw new IllegalArgumentException("estrategia desconocida: " + estrategia
                     + "; válidas: " + VARIANTE_DE_ESTRATEGIA.keySet());
         }
+        String reparto = leerOpcion(propiedades, "reparto", REPARTOS);
+        int permutaciones = leerEntero(propiedades, "permutaciones", 1000, 1);
         String heterogeneidad = leerOpcion(propiedades, "heterogeneidad", HETEROGENEIDADES);
         int semilla = leerEntero(propiedades, "semilla", 1, Integer.MIN_VALUE);
         int unidades = leerEntero(propiedades, "unidades", 8, 1);
         int focos = leerEntero(propiedades, "focos", 3, 1);
-        return new Parametros(estrategia, variante, heterogeneidad, semilla, unidades, focos);
+        return new Parametros(estrategia, variante, reparto, permutaciones, heterogeneidad, semilla, unidades, focos);
     }
 
     /** Lee una de las opciones {@code validas}; la primera es el valor por defecto. */

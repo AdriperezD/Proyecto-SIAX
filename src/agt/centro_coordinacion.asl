@@ -1,7 +1,8 @@
 // Centro de coordinación (solo variante centralizada): forma las coaliciones de la ronda con la
-// estrategia configurada y comunica a cada unidad libre su asignación.
+// estrategia configurada, comunica a cada unidad libre su asignación y solicita el reparto del valor.
 
 { include("mensajeria.asl") }
+{ include("reparto.asl") }
 
 // Todas las unidades de la zona han comunicado que están libres.
 todas_libres :- unidades(N) & .count(libre(_), N).
@@ -30,6 +31,9 @@ todas_libres :- unidades(N) & .count(libre(_), N).
        ?instante(Tau);
        .findall(unidad(I, Cap, X, Y, Vel), libre(I) & unidad(I, Cap, X, Y, Vel), Unidades);
        .findall(foco(T, Req, X, Y, Dl, W), estado(T, pendiente) & foco(T, Req, X, Y, Dl, W), Focos);
+       .findall([I, Cap, X, Y, Vel], .member(unidad(I, Cap, X, Y, Vel), Unidades), DatosUnidades);
+       .findall([T, Req, X, Y, Dl, W], .member(foco(T, Req, X, Y, Dl, W), Focos), DatosFocos);
+       abrirRonda(DatosUnidades, DatosFocos, Tau);
        rescate.csg.formar(Estrategia, Semilla, Unidades, Focos, Tau, Asignaciones, Tiempos);
        registrar(Tiempos);
        for (.member(asignacion(T, C), Asignaciones)) {
@@ -38,7 +42,8 @@ todas_libres :- unidades(N) & .count(libre(_), N).
        // Las unidades restantes también reciben respuesta: la esperan para dar por terminado el instante.
        for (libre(I) & not (.member(asignacion(_, C), Asignaciones) & .member([I, _], C))) {
            !enviar(I, tell, sin_foco);
-       }.
+       };
+       !repartir_ronda(Asignaciones).
 
 // El líder es el primer miembro. Se le nombra antes de darle su rol para que ya lo sepa al actuar.
 +!comunicar(T, C)

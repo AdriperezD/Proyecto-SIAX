@@ -16,9 +16,9 @@ La variante se deduce de la estrategia introducida en los parámetros. Una estra
 ```
 -P... (Gradle) ──► propiedades del sistema rescate.*
                         │
-main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, variante, semilla, reparto[*]...
+main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, variante, semilla, reparto...
                 └─► agente lanzador
-                        │ crea ZonaCatastrofe(semilla), Recolector y CalculadoraShapley[*]
+                        │ crea ZonaCatastrofe(semilla), Recolector y CalculadoraShapley(semilla)
                         │ crea agentes SEGÚN LA VARIANTE:
                         │   centralizada    → coordinador + unidades con unidad_centralizada.asl
                         │   descentralizada →               unidades con unidad_descentralizada.asl
@@ -37,14 +37,16 @@ main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, var
                         ▼
        desplazarse → el líder invoca atender(Coalicion) en la Tarea del foco (Factibilidad común)
                         ▼
-       resuelto(Foco) ──► responsable de la coalición [*]
-                          (coordinador en la centralizada, iniciador en la descentralizada)
+       el responsable percibe que se han cerrado todas las tareas asignadas en la ronda
+       (el coordinador en la centralizada; en la descentralizada, por decidir)
                         ▼
-       reparto.asl: repartir(Foco, Coalicion, Criterio) en CalculadoraShapley [*]
+       reparto.asl: repartir(Coalicion, Foco, Criterio, M) por cada foco resuelto y, al final,
+                    comprobarNucleo(Pagos) una vez por ronda, en CalculadoraShapley
                         │  ◄── PUNTO DE CONVERGENCIA 2 (mismo plan en las dos variantes)
-                        ├──► pagos + núcleo ──► registrar(evento) en Recolector
-                        └──► tell pago(Foco, Cantidad) a cada miembro
+                        │      Requiere haber llamado a abrirRonda al formar las coaliciones
+                        ├──► registrar(estabilidad(...)) y registrar(ronda_cerrada) en Recolector
+                        └──► tell pago(Foco, Cantidad) a cada miembro [*]
                         ▼
        ronda_terminada ──► lanzador: registrar los focos cerrados y exportar(fichero) en Recolector
-                                        → resultados/<estrategia>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>.csv → .stopMAS
+                                        → resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>.csv → .stopMAS
 ```

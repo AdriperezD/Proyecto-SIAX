@@ -16,9 +16,11 @@
        .stopMAS(0, 1).
 
 +!leer_configuracion
-    :  variante(V) & estrategia(E) & heterogeneidad(H) & semilla(S) & unidades(U) & focos(F)
-    <- .print("Variante: ", V, ", estrategia: ", E, ", heterogeneidad: ", H, ", semilla: ", S, ", unidades: ", U, ", focos: ", F);
-       makeArtifact(recolector, "rescate.env.Recolector", [E, H, S, U, F], _);
+    :  variante(V) & estrategia(E) & reparto(R) & permutaciones(M) & heterogeneidad(H) & semilla(S) & unidades(U) & focos(F)
+    <- .print("Variante: ", V, ", estrategia: ", E, ", reparto: ", R, ", heterogeneidad: ", H, ", semilla: ", S, ", unidades: ", U, ", focos: ", F);
+       makeArtifact(recolector, "rescate.env.Recolector", [E, R, M, H, S, U, F], Recolector);
+       focus(Recolector);
+       makeArtifact(calculadora, "rescate.env.CalculadoraShapley", [S], _);
        makeArtifact(zona_catastrofe, "rescate.env.ZonaCatastrofe", [S, U, H], Zona);
        focus(Zona);
        generarFocos(F);
@@ -51,6 +53,8 @@
 +!terminar
     <- // El estado final lo publica otro artefacto, así que puede percibirse un poco después.
        .wait(not estado(_, pendiente) & not estado(_, asignado));
+       // El reparto se hace después de cerrarse los focos y también se exporta.
+       .wait(rondas(N) & N > 0);
        .findall([T, E], estado(T, E), Estados);
        .print("Ronda terminada: ", Estados);
        // Lo registra este agente, y no quien atiende, para que esté completo antes de exportar.
@@ -58,11 +62,13 @@
            registrar(foco_cerrado(E, W));
        };
        ?estrategia(Estrategia);
+       ?reparto(R);
+       ?permutaciones(M);
        ?heterogeneidad(H);
        ?semilla(S);
        ?unidades(U);
        ?focos(F);
-       .concat("resultados/", Estrategia, "_", H, "_s", S, "_u", U, "_f", F, ".csv", Fichero);
+       .concat("resultados/", Estrategia, "_", R, "_", H, "_s", S, "_u", U, "_f", F, "_m", M, ".csv", Fichero);
        exportar(Fichero);
        .print("Métricas exportadas a ", Fichero);
        .stopMAS.
