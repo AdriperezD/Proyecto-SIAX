@@ -109,6 +109,21 @@ class RepartoTest {
         assertThrows(IllegalArgumentException.class, () -> new ShapleyAproximado(FOCOS, 0, 0, 7));
     }
 
+    /** En el ejemplo existe un reparto estable; si tres parejas valen lo mismo, ninguno lo es. */
+    @Test
+    void minimoPagoTotalEstable() {
+        assertEquals(INCENDIO.w() + DERRUMBE.w(), RepartoEstable.minimoPagoTotal(minimales(UNIDADES, FOCOS)), DELTA);
+        Posicion p = new Posicion(0, 0);
+        List<Unidad> iguales = new ArrayList<>();
+        for (String id : List.of("a", "b", "c")) {
+            iguales.add(new Unidad(id, new int[] {1, 0, 0, 0, 0}, p, 1));
+        }
+        Foco pareja = new Foco("t", new double[] {2, 0, 0, 0, 0}, p, 1, 6);
+        // Cada pareja exige 6, así que hacen falta 3 por unidad, 9 en total, y el foco solo vale 6.
+        assertEquals(9, RepartoEstable.minimoPagoTotal(minimales(iguales, List.of(pareja))), DELTA);
+        assertEquals(0, RepartoEstable.minimoPagoTotal(Map.of()), DELTA);
+    }
+
     /** Un subgrupo con una alternativa mejor que el foco asignado hace negativo el pago del otro miembro. */
     @Test
     void unPagoNegativoNoPerteneceAlNucleo() {
@@ -154,6 +169,7 @@ class RepartoTest {
                 boolean estable = Estabilidad.comprobar(minimales, pagos).enNucleo();
                 assertEquals(enNucleoPorFuerzaBruta(unidades, focos, pagos), estable, "semilla " + semilla);
                 if (estable) {
+                    assertEquals(t.w(), RepartoEstable.minimoPagoTotal(minimales), 1e-6, "semilla " + semilla);
                     estables++;
                 } else {
                     inestables++;
