@@ -22,6 +22,7 @@ import cartago.ObsProperty;
 import cartago.OpFeedbackParam;
 import cartago.OperationException;
 import jason.asSyntax.Atom;
+import rescate.modelo.Coalicion;
 import rescate.modelo.Especialidad;
 import rescate.modelo.Foco;
 import rescate.modelo.Posicion;
@@ -263,6 +264,21 @@ public class ZonaCatastrofe extends Artifact {
         }
         tau.set(instante());
         unidades.set(encontradas);
+    }
+
+    /**
+     * Publica {@code coalicion_asignada(R, Id, Coalicion)}, con la coalición asignada al foco {@code id} en la
+     * última ronda como lista de pares {@code [Unidad, Rol]}. Así todas las unidades saben, sin mensajes,
+     * qué focos y unidades quedan libres. La invoca la tarea y se conserva al cerrarse el foco.
+     *
+     * <p>Cuando se implementen las averías habrá que retirarla si el foco vuelve a quedar pendiente, y liberar
+     * a las unidades que sí llegaron: ahora ambas cosas impedirían volver a asignarlo.
+     */
+    @LINK
+    void publicarCoalicion(String id, Coalicion coalicion) {
+        Object[] miembros = coalicion.miembros().stream()
+                .map(m -> new Object[] {new Atom(m.unidad().id()), new Atom(m.rol().rol())}).toArray();
+        defineObsProperty("coalicion_asignada", getObsProperty("ronda").intValue(0), new Atom(id), miembros);
     }
 
     /**

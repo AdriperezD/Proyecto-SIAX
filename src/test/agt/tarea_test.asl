@@ -14,6 +14,7 @@
        !assert_true(estado(t1, pendiente));
        asignar([[u1, sanitario]])[artifact_id(T)];
        !assert_true(estado(t1, asignado));
+       !assert_true(coalicion_asignada(0, t1, [[u1, sanitario]]));
        atender([[u1, sanitario]])[artifact_id(T)];
        !assert_true(estado(t1, resuelto)).
 

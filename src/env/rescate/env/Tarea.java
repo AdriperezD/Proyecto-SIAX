@@ -74,6 +74,7 @@ public class Tarea extends Artifact {
         }
         asignada = c.coalicion();
         cambiarEstado(Estado.ASIGNADO);
+        execLinkedOp(zona, "publicarCoalicion", foco.id(), asignada);
     }
 
     /**
