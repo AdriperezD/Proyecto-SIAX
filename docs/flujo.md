@@ -6,7 +6,7 @@
 ./gradlew run -Pestrategia=aleatoria    -Psemilla=7   # centralizada
 ./gradlew run -Pestrategia=contract_net -Psemilla=7   # descentralizada
 ./gradlew run -Pestrategia=contract_net -Psemilla=7 -Punidades=12 -Pfocos=4
-.gradlew run -Pestrategia=contract_net -Psemilla=7 -Punidades=12 -Pfocos=4 -Preparto=shapley
+./gradlew run -Pestrategia=contract_net -Psemilla=7 -Punidades=12 -Pfocos=4 -Preparto=shapley
 ```
 
 La variante se deduce de la estrategia introducida en los parámetros. Una estrategia desconocida (`-Pestrategia=idp`) se rechaza con un error y el SMA se detiene.
@@ -23,11 +23,20 @@ main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, var
                         │   centralizada    → coordinador + unidades con unidad_centralizada.asl
                         │   descentralizada →               unidades con unidad_descentralizada.asl
                         ▼
-      cada agente entra en la zona y avisa (registrarListo) ──► ronda_abierta
+      programarFocos(F) sortea cuándo aparecen los focos; cada unidad entra en la zona
+                        ▼
+      cada unidad termina el instante con avanzarTiempo ◄──────────────────────────────┐
+                        │ cuando han terminado todas:                                  │
+                        │   sin ronda → tau + 1: mover, caducar focos y atender ───────┤
+                        │   con ronda (focos nuevos, o unidades liberadas y focos      │
+                        │   pendientes) → publica ronda(R, Tau) sin avanzar el tiempo  │
+                        │     ocupadas → terminan otra vez ────────────────────────────┤
+                        │     libres   → forman coaliciones y, al tener respuesta, ────┘
+                        ▼                terminan
                         │
         ┌───────────────┴─────────────────┐
   centralizada                       descentralizada
-  unidad --tell libre--► coordinador  iniciador --cfp--► unidades
+  unidad --tell libre(I, R)--► coordinador  iniciador --cfp--► unidades
   rescate.csg.formar(estrategia)      unidades --propuesta/rechazo--► iniciador
                                       rescate.cnet.seleccionar
         └───────────────┬─────────────────┘
@@ -48,6 +57,6 @@ main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, var
                         ├──► registrar(estabilidad(...)) y registrar(ronda_cerrada) en Recolector
                         └──► tell pago(Foco, Cantidad) a cada miembro [*]
                         ▼
-       ronda_terminada ──► lanzador: registrar los focos cerrados y exportar(fichero) en Recolector
+       sin focos activos ni por aparecer, y con todas las rondas cerradas ──► lanzador: registrar los focos cerrados y exportar(fichero) en Recolector
                                         → resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>.csv → .stopMAS
 ```
