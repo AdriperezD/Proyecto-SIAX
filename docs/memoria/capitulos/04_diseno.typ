@@ -8,11 +8,13 @@ Este capítulo describe cómo se resuelve el problema planteado en el Capítulo 
 
 El sistema simula la zona de catástrofe y, en cada ronda, ejecuta el siguiente ciclo:
 
-+ La zona genera uno o varios focos nuevos y lo notifica a los agentes.
++ La zona abre la ronda y lo notifica a los agentes, porque han aparecido uno o varios focos nuevos o porque se ha liberado alguna unidad y quedan focos pendientes.
 + Se forman las coaliciones para los focos pendientes con las unidades libres. En la variante centralizada lo hace el centro de coordinación ejecutando uno de los algoritmos de CSG; en la descentralizada, las propias unidades mediante Contract Net.
 + Cada coalición se materializa como un grupo Moise: se crea el grupo, cada miembro adopta el rol que se le ha asignado en esa coalición, uno de ellos adopta además el rol de líder y todos se comprometen con las misiones del esquema `atender_foco`, cuyas obligaciones vencen en $dl_t$.
 + Los miembros se desplazan, y el líder invoca la operación `atender` del artefacto del foco, que comprueba la cobertura y el plazo.
 + Se calcula el reparto del valor según el criterio configurado y se comprueba su estabilidad. El recolector registra todas las métricas y el grupo se disuelve.
+
+Las rondas pueden solaparse: mientras unas coaliciones se desplazan, las unidades libres pueden formar otras en una ronda posterior. El tiempo es discreto y avanza cuando todas las unidades han terminado sus acciones en el instante actual. Si en ese instante corresponde abrir una ronda, la zona la abre antes de avanzar y espera a que las unidades terminen de nuevo, de modo que las que se acaban de liberar también participan en ella.
 
 Ambas variantes comparten el entorno, la organización y la comprobación de factibilidad. Así, las diferencias observadas se deben solo a cómo se forman las coaliciones.
 
@@ -55,8 +57,8 @@ La unidad de rescate es un agente autónomo en ambas variantes: aunque en la cen
     columns: (1fr, 1.4fr, 1.6fr),
     table.header[Artefacto][Propiedades observables y señales][Operaciones],
     [`ZonaCatastrofe` \ (uno)],
-    [Dimensiones de la cuadrícula, instante actual $tau$, un `foco_activo(t)` por cada foco sin cerrar y un `averiada(i)` por cada unidad averiada.],
-    [`tiempoViaje(i, t)`, `avanzarTiempo`, `moverUnidad(i, destino)`. \ `cerrarFoco(t)`: la invoca la tarea al resolverse o caducar y retira `foco_activo(t)`.],
+    [Dimensiones de la cuadrícula, instante actual $tau$, última ronda abierta `ronda(r, tau)`, número de focos por aparecer, un `foco_activo(t)` por cada foco sin cerrar y un `averiada(i)` por cada unidad averiada.],
+    [`tiempoViaje(i, t)`, `moverUnidad(i, destino)`. \ `programarFocos(n)`: sortea en qué instantes aparecen los $n$ focos de la simulación. \ `avanzarTiempo(i)`: indica que la unidad $i$ ha terminado en el instante actual; cuando lo han hecho todas, abre una ronda si corresponde o, si no, avanza el tiempo. \ `cerrarFoco(t, libera)`: la invoca la tarea al resolverse o caducar y retira `foco_activo(t)`; `libera` indica si había una coalición asignada, cuyas unidades quedan libres.],
 
     [`Tarea` \ (una por foco)],
     [$req_t$, $loc_t$, $dl_t$, $w_t$ y estado (pendiente, asignado, resuelto, caducado).],
@@ -91,7 +93,7 @@ Las unidades *cooperan*, porque todas comparten el objetivo de maximizar el valo
 
 *Variante centralizada.* Al abrirse una ronda, cada unidad libre comunica su estado al coordinador (`tell`). El coordinador ejecuta el algoritmo de CSG y, para cada coalición formada, crea el grupo `Coalicion` y envía a cada miembro la orden de adoptar su rol (`achieve`). El número de mensajes por ronda es lineal en el número de unidades libres.
 
-*Variante descentralizada (Contract Net adaptado a coaliciones).* No hay coordinador. Cuando aparece un foco, actúa como iniciador la unidad libre más cercana que aporte alguna capacidad requerida. El protocolo sigue estos pasos:
+*Variante descentralizada (Contract Net adaptado a coaliciones).* No hay coordinador. Al abrirse una ronda, por cada foco pendiente actúa como iniciador la unidad libre más cercana que aporte alguna capacidad requerida. El protocolo sigue estos pasos:
 
 + El iniciador anuncia el foco a las demás unidades libres (_call for proposals_) con sus requisitos, ubicación y plazo.
 + Cada unidad que tiene algún rol requerido por el foco responde con una propuesta que incluye los roles que puede ofrecer, con su capacidad en cada uno, y su instante estimado de llegada.
@@ -176,6 +178,8 @@ Los experimentos combinan las siguientes variables independientes:
 - presión temporal, es decir, la holgura de los plazos respecto a los tiempos de viaje;
 - tasa de fallo de unidades;
 - estrategia de formación y criterio de reparto.
+
+El número de focos es el total de la simulación. Aparecen de forma escalonada, en grupos de entre 1 y 3 focos: el primero en el instante 0 y cada uno de los siguientes entre 1 y 5 instantes después del anterior. Estos valores se sortean a partir de la semilla. Este calendario no depende de la estrategia ni del número de unidades, de modo que todas las configuraciones con la misma semilla y el mismo número de focos se enfrentan a los mismos focos en los mismos instantes. El número de rondas, en cambio, es un resultado, porque depende de cuándo se liberan las unidades.
 
 Cada configuración se repite con varias semillas aleatorias. Para cada ejecución se registran el valor total obtenido, el ratio respecto al óptimo, el porcentaje de focos resueltos en plazo, el tiempo de cómputo y la memoria, el tiempo hasta la primera solución válida, el perfil _anytime_ (calidad frente a tiempo), el número de mensajes, la pertenencia al núcleo, el número de unidades con incentivo para desviarse, el incentivo máximo, el índice de Gini del reparto y el error del valor de Shapley aproximado frente al exacto.
 

@@ -89,7 +89,7 @@ Esto es, los requisitos mínimos en cada especialidad, la ubicación, el instant
 
 === Rondas y factibilidad
 
-Las decisiones se toman por rondas. La ronda $r$ se abre en el instante $tau^r$ en que aparecen focos nuevos, y en ella intervienen las unidades libres $A^r subset.eq A$ y los focos pendientes $T^r subset.eq T$ (sin coalición asignada y con $dl_t > tau^r$). Una *coalición* es un conjunto no vacío de agentes con rol disponibles en el que cada unidad aparece una sola vez, es decir, con un único rol:
+Las decisiones se toman por rondas. La ronda $r$ se abre en un instante $tau^r$ en el que aparecen focos nuevos, o en el que se libera alguna unidad y quedan focos pendientes, y en ella intervienen las unidades libres $A^r subset.eq A$ y los focos pendientes $T^r subset.eq T$ (sin coalición asignada y con $dl_t > tau^r$). Una *coalición* es un conjunto no vacío de agentes con rol disponibles en el que cada unidad aparece una sola vez, es decir, con un único rol:
 
 $ C subset.eq Rol(A^r), quad C != emptyset, quad (i, e), (i, e') in C ==> e = e'. $ <eq-coalicion>
 
@@ -106,6 +106,8 @@ Es decir, cada requisito solo lo pueden cubrir las unidades que desempeñan el r
 $ lleg^r (C, t) = tau^r + max_(i in C) (d(pos_i, loc_t))/vel_i <= dl_t. $ <eq-llegada>
 
 Si se cumplen ambas, se dice que $C$ es *factible* para $t$ en la ronda $r$, y se escribe $F^r (C, t)$.
+
+Un foco que queda sin coalición en una ronda sigue pendiente y vuelve a considerarse en las siguientes hasta que se asigna o vence su plazo. No hace falta reconsiderarlo en cada instante: mientras no se libere ninguna unidad, las libres siguen en la misma posición y solo disminuye el plazo restante, por lo que una coalición que no era factible sigue sin serlo.
 
 === Función de valor <sec-funcion-valor>
 
@@ -134,6 +136,8 @@ El valor de la solución y el objetivo de cada ronda son
 $ V^r (CS^r, sigma^r) = sum_(C in CS^r) v^r (C, sigma^r (C)), quad (CS^r, sigma^r)^* = op("arg max", limits: #true)_(CS^r, sigma^r) V^r (CS^r, sigma^r). $ <eq-objetivo>
 
 Las unidades de las coaliciones con foco asignado quedan ocupadas hasta resolverlo y después vuelven a estar libres en $loc_t$, de modo que una misma unidad puede atender varios focos a lo largo de la simulación.
+
+El óptimo se define para cada ronda, sin conocer los focos que aparecerán después. Por eso encadenar soluciones óptimas de cada ronda no garantiza el máximo valor total de la simulación, y una estrategia no óptima puede superar en una ejecución concreta a una óptima.
 
 === Coaliciones minimales
 
