@@ -165,7 +165,7 @@ Las técnicas que se comparan vienen fijadas por el enunciado, por lo que lo que
   table(
     columns: (1fr, 1.15fr, 1.3fr, 1.3fr, 0.65fr),
     table.header[Técnica][Base teórica][Papel en la comparación][Limitación conocida][Hipótesis],
-    [Enumeración exhaustiva], [CSG, método exacto], [Óptimo de referencia para el ratio de calidad ($n = 8$).], [Crece con el número de Bell.], [H1],
+    [Enumeración exhaustiva], [CSG, método exacto], [Óptimo de referencia para el ratio de calidad ($n = 8$ y $n = 15$).], [El número de combinaciones crece exponencialmente con las unidades y los focos.], [H1],
     [IDP], [CSG, programación dinámica], [Óptimo con muchas menos operaciones.], [Memoria exponencial; no da solución hasta terminar.], [H1],
     [IP _anytime_], [CSG, búsqueda con cotas], [Buena solución pronto, con cota de su distancia al óptimo.], [Peor caso exponencial.], [H2],
     [Voraz], [Heurística], [Respuesta inmediata en instancias grandes.], [Sin garantía; puede bloquear combinaciones mejores.], [—],
@@ -188,7 +188,7 @@ El modelo de programación entera de CFSTP @ramchurn2010 se mantiene solo como r
 
 Los experimentos combinan las siguientes variables independientes:
 
-- número de unidades $n in {8, 15, 25}$ (con 8 el óptimo es calculable);
+- número de unidades $n in {8, 15, 25}$ (con 8 y 15 el óptimo de cada ronda es calculable con la enumeración exhaustiva; con 25 no siempre, porque el tiempo de búsqueda se dispara en algunas instancias);
 - número de focos ${5, 15, 30}$;
 - heterogeneidad de las capacidades, entre unidades especializadas (un único rol posible) y unidades polivalentes (varios roles posibles). Con la misma semilla, las especializadas son las mismas que las polivalentes, con igual posición, velocidad y especialidad principal, pero con capacidad 0 en el resto;
 - presión temporal, es decir, la holgura de los plazos respecto a los tiempos de viaje;
