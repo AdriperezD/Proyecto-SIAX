@@ -1,11 +1,5 @@
 #import "../plantilla.typ": *
 
-// Hueco de una parte sin implementar. No debe quedar ninguno en la versión final.
-#let pendiente(cuerpo) = block(
-  stroke: (left: 2pt + rojo), inset: (left: 9pt, y: 4pt), width: 100%,
-  [*Pendiente.* #cuerpo],
-)
-
 = Diseño de la implementación <cap-implementacion>
 
 Este capítulo describe cómo se ha llevado a código el diseño del Capítulo IV. Primero se presenta la arquitectura y el papel de cada dimensión de JaCaMo; después, los agentes, los mensajes que intercambian y los artefactos que utilizan. Al final se detallan los algoritmos de formación, el reparto del valor y las pruebas, y se resume la correspondencia entre el modelo formal y el código.

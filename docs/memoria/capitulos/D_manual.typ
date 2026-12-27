@@ -1,3 +1,108 @@
 #import "../plantilla.typ": *
 
 = Manual de ejecución <anexo-manual>
+
+Este anexo explica cómo ejecutar el sistema, repetir los experimentos y lanzar las pruebas. Todos los comandos se ejecutan desde la raíz del proyecto.
+
+== Requisitos
+
+Solo hace falta tener instalado Java 21. El proyecto incluye el _wrapper_ de Gradle (`./gradlew`, o `gradlew.bat` en Windows), que descarga en la primera ejecución el propio Gradle, JaCaMo 1.3.1 y el resto de dependencias, por lo que esa vez se necesita conexión a internet.
+
+== Ejecutar una simulación
+
+El primer comando lanza `main.jcm` con los valores por defecto, y el segundo cambia algunos parámetros:
+
+#ejemplo[
+```
+./gradlew run
+./gradlew run -Pestrategia=exhaustiva -Psemilla=7 -Punidades=6 -Pfocos=3
+```
+]
+
+Los parámetros se indican con `-P<parámetro>=<valor>` y todos son opcionales. La @tab-parametros los describe, con el valor por defecto en negrita.
+
+#figure(
+  table(
+    columns: (0.85fr, 1.35fr, 1.8fr),
+    table.header[Parámetro][Valores][Descripción],
+    [`estrategia`], [*`voraz`*, `exhaustiva`, `aleatoria`, `contract_net`], [Algoritmo de formación de coaliciones. Con `contract_net` se usa la variante descentralizada y con el resto, la centralizada.],
+    [`reparto`], [*`igualitario`*, `proporcional`, `shapley`, `shapley_aproximado`], [Criterio de reparto del valor de cada foco.],
+    [`permutaciones`], [Entero desde 1 (*1000*)], [Órdenes que muestrea `shapley_aproximado`. No afecta al resto.],
+    [`heterogeneidad`], [*`polivalentes`*, `especializadas`], [Unidades con varios roles posibles o con uno solo.],
+    [`semilla`], [Entero de 32 bits (*1*)], [Determina las unidades, los focos, sus instantes de aparición y las elecciones aleatorias.],
+    [`unidades`], [Entero desde 1 (*8*)], [Número de unidades de rescate.],
+    [`focos`], [Entero desde 1 (*3*)], [Número total de focos de la simulación.],
+  ),
+  caption: [Parámetros de una ejecución.],
+) <tab-parametros>
+
+#pendiente[Añadir `idp` e `ip_anytime` a las estrategias. El sistema ya reconoce los nombres, pero termina con un error porque no están implementadas.]
+
+Durante la ejecución, la terminal muestra las rondas, las coaliciones formadas, los desplazamientos y los repartos. El programa termina solo cuando no queda ningún foco activo ni por aparecer. Si un parámetro no es válido o se produce un error, muestra el motivo y Gradle indica que la ejecución ha fallado.
+
+== Resultados
+
+Cada ejecución guarda sus métricas en un fichero CSV del directorio `resultados/`, cuyo nombre contiene toda la configuración:
+
+#ejemplo[
+```
+exhaustiva_igualitario_polivalentes_s7_u6_f3_m1000.csv
+```
+]
+
+Repetir una configuración sustituye su fichero. Tras las columnas de configuración aparecen las de la @tab-columnas.
+
+#figure(
+  table(
+    columns: (1.25fr, 2fr),
+    table.header[Columna][Significado],
+    [`valor_total`], [Suma de los valores $w_t$ de los focos resueltos.],
+    [`focos_resueltos`, `focos_caducados`], [Focos resueltos en plazo y focos cuyo plazo venció.],
+    [`mensajes`], [Mensajes enviados entre agentes.],
+    [`ms_enumeracion`, `ms_busqueda`], [Milisegundos dedicados a enumerar las coaliciones minimales y a elegir entre ellas.],
+    [`rondas`, `rondas_con_reparto`], [Rondas abiertas y rondas con algún foco resuelto.],
+    [`rondas_en_nucleo`], [Rondas cuyo reparto pertenece al núcleo.],
+    [`rondas_con_nucleo_no_vacio`], [Rondas en las que existe algún reparto estable.],
+    [`unidades_con_incentivo`], [Unidades con incentivo para desviarse, sumadas en todas las rondas.],
+    [`incentivo_maximo`], [Mayor incentivo de desviación de todas las rondas.],
+    [`suma_gini`], [Suma de los índices de Gini, uno por reparto sin pagos negativos.],
+    [`repartos_con_pago_negativo`], [Repartos excluidos del índice de Gini.],
+    [`suma_error_shapley`], [Suma de los errores del valor de Shapley aproximado, uno por reparto. Vale 0 con los demás criterios.],
+  ),
+  caption: [Columnas de métricas del fichero de resultados.],
+) <tab-columnas>
+
+Las columnas que empiezan por `suma` acumulan un valor por reparto. El índice de Gini medio se obtiene dividiendo `suma_gini` entre `focos_resueltos - repartos_con_pago_negativo`, y el error medio, dividiendo `suma_error_shapley` entre `focos_resueltos`.
+
+== Repetir los experimentos
+
+La tarea `experimentos` ejecuta todas las combinaciones de los parámetros indicados y reúne sus métricas en `resultados/experimentos.csv`, con una fila por ejecución. Los parámetros son los mismos, pero admiten listas y rangos:
+
+#ejemplo[
+```
+./gradlew experimentos -Pestrategia=voraz,contract_net -Punidades=8,15 \
+    -Pfocos=5,15 -Psemilla=1-10
+```
+]
+
+Tiene además dos opciones propias:
+
+- `-Pparalelo=<n>`: número de ejecuciones simultáneas (1 por defecto). Con más de una, los tiempos de cómputo no son comparables, porque las ejecuciones compiten por el procesador.
+- `-Plimite=<segundos>`: tiempo máximo de cada ejecución, incluido el arranque (120 por defecto).
+
+Si alguna ejecución falla o supera el límite, las demás continúan. La tarea termina con error, indica cuáles han fallado y guarda su salida en `resultados/fallos/`; esas ejecuciones no se incluyen en el CSV. Cada tanda sustituye al `experimentos.csv` anterior, por lo que hay que copiarlo si se quiere conservar.
+
+== Pruebas
+
+#figure(
+  table(
+    columns: (1.5fr, 1.5fr),
+    table.header[Comando][Efecto],
+    [`./gradlew build`], [Compila, ejecuta todas las pruebas y genera el fichero jar.],
+    [`./gradlew test`], [Ejecuta las pruebas unitarias y las de agentes.],
+    [`./gradlew test -x testJaCaMo`], [Ejecuta solo las pruebas unitarias.],
+    [`./gradlew testJaCaMo --info`], [Ejecuta solo las pruebas de agentes y muestra el resultado de cada una.],
+    [`./gradlew javadoc`], [Genera la documentación del código en `build/docs/javadoc/`.],
+  ),
+  caption: [Comandos de compilación, prueba y documentación.],
+) <tab-comandos>

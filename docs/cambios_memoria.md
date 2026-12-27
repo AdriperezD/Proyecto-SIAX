@@ -51,7 +51,7 @@ Diseño de la evaluación:
 
 ## Capítulo 5: implementación
 
-Redactado según el código. Quedan huecos marcados con `#pendiente` en el propio capítulo; al completarlos hay que retirar también la función `pendiente`:
+Redactado según el código. Quedan huecos marcados con `#pendiente` en el propio capítulo y en el anexo D (estrategias IDP e IP). Al completarlos todos hay que retirar también la función `pendiente` de `plantilla.typ`:
 
 - [ ] Organización en Moise. Repasar entonces quién crea los grupos, las creencias y los mensajes de ambas variantes.
 - [ ] Averías de unidades.
