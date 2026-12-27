@@ -3,6 +3,7 @@
 
 { include("mensajeria.asl") }
 { include("reparto.asl") }
+{ include("organizacion.asl") }
 
 // Han respondido todas las unidades que no están ocupadas con un foco activo.
 han_respondido(R, _) :-
@@ -17,6 +18,9 @@ han_respondido(_, Tau) :- instante(Ahora) & Ahora > Tau.
     <- joinWorkspace(zona, _);
        lookupArtifact(config, Config);
        focus(Config);
+       lookupArtifact(organizacion, Org);
+       createGroup(coordinacion, "GrupoCoordinacion", Grupo)[artifact_id(Org)];
+       adoptRole(coordinador)[artifact_id(Grupo)];
        lookupArtifact(zona_catastrofe, Zona);
        focus(Zona).
 -!arrancar[error_msg(M)] <- !abortar(M).
@@ -60,6 +64,7 @@ han_respondido(_, Tau) :- instante(Ahora) & Ahora > Tau.
 // El líder es el primer miembro. Se le nombra antes de darle su rol para que ya lo sepa al actuar.
 +!comunicar(T, C)
     <- .print("Coalición para ", T, ": ", C);
+       !crear_coalicion(T, C);
        lookupArtifact(T, Tarea);
        asignar(C)[artifact_id(Tarea)];
        .nth(0, C, [Lider, _]);

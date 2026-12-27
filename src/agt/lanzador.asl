@@ -23,6 +23,7 @@
        makeArtifact(recolector, "rescate.env.Recolector", [E, R, M, H, S, U, F], Recolector);
        focus(Recolector);
        makeArtifact(calculadora, "rescate.env.CalculadoraShapley", [S], _);
+       makeArtifact(organizacion, "ora4mas.nopl.OrgBoard", ["src/org/rescate.xml"], _);
        makeArtifact(zona_catastrofe, "rescate.env.ZonaCatastrofe", [S, U, H], Zona);
        focus(Zona);
        programarFocos(F);

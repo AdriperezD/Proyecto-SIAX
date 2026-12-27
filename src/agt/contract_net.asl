@@ -140,6 +140,7 @@ concluido(R, K, Foco) :- cfp(R, K + 1, Foco).
            !anunciar(R, K + 1, foco(T, Req, X, Y, Dl, W), Otras);
        } else {
            .print("Coalición para ", T, ": ", C);
+           !crear_coalicion(T, C);
            lookupArtifact(T, Tarea);
            asignar(C)[artifact_id(Tarea)];
        }.

@@ -3,6 +3,7 @@
 // define ofrecerse(R), con lo que hace una unidad libre al abrirse la ronda R.
 
 { include("mensajeria.asl") }
+{ include("organizacion.asl") }
 
 // Está ocupada mientras siga activo un foco que se le haya asignado. La zona retira foco_activo antes de
 // publicar la ronda siguiente, así que al abrirse una ronda no se confunde con los focos ya cerrados.
@@ -19,6 +20,10 @@ han_llegado([[I, _] | Resto], X, Y) :- unidad(I, _, X, Y, _) & han_llegado(Resto
 
 +!adoptar_rol(T, Rol)
     <- +asignada(T);
+       !adoptar_en_coalicion(T, Rol);
+       if (lider(T, _)) {
+           !adoptar_en_coalicion(T, lider);
+       };
        lookupArtifact(T, Tarea);
        focus(Tarea);
        ?foco(T, _, X, Y, _, _);

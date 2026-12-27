@@ -1,6 +1,7 @@
 // Comprueba las reglas de la organización de rescate.xml. El propio agente de test hace de unidad.
 
 { include("tester_agent.asl") }
+{ include("organizacion.asl") }
 
 @[test]
 +!test_una_unidad_adopta_un_solo_rol_de_especialidad
@@ -23,6 +24,20 @@
        adoptRole(lider)[artifact_id(G)];
        !assert_true(formationStatus(nok)[artifact_id(G)]);
        adoptRole(dron)[artifact_id(G)];
+       !assert_true(formationStatus(ok)[artifact_id(G)]).
+
+@[test]
++!test_el_grupo_de_una_coalicion_tiene_su_composicion
+    <- makeArtifact(organizacion, "ora4mas.nopl.OrgBoard", ["src/org/rescate.xml"], _);
+       !crear_coalicion(t1, [[u1, dron]]);
+       // Cada grupo tiene su propia composición, aunque compartan la especificación.
+       !crear_coalicion(t2, [[u2, bombero], [u3, bombero]]);
+       lookupArtifact("coalicion_t1", G);
+       focus(G);
+       !falla_adoptar(bombero, G);
+       !adoptar_en_coalicion(t1, dron);
+       !assert_true(formationStatus(nok)[artifact_id(G)]);
+       !adoptar_en_coalicion(t1, lider);
        !assert_true(formationStatus(ok)[artifact_id(G)]).
 
 @[test]
