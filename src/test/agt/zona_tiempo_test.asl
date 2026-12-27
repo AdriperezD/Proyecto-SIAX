@@ -123,36 +123,36 @@
        !assert_true(false).
 -!falla_mover(_)[error(action_failed)] <- !assert_true(true).
 
-// Con la semilla 107, u1 se avería 2 instantes después de salir de (5, 16) y u2, a los 6 de salir de (5, 5). Las dos
-// tienen velocidad 2 y van a t1, en (10, 13).
+// Con la semilla 810, u1 se avería 2 instantes después de salir de (12, 15) y u2, a los 6 de salir de (11, 10). Las dos
+// tienen velocidad 2 y van a t1, en (4, 16).
 @[test]
 +!test_una_averia_disuelve_la_coalicion_y_detiene_a_los_demas
     <- createWorkspace(averia_coalicion);
        joinWorkspace(averia_coalicion, W);
-       makeArtifact(zona_coalicion, "rescate.env.ZonaCatastrofe", [107, 2, polivalentes, 1], Z)[wid(W)];
+       makeArtifact(zona_coalicion, "rescate.env.ZonaCatastrofe", [810, 2, polivalentes, 1], Z)[wid(W)];
        focus(Z);
        programarFocos(1)[artifact_id(Z)];
        !terminar_ambas(Z);
        lookupArtifact(t1, T)[wid(W)];
        focus(T);
        asignar([[u1, sanitario], [u2, sanitario]])[artifact_id(T)];
-       moverUnidad(u1, 10, 13)[artifact_id(Z)];
-       moverUnidad(u2, 10, 13)[artifact_id(Z)];
+       moverUnidad(u1, 4, 16)[artifact_id(Z)];
+       moverUnidad(u2, 4, 16)[artifact_id(Z)];
        !terminar_ambas(Z);
        !assert_true(estado(t1, asignado)[artifact_id(T)]);
        !terminar_ambas(Z);
        !assert_true(instante(2)[artifact_id(Z)]);
        !assert_true(coalicion_fallida(1, t1, [u1])[artifact_id(Z)]);
        !assert_true(estado(t1, pendiente)[artifact_id(T)]);
-       !assert_true(unidad(u1, _, 7, 16, _)[artifact_id(Z)]);
-       !assert_true(unidad(u2, _, 7, 5, _)[artifact_id(Z)]);
+       !assert_true(unidad(u1, _, 10, 15, _)[artifact_id(Z)]);
+       !assert_true(unidad(u2, _, 9, 10, _)[artifact_id(Z)]);
        // u2 queda libre, así que se abre otra ronda para t1. Como ya no viaja, tampoco se avería.
        !terminar_ambas(Z);
        !assert_true(ronda(2, 2)[artifact_id(Z)]);
        for (.range(I, 1, 6)) {
            !terminar_ambas(Z);
        };
-       !assert_true(unidad(u2, _, 7, 5, _)[artifact_id(Z)]);
+       !assert_true(unidad(u2, _, 9, 10, _)[artifact_id(Z)]);
        !assert_false(averiada(u2)[artifact_id(Z)]).
 
 +!terminar_ambas(Z)

@@ -157,6 +157,17 @@ class ZonaCatastrofeTest {
     }
 
     @Test
+    void lasAveriasDeSemillasConsecutivasNoSeRepitenEnOtraUnidad() {
+        int iguales = 0;
+        for (int semilla = 1; semilla <= 1000; semilla++) {
+            iguales += ZonaCatastrofe.sortearAveria(semilla + 1, "u10", 1, 1, 1000)
+                    == ZonaCatastrofe.sortearAveria(semilla, "u20", 1, 1, 1000) ? 1 : 0;
+        }
+        // Por azar coincide uno de cada mil instantes.
+        assertTrue(iguales < 10, "averías iguales: " + iguales);
+    }
+
+    @Test
     void sinDesplazamientoNoHayAveria() {
         assertEquals(0, ZonaCatastrofe.sortearAveria(7, "u1", 1, 1, 0));
     }

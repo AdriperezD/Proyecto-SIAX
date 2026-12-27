@@ -9,7 +9,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.SplittableRandom;
@@ -427,7 +426,10 @@ public class ZonaCatastrofe extends Artifact {
         if (duracion == 0) {
             return 0;
         }
-        SplittableRandom azar = new SplittableRandom(Objects.hash(semilla, id, viaje));
+        // La semilla se mezcla antes de combinarla con la unidad y el viaje. Sin ello, dos unidades distintas
+        // podrían tener la misma suerte en ejecuciones con semillas consecutivas.
+        long clave = ((long) id.hashCode() << 32) | viaje;
+        SplittableRandom azar = new SplittableRandom(new SplittableRandom(semilla).nextLong() ^ clave);
         return azar.nextDouble() < fallos ? azar.nextInt(1, duracion + 1) : 0;
     }
 
