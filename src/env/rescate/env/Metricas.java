@@ -40,6 +40,9 @@ public final class Metricas {
     /** Suma de los errores de Shapley aproximado, uno por foco resuelto; 0 con los demás criterios. */
     public static final String SUMA_ERROR_SHAPLEY = "suma_error_shapley";
 
+    /** Obligaciones de la organización que seguían sin cumplirse al caducar el foco de su coalición. */
+    public static final String OBLIGACIONES_INCUMPLIDAS = "obligaciones_incumplidas";
+
     /** Valor de cada métrica, en el orden de las columnas del CSV. */
     private final Map<String, Double> valores = new LinkedHashMap<>();
 
@@ -47,7 +50,8 @@ public final class Metricas {
         for (String metrica : new String[] {
                 VALOR_TOTAL, FOCOS_RESUELTOS, FOCOS_CADUCADOS, MENSAJES, MS_ENUMERACION, MS_BUSQUEDA,
                 RONDAS, RONDAS_CON_REPARTO, RONDAS_EN_NUCLEO, RONDAS_CON_NUCLEO_NO_VACIO, UNIDADES_CON_INCENTIVO,
-                INCENTIVO_MAXIMO, SUMA_GINI, REPARTOS_CON_PAGO_NEGATIVO, SUMA_ERROR_SHAPLEY}) {
+                INCENTIVO_MAXIMO, SUMA_GINI, REPARTOS_CON_PAGO_NEGATIVO, SUMA_ERROR_SHAPLEY,
+                OBLIGACIONES_INCUMPLIDAS}) {
             valores.put(metrica, 0.0);
         }
     }
@@ -66,6 +70,8 @@ public final class Metricas {
      *   <li>{@code gini(G)}: índice de Gini del reparto de un foco sin pagos negativos.</li>
      *   <li>{@code pago_negativo}: el reparto de un foco tiene algún pago negativo, así que no tiene Gini.</li>
      *   <li>{@code error_shapley(E)}: error del reparto aproximado de un foco frente al exacto.</li>
+     *   <li>{@code obligacion_incumplida}: caduca un foco sin que un miembro de su coalición haya cumplido el
+     *       objetivo que tenía en curso.</li>
      *   <li>{@code ronda_cerrada}: termina una ronda, con o sin reparto.</li>
      * </ul>
      *
@@ -105,6 +111,7 @@ public final class Metricas {
             case "gini/1" -> sumar(SUMA_GINI, numero(evento, 0));
             case "pago_negativo/0" -> sumar(REPARTOS_CON_PAGO_NEGATIVO, 1);
             case "error_shapley/1" -> sumar(SUMA_ERROR_SHAPLEY, numero(evento, 0));
+            case "obligacion_incumplida/0" -> sumar(OBLIGACIONES_INCUMPLIDAS, 1);
             case "ronda_cerrada/0" -> sumar(RONDAS, 1);
             default -> throw new IllegalArgumentException("evento desconocido: " + evento);
         }

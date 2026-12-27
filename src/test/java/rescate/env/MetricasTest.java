@@ -77,13 +77,13 @@ class MetricasTest {
         configuracion.put("estrategia", "voraz");
         configuracion.put("semilla", 7);
         Path fichero = dir.resolve("resultados/ejecucion.csv");
-        registrar("mensaje", "tiempos(12.5, 0.5)", "foco_cerrado(resuelto, 6)");
+        registrar("mensaje", "tiempos(12.5, 0.5)", "foco_cerrado(resuelto, 6)", "obligacion_incumplida");
         metricas.exportar(fichero, configuracion);
         assertEquals("""
                 estrategia,semilla,valor_total,focos_resueltos,focos_caducados,mensajes,ms_enumeracion,ms_busqueda,\
                 rondas,rondas_con_reparto,rondas_en_nucleo,rondas_con_nucleo_no_vacio,unidades_con_incentivo,incentivo_maximo,\
-                suma_gini,repartos_con_pago_negativo,suma_error_shapley
-                voraz,7,6.0,1.0,0.0,1.0,12.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+                suma_gini,repartos_con_pago_negativo,suma_error_shapley,obligaciones_incumplidas
+                voraz,7,6.0,1.0,0.0,1.0,12.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
                 """, Files.readString(fichero));
     }
 }
