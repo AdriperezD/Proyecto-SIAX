@@ -70,7 +70,7 @@ Además de los agentes del modelo hay un agente auxiliar, `lanzador`, que no par
 
     [`CalculadoraShapley` \ (uno)],
     [—],
-    [`abrirRonda(r, unidades, focos, tau)`: guarda las unidades libres y los focos pendientes al abrirse la ronda $r$. \ `repartir(r, coalicion, foco, criterio, m)`: calcula el reparto igualitario, proporcional, Shapley exacto o Shapley con $m$ permutaciones. \ `comprobarNucleo(r, pagos)`: aplica la Propiedad 2 a los pagos de todas las coaliciones de la ronda e indica si existe algún reparto estable. \ `calcularGini(pagos)` y `calcularErrorShapley(r, coalicion, foco, pagos)`: miden el reparto de una coalición.],
+    [`abrirRonda(r, unidades, focos, tau)`: guarda las unidades libres y los focos pendientes al abrirse la ronda $r$. \ `repartir(r, coalicion, foco, criterio, m)`: calcula el reparto igualitario, proporcional, Shapley exacto o Shapley con $m$ permutaciones. \ `comprobarNucleo(r, pagos)`: aplica la Propiedad 2 a los pagos de todas las coaliciones de la ronda e indica si existe algún reparto estable. \ `comprobarNucleoInterno(r, coalicion, foco, pagos)`: comprueba la estabilidad interna de una coalición. \ `calcularGini(pagos)` y `calcularErrorShapley(r, coalicion, foco, pagos)`: miden el reparto de una coalición.],
 
     [`Recolector` \ (uno)],
     [Métricas acumuladas de la ejecución.],
@@ -195,7 +195,7 @@ Los experimentos combinan las siguientes variables independientes:
 
 El número de focos es el total de la simulación. Aparecen de forma escalonada, en grupos de entre 1 y 3 focos: el primero en el instante 0 y cada uno de los siguientes entre 1 y 5 instantes después del anterior. Estos valores se sortean a partir de la semilla. Este calendario no depende de la estrategia ni del número de unidades, de modo que todas las configuraciones con la misma semilla y el mismo número de focos se enfrentan a los mismos focos en los mismos instantes. El número de rondas, en cambio, es un resultado, porque depende de cuándo se liberan las unidades.
 
-Cada configuración se repite con varias semillas aleatorias. Para cada ejecución se registran el valor total obtenido, el ratio respecto al óptimo, el porcentaje de focos resueltos en plazo, el tiempo de cómputo y la memoria, el tiempo hasta la primera solución válida, el perfil _anytime_ (calidad frente a tiempo), el número de mensajes, la pertenencia al núcleo, la existencia de algún reparto estable, el número de unidades con incentivo para desviarse, el incentivo máximo, el índice de Gini del reparto y el error del valor de Shapley aproximado frente al exacto.
+Cada configuración se repite con varias semillas aleatorias. Para cada ejecución se registran el valor total obtenido, el ratio respecto al óptimo, el porcentaje de focos resueltos en plazo, el tiempo de cómputo y la memoria, el tiempo hasta la primera solución válida, el perfil _anytime_ (calidad frente a tiempo), el número de mensajes, la pertenencia al núcleo, la existencia de algún reparto estable, la estabilidad interna de cada coalición, el número de unidades con incentivo para desviarse, el incentivo máximo, el índice de Gini del reparto y el error del valor de Shapley aproximado frente al exacto.
 
 Las hipótesis se contrastan así:
 

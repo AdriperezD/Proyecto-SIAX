@@ -65,6 +65,7 @@ Repetir una configuración sustituye su fichero. Tras las columnas de configurac
     [`rondas_con_nucleo_no_vacio`], [Rondas en las que existe algún reparto estable.],
     [`unidades_con_incentivo`], [Unidades con incentivo para desviarse, sumadas en todas las rondas.],
     [`incentivo_maximo`], [Mayor incentivo de desviación de todas las rondas.],
+    [`repartos_en_nucleo_interno`], [Repartos estables dentro de su coalición (@eq-nucleo-interno). Hay uno por foco resuelto.],
     [`suma_gini`], [Suma de los índices de Gini, uno por reparto sin pagos negativos.],
     [`repartos_con_pago_negativo`], [Repartos excluidos del índice de Gini.],
     [`suma_error_shapley`], [Suma de los errores del valor de Shapley aproximado, uno por reparto. Vale 0 con los demás criterios.],

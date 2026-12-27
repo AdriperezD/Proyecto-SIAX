@@ -173,7 +173,7 @@ Comprobar la @eq-core exige en principio recorrer los $2^n$ subconjuntos de agen
 
 #justificacion[Si $v^r (S) > 0$, existen una asignación de roles $C in cal(C)(S)$ y un foco $t$ con $F^r (C, t)$ y $v^r (S) = w_t$. Sea $C' subset.eq C$ minimal para $t$ y $S'$ sus unidades: se cumple que $v^r (S') = w_t$ y, como los pagos no son negativos, $sum_(i in S') x_i <= sum_(i in S) x_i < w_t$.]
 
-Por tanto, la pertenencia al núcleo se verifica recorriendo únicamente las coaliciones minimales de cada foco, que son las mismas que los algoritmos ya enumeran. Si alguna unidad tiene un pago negativo, no hace falta la propiedad: esa unidad bloquea el reparto por sí sola, porque $v^r ({i}) >= 0 > x_i$. La comprobación se hace una vez por ronda, con los pagos de todas sus coaliciones, porque un grupo bloqueante puede reunir unidades de varias; las unidades sin foco reciben 0. A partir de ella se definen cuatro métricas:
+Por tanto, la pertenencia al núcleo se verifica recorriendo únicamente las coaliciones minimales de cada foco, que son las mismas que los algoritmos ya enumeran. Si alguna unidad tiene un pago negativo, no hace falta la propiedad: esa unidad bloquea el reparto por sí sola, porque $v^r ({i}) >= 0 > x_i$. La comprobación se hace una vez por ronda, con los pagos de todas sus coaliciones, porque un grupo bloqueante puede reunir unidades de varias; las unidades sin foco reciben 0. A partir de ella se definen las cuatro primeras métricas de esta lista; la quinta se comprueba en cada coalición por separado:
 
 - *Pertenencia al núcleo*: si ninguna coalición minimal ni ninguna unidad por sí sola bloquea el reparto.
 - *Unidades con incentivo para desviarse*: las que pertenecen a alguna coalición minimal bloqueante o tienen un pago negativo. No se cuentan las de cualquier grupo bloqueante, porque a uno minimal se le pueden añadir unidades que no aportan nada.
@@ -181,6 +181,9 @@ Por tanto, la pertenencia al núcleo se verifica recorriendo únicamente las coa
 - *Existencia de un reparto estable*: si algún reparto del valor obtenido estaría en el núcleo. Distingue los casos en los que falla el criterio de reparto de aquellos en los que ningún criterio podría ser estable. Se calcula con el problema lineal
   $ P^r = min_(x >= 0) sum_(i in A^r) x_i quad "sujeto a" quad sum_(i in C) x_i >= w_t quad forall t in T^r, forall C "minimal factible para" t. $ <eq-pago-minimo>
   Una solución de valor $V^r$ tiene algún reparto en el núcleo si y solo si $P^r = V^r$. No puede ser $P^r < V^r$, porque las coaliciones formadas son disjuntas y cada una exige al menos su $w_t$. Si $P^r = V^r$, cada una recibe exactamente su $w_t$, y si $P^r > V^r$ no hay valor suficiente para satisfacer a todos los grupos.
+- *Estabilidad interna*: si el reparto de una coalición $C$ que atiende $t$ está en el núcleo de su juego interno, es decir, si ningún subgrupo propio ganaría más por su cuenta:
+  $ sum_(i in S) x_i >= v^r (S) quad forall S subset C, S != emptyset. $ <eq-nucleo-interno>
+  Es una condición necesaria para pertenecer al núcleo, pero no suficiente, porque no considera los grupos que incluyen unidades de fuera de $C$. Al compararla con la pertenencia al núcleo se distingue la inestabilidad que nace dentro de la coalición de la que provoca la competencia externa. Como las coaliciones son pequeñas, se comprueban todos sus subgrupos.
 
 La equidad se mide con el *índice de Gini* de los pagos de cada coalición,
 

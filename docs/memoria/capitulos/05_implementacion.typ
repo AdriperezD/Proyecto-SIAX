@@ -343,6 +343,8 @@ El valor de Shapley se aplica al juego interno de la coalición. Los subgrupos s
 
 La pertenencia al núcleo se comprueba recorriendo las coaliciones minimales de la ronda (Propiedad 2). El problema lineal de la @eq-pago-minimo, que determina si existe algún reparto estable, se resuelve con el método símplex revisado sobre su dual. El dual tiene una restricción por unidad, y no una por coalición, por lo que el tamaño de la matriz no depende del número de coaliciones, que puede ser muy grande.
 
+La estabilidad interna (@eq-nucleo-interno) se comprueba en cada foco resuelto, sobre el mismo juego interno con el que se calcula el valor de Shapley. Así, ambos usan el mismo valor para cada subgrupo.
+
 == Pruebas
 
 La implementación se comprueba en dos niveles:
@@ -369,6 +371,7 @@ La @tab-trazabilidad resume dónde se implementa cada elemento del modelo formal
     [Reparto proporcional], [@eq-proporcional], [`Proporcional`],
     [Valor de Shapley], [@eq-shapley], [`ShapleyExacto`, `ShapleyAproximado`],
     [Núcleo], [@eq-core, Propiedad 2], [`Estabilidad`],
+    [Estabilidad interna], [@eq-nucleo-interno], [`JuegoInterno`, `Estabilidad`],
     [Existencia de un reparto estable], [@eq-pago-minimo], [`RepartoEstable`],
     [Equidad y error de Shapley], [@eq-gini, @eq-error-shapley], [`Medidas`],
   ),
