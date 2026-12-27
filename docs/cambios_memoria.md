@@ -17,7 +17,8 @@ La memoria se actualiza de una vez al final del proyecto. Aquí se anota cada di
 Tabla de artefactos (`tab-artefactos`):
 
 - [x] `ZonaCatastrofe`: también publica `unidad(Id, Cap, X, Y, Vel)`. `tiempoViaje` no existe y se ha retirado.
-- [ ] `averiada` sigue en la memoria pero no está implementada: revisar cuando se hagan las averías.
+- [ ] `averiada(i)` ya está implementada, como dice la memoria. `ZonaCatastrofe` publica además `coalicion_fallida(r, t)` cuando la coalición asignada al foco `t` en la ronda `r` no lo resuelve y el foco vuelve a estar pendiente.
+- [ ] `Recolector` y `Configuracion` tienen un parámetro más, `fallos`, que también es una columna del CSV y parte de su nombre (`_p<fallos>`). Afecta al anexo D.
 - [x] `Tarea.atender`: falla si algún miembro no ha llegado a la casilla del foco.
 - [x] `CalculadoraShapley`: añadir `abrirRonda(r, unidades, focos, tau)`, que guarda la situación al abrirse la ronda `r`; las demás operaciones que dependen de esa situación también reciben `r`, porque las rondas pueden solaparse. `comprobarNucleo` se llama una vez por ronda con los pagos de todas las coaliciones. Añadir también `calcularGini(pagos)` y `calcularErrorShapley(r, coalicion, foco, pagos)`.
 - [x] `ZonaCatastrofe`: también publica `coalicion_asignada(r, t, coalicion)`, que la tarea le comunica al asignarse. En la variante descentralizada las unidades deducen de ella, sin mensajes, qué unidades están libres y qué focos siguen pendientes.
@@ -34,6 +35,10 @@ Organización:
 - [x] El plazo lo comunica a Moise quien creó el grupo, cuando percibe que la tarea ha caducado. También registra los incumplimientos y disuelve la coalición: destruye el esquema, espera a que los miembros dejen sus roles y destruye el grupo.
 - [x] El grupo se disuelve al cerrarse su foco, sin esperar al reparto, que se hace cuando se han cerrado todos los de la ronda.
 
+- [ ] Los identificadores de grupo y esquema llevan la ronda (`coalicion_<foco>_<ronda>`), porque un foco puede tener otra coalición si falla la primera.
+- [ ] Un incumplimiento también se registra cuando la coalición falla y el foco vuelve a estar pendiente, no solo cuando caduca.
+- [ ] Si se avería un miembro, el esquema no pasa de `desplazarse`: el líder, o el miembro activo de menor id si el averiado es él, atiende el foco con los que han llegado sin que se lo pida una obligación.
+
 Variante descentralizada (_Interacciones_):
 
 - [x] Una unidad aceptada para varios focos no confirma el primero que llega, sino el de más valor. Así el resultado es reproducible y la negociación siempre termina. Por eso el protocolo avanza por vueltas, en las que cada paso espera a todas las respuestas.
@@ -49,12 +54,15 @@ Diseño de la evaluación:
 - [x] Añadir a las métricas las obligaciones incumplidas (`obligaciones_incumplidas`). Sin averías siempre es 0, porque toda coalición asignada llega a tiempo.
 - [x] Concretar la heterogeneidad: las unidades especializadas son las mismas que las polivalentes (posición, velocidad y especialidad principal), con capacidad 0 en el resto.
 
+- [ ] Tasa de fallo de unidades: probabilidad de que una unidad se averíe en cada viaje. La avería es permanente y su instante es uniforme entre la salida y la llegada. El sorteo depende de la semilla, la unidad y el número de viaje.
+- [ ] Como las coaliciones son minimales, perder a cualquier miembro impide siempre resolver el foco en ese intento. Ninguna estrategia añade miembros de reserva, así que la robustez depende de que quede plazo y unidades para formar otra coalición.
+
 ## Capítulo 5: implementación
 
 Redactado según el código. Quedan huecos marcados con `#pendiente` en el propio capítulo y en el anexo D (estrategias IDP e IP). Al completarlos todos hay que retirar también la función `pendiente` de `plantilla.typ`:
 
 - [x] Organización en Moise.
-- [ ] Averías de unidades.
+- [ ] Averías de unidades: implementadas, falta redactarlas.
 - [ ] IDP e IP _anytime_, según lo que responda el profesor.
 
 ## Capítulos 7 y 8: resultados y discusión

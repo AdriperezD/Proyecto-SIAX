@@ -24,10 +24,11 @@ Todos los parámetros son opcionales porque tienen un valor por defect y se pasa
 | `semilla` | Cualquier entero de 32 bits | `1` | Determina las unidades, los focos, los instantes en que aparecen y las elecciones de `aleatoria` y `shapley_aproximado`. |
 | `unidades` | Entero ≥ 1 | `8` | Número de unidades de rescate. |
 | `focos` | Entero ≥ 1 | `3` | Número total de focos de emergencia, que aparecen de forma escalonada. |
+| `fallos` | Número entre 0 y 1 | `0` | Probabilidad de que una unidad se averíe en cada viaje. |
 
 Las estrategias `idp` e `ip_anytime` también se reconocen, pero **aún no están implementadas**: la ejecución se detiene con un error.
 
-La ejecución termina sola cuando no queda ningún foco activo ni por aparecer. Las métricas se guardan en `resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>.csv`; repetir una configuración sobrescribe su fichero. Las columnas `suma_*` acumulan un valor por reparto. Las medias se obtienen así:
+La ejecución termina sola cuando no queda ningún foco activo ni por aparecer. Las métricas se guardan en `resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>_p<fallos>.csv`; repetir una configuración sobrescribe su fichero. Las columnas `suma_*` acumulan un valor por reparto. Las medias se obtienen así:
 
 - **Gini:** `suma_gini / (focos_resueltos - repartos_con_pago_negativo)`, porque el índice no está definido con pagos negativos.
 - **Error de Shapley:** `suma_error_shapley / focos_resueltos`. Solo tiene sentido con `shapley_aproximado`; con los demás criterios vale 0.
@@ -54,6 +55,14 @@ Si alguna falla o supera el límite, el resto continúa, pero la tarea termina c
 Los focos aparecen en grupos de 1 a 3, separados entre 1 y 5 instantes. Este calendario se sortea con la semilla y no depende de la estrategia ni del número de unidades.
 
 Las coaliciones se forman por rondas, en las que participan las unidades libres y todos los focos pendientes. Se abre una ronda cuando aparecen focos nuevos, o cuando se libera alguna unidad y quedan focos pendientes. Un foco que no se puede atender sigue pendiente hasta que se asigna en otra ronda o vence su plazo. El número de rondas es, por tanto, un resultado de la ejecución (columna `rondas`).
+
+## Averías
+
+Con `-Pfallos=0.1`, cada vez que una unidad sale hacia un foco tiene una probabilidad del 10 % de averiarse por el camino. La avería es permanente: la unidad se queda donde está y no vuelve a participar.
+
+Cuando llegan todos los demás miembros, el líder atiende el foco con ellos o, si el averiado es él, lo hace el de menor id. Como las coaliciones son minimales, los que quedan nunca cubren los requisitos: el foco vuelve a estar pendiente mientras quede plazo, y las unidades que no se han averiado quedan libres. Cada avería cuenta como una obligación incumplida (`obligaciones_incumplidas`).
+
+El sorteo depende solo de la semilla, la unidad y el número de viaje, así que no cambia con el orden en que actúan los agentes.
 
 ## Variantes
 
