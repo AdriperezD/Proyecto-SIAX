@@ -57,7 +57,7 @@
     <- !iniciar_esquema(org4, g4, s4, S, N);
        goalAchieved(desplazarse)[artifact_id(S)];
        .wait(exigido(s4, intervenir), 2000);
-       addFact("vencido(s4)")[artifact_id(N)];
+       !vencer(s4, N);
        .wait(incumplida(N, _, _), 2000);
        .wait(200);
        .findall(O, incumplida(N, _, O), Incumplidos);
@@ -70,12 +70,17 @@
            .wait(exigido(s5, O), 2000);
            goalAchieved(O)[artifact_id(S)];
        };
-       addFact("vencido(s5)")[artifact_id(N)];
+       !vencer(s5, N);
        .wait(200);
        !assert_false(incumplida(N, _, _)).
 
-// Obligaciones de la norma plazo, que son las únicas cuyo plazo es vencido(S).
-+obligation(Yo, _, done(S, O, Yo), vencido(S)) : .my_name(Yo) <- +exigido(S, O).
+// Obligaciones de la norma plazo, que son las únicas cuyo plazo es vencido(S, A).
++obligation(Yo, _, done(S, O, Yo), vencido(S, Yo)) : .my_name(Yo) <- +exigido(S, O).
+
++!vencer(Esquema, Normas)
+    <- .my_name(Yo);
+       .concat("vencido(", Esquema, ",", Yo, ")", Vencido);
+       addFact(Vencido)[artifact_id(Normas)].
 
 // Cada test usa su propia organización, porque se ejecutan a la vez en el mismo workspace.
 +!crear_grupo(NombreOrg, NombreGrupo, Tipo, Org, Grupo)

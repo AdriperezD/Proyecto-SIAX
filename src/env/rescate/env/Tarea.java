@@ -120,6 +120,17 @@ public class Tarea extends Artifact {
         }
     }
 
+    /**
+     * Devuelve a pendiente el foco asignado, porque se ha averiado alguna unidad de su coalición. La invoca la
+     * zona; no tiene efecto si el foco no está asignado.
+     */
+    @LINK
+    void anularAsignacion() throws OperationException {
+        if (estado == Estado.ASIGNADO) {
+            cambiarEstado(Estado.PENDIENTE);
+        }
+    }
+
     /** Indica si el foco sigue pendiente en {@code tau} con plazo por delante, es decir, si está en T^r. */
     @LINK
     void consultarPendiente(double tau, OpFeedbackParam<Boolean> pendiente) {

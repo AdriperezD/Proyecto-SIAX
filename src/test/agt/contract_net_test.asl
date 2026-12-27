@@ -26,9 +26,9 @@ foco(t5, [0, 1, 1, 0, 0], 9, 9, 9, 5).
 // u1 atiende t1 desde la ronda 1; en la 2 se acaba de asignar t2 a u3. El foco t0, de u2, ya está cerrado.
 coalicion_asignada(1, t0, [[u2, bombero]]).
 coalicion_asignada(1, t1, [[u1, sanitario]]).
-// La de t5 ha fallado por la avería de u5: t5 vuelve a estar pendiente y u6, libre.
+// La de t5 se ha disuelto por la avería de u5: t5 vuelve a estar pendiente y u6, libre.
 coalicion_asignada(1, t5, [[u5, bombero], [u6, canino]]).
-coalicion_fallida(1, t5).
+coalicion_fallida(1, t5, [u5]).
 coalicion_asignada(2, t2, [[u3, bombero]]).
 
 @[test]

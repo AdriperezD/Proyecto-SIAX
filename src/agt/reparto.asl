@@ -3,7 +3,7 @@
 
 // La coalición asignada al foco T en la ronda R ya no tiene que atenderlo. Si ha fallado, el foco puede seguir
 // abierto y resolverse en otra ronda, que será la que reparta su valor.
-concluida(R, T) :- coalicion_fallida(R, T).
+concluida(R, T) :- coalicion_fallida(R, T, _).
 concluida(_, T) :- estado(T, resuelto).
 concluida(_, T) :- estado(T, caducado).
 
@@ -13,7 +13,7 @@ todas_concluidas(R, Asignaciones) :- not (.member(asignacion(T, _), Asignaciones
 // una sola vez, porque depende de los pagos de todas las coaliciones.
 +!repartir_ronda(R, Asignaciones)
     <- .wait(todas_concluidas(R, Asignaciones));
-       .findall([T, C], .member(asignacion(T, C), Asignaciones) & estado(T, resuelto) & not coalicion_fallida(R, T), Resueltos);
+       .findall([T, C], .member(asignacion(T, C), Asignaciones) & estado(T, resuelto) & not coalicion_fallida(R, T, _), Resueltos);
        !repartir(R, Resueltos, Pagos);
        !comprobar_nucleo(R, Pagos);
        // El lanzador espera a este evento para exportar.

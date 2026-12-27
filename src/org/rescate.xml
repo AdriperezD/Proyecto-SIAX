@@ -68,13 +68,14 @@
         <norm id="n_intervenir"  type="obligation" role="especialista" mission="m_intervenir"/>
         <norm id="n_informar"    type="obligation" role="lider"        mission="m_informar"/>
         <!-- Plazo dl_t en tiempo de simulación, porque el atributo ttf de Moise se mide en tiempo real. Vence
-             cuando quien creó el grupo añade vencido(S) al caducar el foco. Con enabled solo se exige el
+             para el agente A cuando quien creó el grupo añade vencido(S,A), porque el foco ha caducado o porque A
+             se ha averiado. Con enabled solo se exige el
              objetivo en curso, de modo que cada incumplimiento señala a quien no lo ha cumplido. -->
         <npl-norms>
             norm plazo:
                 committed(A,M,S) &amp; mission_goal(M,G) &amp; well_formed(S) &amp;
-                enabled(S,G) &amp; not vencido(S) &amp; not done(S,G,A)
-                -> obligation(A,true,done(S,G,A),vencido(S)).
+                enabled(S,G) &amp; not vencido(S,A) &amp; not done(S,G,A)
+                -> obligation(A,true,done(S,G,A),vencido(S,A)).
         </npl-norms>
     </normative-specification>
 </organisational-specification>

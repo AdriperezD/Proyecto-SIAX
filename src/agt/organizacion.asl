@@ -58,28 +58,29 @@ nombre_esquema(R, T, Esquema) :- .concat("atender_", T, "_", R, Esquema).
     <- ?nombre_grupo(R, T, Nombre);
        lookupArtifact(Nombre, Grupo);
        .wait(schemes([])[artifact_id(Grupo)]);
-       // Una unidad averiada nunca termina de desplazarse.
+       // Si se ha disuelto por una avería, la unidad puede no haber terminado de desplazarse.
        .drop_intention(realizar(desplazarse, R, T));
        .my_name(Yo);
        for (play(Yo, Rol, _)[artifact_id(Grupo)]) {
            leaveRole(Rol)[artifact_id(Grupo)];
        }.
 
-// Quien crea la coalición la disuelve cuando se cierra el foco T o cuando la coalición falla. Si no lo ha
-// resuelto, antes registra las obligaciones que quedan sin cumplir.
+// Quien crea la coalición la disuelve cuando se cierra el foco T o cuando se avería alguno de sus miembros. Antes
+// registra las obligaciones que quedan sin cumplir: si se ha averiado alguno, solo las suyas, y si el foco ha
+// caducado, las de todos los que no han cumplido el objetivo en curso.
 +!supervisar_coalicion(R, T)
-    <- .wait(coalicion_fallida(R, T) | estado(T, resuelto) | estado(T, caducado));
+    <- .wait(coalicion_fallida(R, T, _) | estado(T, resuelto) | estado(T, caducado));
        ?nombre_grupo(R, T, Nombre);
        ?nombre_esquema(R, T, NombreEsquema);
        lookupArtifact(NombreEsquema, Esquema);
-       if (coalicion_fallida(R, T) | estado(T, caducado)) {
-           .concat(Nombre, ".", NombreEsquema, NombreNormas);
-           lookupArtifact(NombreNormas, Normas);
-           focus(Normas);
-           !registrar_incumplimientos(NombreEsquema, Esquema, Normas);
+       if (coalicion_fallida(R, T, Averiadas)) {
+           !registrar_incumplimientos(Nombre, NombreEsquema, Averiadas);
+       } elif (estado(T, caducado)) {
+           .findall(Ag, goalState(_, _, Comprometidos, Hechos, enabled)[artifact_id(Esquema)] &
+                        .member(Ag, Comprometidos) & not .member(Ag, Hechos), Incumplidores);
+           !registrar_incumplimientos(Nombre, NombreEsquema, Incumplidores);
        } else {
-           // El líder cumple informar después de cerrarse el foco. Han llegado todos los miembros: una coalición
-           // minimal no lo resuelve si le falta alguno.
+           // El líder cumple informar después de cerrarse el foco.
            .wait(goalState(_, informar, _, _, satisfied)[artifact_id(Esquema)]);
        };
        lookupArtifact(organizacion, Org);
@@ -89,19 +90,21 @@ nombre_esquema(R, T, Esquema) :- .concat("atender_", T, "_", R, Esquema).
        destroyGroup(Nombre)[artifact_id(Org)].
 -!supervisar_coalicion(_, _)[error_msg(M)] <- !abortar(M).
 
-// El plazo dl_t ha vencido en la simulación, o la coalición ya no puede cumplir: se comunica a Moise, que marca como
-// incumplidas las obligaciones de la norma plazo que siguen activas y lo notifica con una señal por cada una. Se
-// espera una por cada agente que no ha cumplido el objetivo en curso. No se cuentan las propiedades obligation
-// porque Moise las actualiza más tarde, desde otro hilo.
-+!registrar_incumplimientos(NombreEsquema, Esquema, Normas)
-    <- .count(goalState(_, _, Comprometidos, Hechos, enabled)[artifact_id(Esquema)] &
-              .member(Ag, Comprometidos) & not .member(Ag, Hechos), N);
-       .concat("vencido(", NombreEsquema, ")", Vencido);
-       addFact(Vencido)[artifact_id(Normas)];
+// Comunica a Moise que el plazo de los Incumplidores ha vencido. Moise marca como incumplida la obligación de la
+// norma plazo que tenía activa cada uno, y lo notifica con una señal por cada una.
++!registrar_incumplimientos(NombreGrupo, NombreEsquema, Incumplidores)
+    <- .concat(NombreGrupo, ".", NombreEsquema, NombreNormas);
+       lookupArtifact(NombreNormas, Normas);
+       focus(Normas);
+       for (.member(I, Incumplidores)) {
+           .concat("vencido(", NombreEsquema, ",", I, ")", Vencido);
+           addFact(Vencido)[artifact_id(Normas)];
+       };
+       .length(Incumplidores, N);
        .wait(.count(incumplida(Normas, _, _), N));
        for (incumplida(Normas, Ag, Objetivo)) {
            .print("Obligación incumplida en ", NombreEsquema, ": ", Ag, " no ha cumplido ", Objetivo);
            registrar(obligacion_incumplida);
        }.
-+oblUnfulfilled(obligation(Ag, _, done(E, Objetivo, Ag), vencido(E)))[artifact_id(Normas)]
++oblUnfulfilled(obligation(Ag, _, done(E, Objetivo, Ag), vencido(E, Ag)))[artifact_id(Normas)]
     <- +incumplida(Normas, Ag, Objetivo).

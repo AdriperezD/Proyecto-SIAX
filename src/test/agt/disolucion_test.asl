@@ -25,18 +25,26 @@
        // Foco caducado mientras se interviene: solo se incumple intervenir.
        !formar(t2);
        !lograr(t2, desplazarse);
-       .wait(obligation(_, _, done(_, intervenir, _), vencido(_)), 2000);
+       .wait(obligation(_, _, done(_, intervenir, _), vencido(_, _)), 2000);
        +estado(t2, caducado);
        !abandonar_coalicion(1, t2);
        .wait(not group(_, _, _), 2000);
        !assert_true(obligaciones_incumplidas(1));
-       // Coalición fallida de camino, con el foco otra vez pendiente: solo se incumple desplazarse.
+       // Coalición disuelta de camino porque se ha averiado: incumple desplazarse.
+       .my_name(Yo);
        !formar(t3);
-       .wait(obligation(_, _, done(_, desplazarse, _), vencido(_)), 2000);
-       +coalicion_fallida(1, t3);
-       !abandonar_coalicion(1, t3);
-       .wait(not group(_, _, _), 2000);
+       !disolver_de_camino(t3, [Yo]);
+       !assert_true(obligaciones_incumplidas(2));
+       // Si la averiada es otra, no incumple nada aunque tampoco haya llegado.
+       !formar(t4);
+       !disolver_de_camino(t4, []);
        !assert_true(obligaciones_incumplidas(2)).
+
++!disolver_de_camino(T, Averiadas)
+    <- .wait(obligation(_, _, done(_, desplazarse, _), vencido(_, _)), 2000);
+       +coalicion_fallida(1, T, Averiadas);
+       !abandonar_coalicion(1, T);
+       .wait(not group(_, _, _), 2000).
 
 +!formar(T)
     <- .my_name(Yo);
@@ -52,7 +60,7 @@
        }.
 
 +!lograr(T, Objetivo)
-    <- .wait(obligation(_, _, done(_, Objetivo, _), vencido(_)), 2000);
+    <- .wait(obligation(_, _, done(_, Objetivo, _), vencido(_, _)), 2000);
        ?nombre_esquema(1, T, Nombre);
        lookupArtifact(Nombre, Esquema);
        goalAchieved(Objetivo)[artifact_id(Esquema)].

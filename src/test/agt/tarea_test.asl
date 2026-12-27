@@ -34,7 +34,7 @@
        // u2 no se presenta.
        atender([[u1, sanitario]])[artifact_id(T)];
        !assert_true(estado(t3, pendiente));
-       !assert_true(coalicion_fallida(0, t3));
+       !assert_true(coalicion_fallida(0, t3, []));
        asignar([[u1, sanitario], [u3, bombero]])[artifact_id(T)];
        !assert_true(estado(t3, asignado)).
 

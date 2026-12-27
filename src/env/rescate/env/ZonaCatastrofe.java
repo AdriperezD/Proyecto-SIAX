@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -99,14 +100,17 @@ public class ZonaCatastrofe extends Artifact {
      */
     private record Viaje(Posicion origen, Posicion destino, double salida, int averia) {}
 
+    /** Ronda en la que se asignó una coalición e ids de sus unidades. */
+    private record Asignacion(int ronda, List<String> unidades) {}
+
     /** Tareas de los focos activos, por id de foco. */
     private final Map<String, ArtifactId> tareas = new LinkedHashMap<>();
     /** Viajes en curso, por id de unidad. */
     private final Map<String, Viaje> viajes = new HashMap<>();
     /** Número de viajes iniciados, por id de unidad. */
     private final Map<String, Integer> viajesIniciados = new HashMap<>();
-    /** Ronda de la última coalición asignada, por id de foco. */
-    private final Map<String, Integer> rondaAsignada = new HashMap<>();
+    /** Coalición que tiene que atender cada foco asignado, por id de foco. */
+    private final Map<String, Asignacion> asignaciones = new HashMap<>();
     /** Unidades que ya han terminado sus acciones en el instante actual. */
     private final Set<String> terminadas = new HashSet<>();
     /** Apariciones de focos que faltan, por orden. */
@@ -197,9 +201,10 @@ public class ZonaCatastrofe extends Artifact {
     /**
      * Indica que la unidad {@code id} ha terminado sus acciones en el instante actual. Cuando lo han
      * indicado todas, si corresponde abrir una ronda se publica {@code ronda(R, Tau)} y todas tienen que
-     * volver a indicarlo. En otro caso el tiempo avanza una unidad: caducan los focos vencidos, se mueven
-     * las unidades en camino, se publica {@code averiada(Id)} por cada una que se avería y, por último, el
-     * nuevo {@code instante(Tau)}. Una unidad averiada no se vuelve a mover, pero sigue terminando los instantes.
+     * volver a indicarlo. En otro caso el tiempo avanza una unidad: caducan los focos vencidos, se
+     * averían las unidades a las que les toca ({@link #averiarUnidades}), se mueven las demás que están en
+     * camino y se publica el nuevo {@code instante(Tau)}. Una unidad averiada no se vuelve a mover, pero sigue
+     * terminando los instantes.
      */
     @OPERATION
     void avanzarTiempo(String id) throws OperationException {
@@ -220,24 +225,39 @@ public class ZonaCatastrofe extends Artifact {
         for (ArtifactId tarea : List.copyOf(tareas.values())) {
             execLinkedOp(tarea, "caducar", tau);
         }
+        averiarUnidades(tau);
         // El movimiento y el instante se publican juntos, sin operaciones enlazadas entre medias.
         for (var i = viajes.entrySet().iterator(); i.hasNext();) {
             var entrada = i.next();
             Viaje v = entrada.getValue();
             Unidad u = unidad(entrada.getKey());
-            boolean seAveria = v.averia() > 0 && tau - v.salida() >= v.averia();
-            // Quien se avería se queda donde estaba en el instante anterior.
-            double enMarcha = seAveria ? v.averia() - 1 : tau - v.salida();
-            Posicion pos = v.origen().avanzar(v.destino(), (int) (u.vel() * enMarcha));
+            Posicion pos = v.origen().avanzar(v.destino(), (int) (u.vel() * (tau - v.salida())));
             propiedadUnidad(u.id()).updateValues(new Atom(u.id()), u.cap(), pos.x(), pos.y(), u.vel());
-            if (seAveria) {
-                defineObsProperty("averiada", new Atom(u.id()));
-            }
-            if (seAveria || pos.equals(v.destino())) {
+            if (pos.equals(v.destino())) {
                 i.remove();
             }
         }
         getObsProperty("instante").updateValue(tau);
+    }
+
+    /**
+     * Publica {@code averiada(Id)} por cada unidad en camino que se avería antes de {@code tau}, que se queda
+     * donde estaba en el instante anterior, y disuelve sus coaliciones.
+     */
+    private void averiarUnidades(double tau) throws OperationException {
+        List<String> averiadas = viajes.entrySet().stream()
+                .filter(e -> e.getValue().averia() > 0 && tau - e.getValue().salida() >= e.getValue().averia())
+                .map(Map.Entry::getKey).sorted().toList();
+        for (String id : averiadas) {
+            viajes.remove(id);
+            defineObsProperty("averiada", new Atom(id));
+        }
+        // Se recorre una copia porque cada tarea invoca liberarCoalicion.
+        for (var asignacion : List.copyOf(asignaciones.entrySet())) {
+            if (!Collections.disjoint(asignacion.getValue().unidades(), averiadas)) {
+                execLinkedOp(tareas.get(asignacion.getKey()), "anularAsignacion");
+            }
+        }
     }
 
     /** Genera los focos que aparecen en el instante actual e indica si hay que abrir una ronda en él. */
@@ -304,18 +324,23 @@ public class ZonaCatastrofe extends Artifact {
         Object[] miembros = coalicion.miembros().stream()
                 .map(m -> new Object[] {new Atom(m.unidad().id()), new Atom(m.rol().rol())}).toArray();
         int ronda = getObsProperty("ronda").intValue(0);
-        rondaAsignada.put(id, ronda);
+        asignaciones.put(id, new Asignacion(ronda, coalicion.miembros().stream().map(m -> m.unidad().id()).toList()));
         defineObsProperty("coalicion_asignada", ronda, new Atom(id), miembros);
     }
 
     /**
-     * Publica {@code coalicion_fallida(R, Id)}: la coalición asignada al foco {@code id} en la ronda R no lo ha
-     * resuelto y el foco vuelve a estar pendiente, así que sus unidades quedan libres. La invoca la tarea.
+     * Publica {@code coalicion_fallida(R, Id, Averiadas)}: la coalición asignada al foco {@code id} en la ronda R
+     * no lo ha resuelto y el foco vuelve a estar pendiente. Sus unidades se detienen donde están y quedan
+     * libres, salvo las averiadas. La invoca la tarea.
      */
     @LINK
     void liberarCoalicion(String id) {
         unidadesLiberadas = true;
-        defineObsProperty("coalicion_fallida", rondaAsignada.get(id), new Atom(id));
+        Asignacion asignacion = asignaciones.remove(id);
+        viajes.keySet().removeAll(asignacion.unidades());
+        Object[] averiadas = asignacion.unidades().stream().map(Atom::new)
+                .filter(u -> hasObsPropertyByTemplate("averiada", u)).toArray();
+        defineObsProperty("coalicion_fallida", asignacion.ronda(), new Atom(id), averiadas);
     }
 
     /**
@@ -326,6 +351,7 @@ public class ZonaCatastrofe extends Artifact {
     @LINK
     void cerrarFoco(String id, boolean libera) {
         tareas.remove(id);
+        asignaciones.remove(id);
         unidadesLiberadas |= libera;
         if (hasObsPropertyByTemplate("foco_activo", new Atom(id))) {
             removeObsPropertyByTemplate("foco_activo", new Atom(id));
