@@ -7,11 +7,12 @@
 <polyline points="417.5,190 417.5,158 540,158 540,123" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
 <polyline points="582.5,190 582.5,158 540,158 540,123" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
 <polyline points="785.0,190 785.0,158 540,158 540,123" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
-<polyline points="582,256 582,340" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<polyline points="482,360 550,360" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<polyline points="600,256 600,340" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
 <polyline points="785,290 785,340" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
 <polyline points="173,85 345,85" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
 <polyline points="90,103 90,300 210,300" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
-<polyline points="90,103 90,417 210,417" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<polyline points="90,103 90,434 210,434" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
 <polyline points="90,103 90,500 495,500" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
 <text x="210" y="23" font-size="13" text-anchor="start" font-weight="bold">rescate.reparto</text>
 <rect x="8" y="65" width="165" height="38" rx="0" fill="#fff" stroke="#d6b656"/>
@@ -44,16 +45,18 @@
 <text x="697" y="248" font-size="13" text-anchor="start">- tau: double</text>
 <text x="697" y="265" font-size="13" text-anchor="start">- m: int</text>
 <text x="697" y="282" font-size="13" text-anchor="start">- semilla: long</text>
-<rect x="495" y="340" width="385" height="83" rx="0" fill="#fff" stroke="#9673a6"/>
-<rect x="495" y="340" width="385" height="24" rx="0" fill="#e1d5e7" stroke="#9673a6"/>
-<text x="687.5" y="357" font-size="14" text-anchor="middle" font-weight="bold">JuegoInterno</text>
-<line x1="495" y1="364" x2="880" y2="364" stroke="#9673a6"/>
-<text x="502" y="381" font-size="13" text-anchor="start">+ jugadores(): int</text>
-<text x="502" y="398" font-size="13" text-anchor="start">+ valor(s: int): double</text>
-<text x="502" y="415" font-size="13" text-anchor="start">+ pagos(x: double[]): Map&lt;String, Double&gt;</text>
-<text x="588" y="310" font-size="12" text-anchor="start">«create»</text>
+<rect x="550" y="340" width="330" height="100" rx="0" fill="#fff" stroke="#9673a6"/>
+<rect x="550" y="340" width="330" height="24" rx="0" fill="#e1d5e7" stroke="#9673a6"/>
+<text x="715.0" y="357" font-size="14" text-anchor="middle" font-weight="bold">JuegoInterno</text>
+<line x1="550" y1="364" x2="880" y2="364" stroke="#9673a6"/>
+<text x="557" y="381" font-size="13" text-anchor="start">~ jugadores(): int</text>
+<text x="557" y="398" font-size="13" text-anchor="start">~ valor(s: int): double</text>
+<text x="557" y="415" font-size="13" text-anchor="start">~ enNucleo(pagos, tolerancia): boolean</text>
+<text x="557" y="432" font-size="13" text-anchor="start">~ pagos(x: double[]): Map&lt;String, Double&gt;</text>
+<text x="515" y="354" font-size="12" text-anchor="middle">«create»</text>
+<text x="606" y="310" font-size="12" text-anchor="start">«create»</text>
 <text x="791" y="320" font-size="12" text-anchor="start">«create»</text>
-<rect x="210" y="250" width="272" height="122" rx="0" fill="#fff" stroke="#9673a6"/>
+<rect x="210" y="250" width="272" height="139" rx="0" fill="#fff" stroke="#9673a6"/>
 <rect x="210" y="250" width="272" height="38" rx="0" fill="#e1d5e7" stroke="#9673a6"/>
 <text x="346.0" y="265" font-size="12" text-anchor="middle">«record»</text>
 <text x="346.0" y="281" font-size="14" text-anchor="middle" font-weight="bold">Estabilidad</text>
@@ -63,12 +66,13 @@
 <text x="217" y="339" font-size="13" text-anchor="start">incentivoMaximo: double</text>
 <line x1="210" y1="347" x2="482" y2="347" stroke="#9673a6"/>
 <text x="217" y="364" font-size="13" text-anchor="start" text-decoration="underline">+ comprobar(minimales, pagos): Estabilidad</text>
-<rect x="210" y="386" width="272" height="63" rx="0" fill="#fff" stroke="#9673a6"/>
-<rect x="210" y="386" width="272" height="38" rx="0" fill="#e1d5e7" stroke="#9673a6"/>
-<text x="346.0" y="401" font-size="12" text-anchor="middle">«utility»</text>
-<text x="346.0" y="417" font-size="14" text-anchor="middle" font-weight="bold">RepartoEstable</text>
-<line x1="210" y1="424" x2="482" y2="424" stroke="#9673a6"/>
-<text x="217" y="441" font-size="13" text-anchor="start" text-decoration="underline">+ minimoPagoTotal(minimales): double</text>
+<text x="217" y="381" font-size="13" text-anchor="start" text-decoration="underline">+ enNucleoInterno(c, t, ...): boolean</text>
+<rect x="210" y="403" width="272" height="63" rx="0" fill="#fff" stroke="#9673a6"/>
+<rect x="210" y="403" width="272" height="38" rx="0" fill="#e1d5e7" stroke="#9673a6"/>
+<text x="346.0" y="418" font-size="12" text-anchor="middle">«utility»</text>
+<text x="346.0" y="434" font-size="14" text-anchor="middle" font-weight="bold">RepartoEstable</text>
+<line x1="210" y1="441" x2="482" y2="441" stroke="#9673a6"/>
+<text x="217" y="458" font-size="13" text-anchor="start" text-decoration="underline">+ minimoPagoTotal(minimales): double</text>
 <rect x="495" y="455" width="385" height="80" rx="0" fill="#fff" stroke="#9673a6"/>
 <rect x="495" y="455" width="385" height="38" rx="0" fill="#e1d5e7" stroke="#9673a6"/>
 <text x="687.5" y="470" font-size="12" text-anchor="middle">«utility»</text>

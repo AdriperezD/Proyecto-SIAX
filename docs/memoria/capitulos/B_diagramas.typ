@@ -20,7 +20,7 @@ La @fig-uml-artefactos contiene los artefactos CArtAgO. En ella, `obs` indica un
   caption: [Diagrama de clases de los artefactos.],
 ) <fig-uml-artefactos>
 
-La @fig-uml-reparto detalla el reparto del valor. `CalculadoraShapley` crea el criterio configurado y mide el resultado con `Estabilidad`, `RepartoEstable` y `Medidas`. Las dos versiones del valor de Shapley comparten el cálculo del valor de cada subgrupo, que está en `JuegoInterno`.
+La @fig-uml-reparto detalla el reparto del valor. `CalculadoraShapley` crea el criterio configurado y mide el resultado con `Estabilidad`, `RepartoEstable` y `Medidas`. Las dos versiones del valor de Shapley comparten el cálculo del valor de cada subgrupo, que está en `JuegoInterno`. `Estabilidad` usa ese mismo juego para comprobar la estabilidad interna (@eq-nucleo-interno).
 
 #figure(
   image("../figuras/uml_reparto.svg", width: 94%),
