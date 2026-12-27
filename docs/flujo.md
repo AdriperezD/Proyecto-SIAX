@@ -10,7 +10,7 @@
 ./gradlew run -Pestrategia=voraz        -Psemilla=7 -Pfocos=5 -Pfallos=0.3   # con averías
 ```
 
-La variante se deduce de la estrategia introducida en los parámetros. Una estrategia desconocida (`-Pestrategia=idp`) se rechaza con un error y el SMA se detiene.
+La variante se deduce de la estrategia introducida en los parámetros. Una estrategia desconocida, o reconocida pero sin implementar (`-Pestrategia=idp`), detiene el SMA con un error.
 
 ## Flujo
 
@@ -45,7 +45,7 @@ main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, var
                                       si alguna renuncia, el iniciador repite el cfp
         └───────────────┬─────────────────┘
                         ▼
-       adoptar_rol(Foco, Rol)   ◄── PUNTO DE CONVERGENCIA 1 (formación → ejecución)
+       adoptar_rol(R, Foco, Rol)   ◄── PUNTO DE CONVERGENCIA 1 (formación → ejecución)
                         │  (a partir de aquí todo es unidad_comun.asl)
                         ▼
        cada unidad adopta su rol en el grupo coalicion_<foco>_<ronda>, creado antes de asignar el foco, y se
@@ -62,13 +62,12 @@ main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, var
        el responsable percibe que han concluido todas las coaliciones asignadas en la ronda
        (el coordinador en la centralizada; el lanzador en la descentralizada)
                         ▼
-       reparto.asl: repartir(Coalicion, Foco, Criterio, M) por cada foco resuelto y, al final,
-                    comprobarNucleo(Pagos) una vez por ronda, en CalculadoraShapley
+       reparto.asl: repartir(R, Coalicion, Foco, Criterio, M) por cada foco resuelto y, al final,
+                    comprobarNucleo(R, Pagos) una vez por ronda, en CalculadoraShapley
                         │  ◄── PUNTO DE CONVERGENCIA 2 (mismo plan en las dos variantes)
                         │      Requiere haber llamado a abrirRonda al formar las coaliciones
                         ├──► registrar(gini(G)) o registrar(pago_negativo), registrar(estabilidad_interna(B)) y registrar(error_shapley(E)), por foco
-                        ├──► registrar(estabilidad(...)) y registrar(ronda_cerrada) en Recolector
-                        └──► tell pago(Foco, Cantidad) a cada miembro [*]
+                        └──► registrar(estabilidad(...)) y registrar(ronda_cerrada) en Recolector
                         ▼
        sin focos activos ni por aparecer, con todas las rondas cerradas y las coaliciones disueltas ──► lanzador: registrar los focos cerrados y exportar(fichero) en Recolector
                                         → resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>_p<fallos>.csv → .stopMAS

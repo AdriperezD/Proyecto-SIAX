@@ -1,6 +1,6 @@
 # Coaliciones de Rescate
 
-Una simulación de un escenario de emergencia en el que múltiples focos aparecen conforme avanza el tiempo y las unidades deben coordinarse para formar coaliciones y desplazarse para atenderlos. El sistema está desarrollado bajo el paradigma de la programación orientada a agentes e implementada en JaCaMo. El objetivo principal del sistema es comparar distintas estrategias de formación de coaliciones en una versión centralizada en el que un agente centro_coordinador comanda a los agentes. También se prueba una versión descentralizada utilizando ContractNet para evalúar el rendimiento cuando los agentes deben comunicarse para organizarse. La especificación completa está en la memoria (`docs/memoria/`).
+Una simulación de un escenario de emergencia en el que múltiples focos aparecen conforme avanza el tiempo y las unidades deben coordinarse para formar coaliciones y desplazarse para atenderlos. El sistema está desarrollado bajo el paradigma de la programación orientada a agentes e implementado en JaCaMo. El objetivo principal del sistema es comparar distintas estrategias de formación de coaliciones en una versión centralizada en la que un agente `centro_coordinacion` comanda a los agentes. También se prueba una versión descentralizada utilizando Contract Net para evaluar el rendimiento cuando los agentes deben comunicarse para organizarse. La especificación completa está en la memoria (`docs/memoria/`).
 
 ## Requisitos
 
@@ -13,7 +13,7 @@ Una simulación de un escenario de emergencia en el que múltiples focos aparece
 ./gradlew run -Pestrategia=exhaustiva -Psemilla=7 -Punidades=6 -Pfocos=3
 ```
 
-Todos los parámetros son opcionales porque tienen un valor por defect y se pasan con `-P<parámetro>=<valor>`:
+Todos los parámetros son opcionales porque tienen un valor por defecto y se pasan con `-P<parámetro>=<valor>`:
 
 | Parámetro | Valores aceptados | Por defecto | Descripción |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Todos los parámetros son opcionales porque tienen un valor por defect y se pasa
 | `reparto` | `igualitario`, `proporcional`, `shapley`, `shapley_aproximado` | `igualitario` | Criterio con el que cada coalición se reparte el valor de su foco. |
 | `permutaciones` | Entero ≥ 1 | `1000` | Órdenes que muestrea `shapley_aproximado`; no afecta al resto. |
 | `heterogeneidad` | `polivalentes`, `especializadas` | `polivalentes` | Unidades con varios roles posibles o con uno solo. |
-| `semilla` | Cualquier entero de 32 bits | `1` | Determina las unidades, los focos, los instantes en que aparecen y las elecciones de `aleatoria` y `shapley_aproximado`. |
+| `semilla` | Cualquier entero de 32 bits | `1` | Determina las unidades, los focos, los instantes en que aparecen, las averías y las elecciones de `aleatoria` y `shapley_aproximado`. |
 | `unidades` | Entero ≥ 1 | `8` | Número de unidades de rescate. |
 | `focos` | Entero ≥ 1 | `3` | Número total de focos de emergencia, que aparecen de forma escalonada. |
 | `fallos` | Número entre 0 y 1 | `0` | Probabilidad de que una unidad se averíe en cada viaje. |
