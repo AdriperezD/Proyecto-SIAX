@@ -140,4 +140,24 @@ class ZonaCatastrofeTest {
     void rechazaMenosDeUnaUnidad() {
         assertThrows(IllegalArgumentException.class, () -> ZonaCatastrofe.crearUnidades(0, 1, false));
     }
+
+    @Test
+    void lasAveriasSiguenLaProbabilidadYOcurrenDuranteElViaje() {
+        int averias = 0;
+        for (int viaje = 1; viaje <= 10_000; viaje++) {
+            int averia = ZonaCatastrofe.sortearAveria(7, "u1", viaje, 0.1, 4);
+            assertTrue(averia >= 0 && averia <= 4);
+            averias += averia > 0 ? 1 : 0;
+            assertEquals(averia, ZonaCatastrofe.sortearAveria(7, "u1", viaje, 0.1, 4));
+            assertEquals(0, ZonaCatastrofe.sortearAveria(7, "u1", viaje, 0, 4));
+            // Quien se avería con una probabilidad también lo hace con otra mayor.
+            assertTrue(averia == 0 || ZonaCatastrofe.sortearAveria(7, "u1", viaje, 0.3, 4) > 0);
+        }
+        assertEquals(1000, averias, 100);
+    }
+
+    @Test
+    void sinDesplazamientoNoHayAveria() {
+        assertEquals(0, ZonaCatastrofe.sortearAveria(7, "u1", 1, 1, 0));
+    }
 }

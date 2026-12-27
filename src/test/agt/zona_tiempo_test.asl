@@ -4,7 +4,7 @@
 
 @[test]
 +!test_el_tiempo_avanza_cuando_terminan_todas_las_unidades
-    <- makeArtifact(zona_reloj, "rescate.env.ZonaCatastrofe", [1, 2, polivalentes], Z);
+    <- makeArtifact(zona_reloj, "rescate.env.ZonaCatastrofe", [1, 2, polivalentes, 0], Z);
        focus(Z);
        // Repetir el aviso de la misma unidad no cuenta dos veces.
        avanzarTiempo(u1)[artifact_id(Z)];
@@ -16,7 +16,7 @@
 // Con la semilla 1, u1 está en (14, 6) y su velocidad es 2.
 @[test]
 +!test_una_unidad_se_mueve_a_su_velocidad_y_se_detiene_en_el_destino
-    <- makeArtifact(zona_viaje, "rescate.env.ZonaCatastrofe", [1, 1, polivalentes], Z);
+    <- makeArtifact(zona_viaje, "rescate.env.ZonaCatastrofe", [1, 1, polivalentes, 0], Z);
        focus(Z);
        moverUnidad(u1, 13, 8)[artifact_id(Z)];
        !assert_true(unidad(u1, _, 14, 6, _)[artifact_id(Z)]);
@@ -32,7 +32,7 @@
     <- // En su propio workspace, porque la zona da a las tareas el nombre de su foco.
        createWorkspace(ronda_focos);
        joinWorkspace(ronda_focos, W);
-       makeArtifact(zona_focos, "rescate.env.ZonaCatastrofe", [1, 1, polivalentes], Z)[wid(W)];
+       makeArtifact(zona_focos, "rescate.env.ZonaCatastrofe", [1, 1, polivalentes, 0], Z)[wid(W)];
        focus(Z);
        programarFocos(1)[artifact_id(Z)];
        avanzarTiempo(u1)[artifact_id(Z)];
@@ -56,7 +56,7 @@
 +!test_abre_una_ronda_en_cada_aparicion_de_focos
     <- createWorkspace(ronda_calendario);
        joinWorkspace(ronda_calendario, W);
-       makeArtifact(zona_calendario, "rescate.env.ZonaCatastrofe", [1, 1, polivalentes], Z)[wid(W)];
+       makeArtifact(zona_calendario, "rescate.env.ZonaCatastrofe", [1, 1, polivalentes, 0], Z)[wid(W)];
        focus(Z);
        programarFocos(5)[artifact_id(Z)];
        !assert_true(focos_por_aparecer(5)[artifact_id(Z)]);
@@ -84,7 +84,7 @@
 +!test_abre_una_ronda_al_liberarse_unidades_si_quedan_focos_pendientes
     <- createWorkspace(ronda_liberadas);
        joinWorkspace(ronda_liberadas, W);
-       makeArtifact(zona_liberadas, "rescate.env.ZonaCatastrofe", [1, 1, polivalentes], Z)[wid(W)];
+       makeArtifact(zona_liberadas, "rescate.env.ZonaCatastrofe", [1, 1, polivalentes, 0], Z)[wid(W)];
        focus(Z);
        programarFocos(1)[artifact_id(Z)];
        avanzarTiempo(u1)[artifact_id(Z)];
@@ -102,3 +102,23 @@
        avanzarTiempo(u1)[artifact_id(Z)];
        !assert_true(ronda(2, 1)[artifact_id(Z)]);
        !assert_true(instante(3)[artifact_id(Z)]).
+
+// Con probabilidad 1 se avería en su primer viaje, sin llegar al destino, y no se vuelve a mover.
+@[test]
++!test_una_unidad_averiada_no_llega_ni_se_vuelve_a_mover
+    <- makeArtifact(zona_averia, "rescate.env.ZonaCatastrofe", [1, 1, polivalentes, 1], Z);
+       focus(Z);
+       moverUnidad(u1, 13, 8)[artifact_id(Z)];
+       !assert_false(averiada(u1)[artifact_id(Z)]);
+       avanzarTiempo(u1)[artifact_id(Z)];
+       avanzarTiempo(u1)[artifact_id(Z)];
+       !assert_true(averiada(u1)[artifact_id(Z)]);
+       ?unidad(u1, _, X, Y, _)[artifact_id(Z)];
+       !assert_false(X == 13 & Y == 8);
+       avanzarTiempo(u1)[artifact_id(Z)];
+       !assert_true(unidad(u1, _, X, Y, _)[artifact_id(Z)]);
+       !falla_mover(Z).
++!falla_mover(Z)
+    <- moverUnidad(u1, 13, 8)[artifact_id(Z)];
+       !assert_true(false).
+-!falla_mover(_)[error(action_failed)] <- !assert_true(true).

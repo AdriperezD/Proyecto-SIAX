@@ -34,6 +34,7 @@
        // u2 no se presenta.
        atender([[u1, sanitario]])[artifact_id(T)];
        !assert_true(estado(t3, pendiente));
+       !assert_true(coalicion_fallida(0, t3));
        asignar([[u1, sanitario], [u3, bombero]])[artifact_id(T)];
        !assert_true(estado(t3, asignado)).
 
@@ -58,7 +59,7 @@
 // Cada test usa su propia zona, porque se ejecutan a la vez en el mismo workspace.
 +!crear_tarea(Id, Req, T)
     <- .concat("zona_", Id, NombreZona);
-       makeArtifact(NombreZona, "rescate.env.ZonaCatastrofe", [1, 3, polivalentes], Zona);
+       makeArtifact(NombreZona, "rescate.env.ZonaCatastrofe", [1, 3, polivalentes, 0], Zona);
        focus(Zona);
        ?unidad(u1, _, X, Y, _);
        makeArtifact(Id, "rescate.env.Tarea", [Id, Req, X, Y, 1000, 6.5, Zona], T);

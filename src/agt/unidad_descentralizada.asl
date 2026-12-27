@@ -38,10 +38,10 @@
 // Lidera el iniciador o, si no forma parte de la coalición, su primer miembro.
 +!incorporarse(R) : .my_name(Yo) & coalicion_asignada(R, T, C) & .member([Yo, Rol], C)
     <- if (iniciador(R, T, Yo) | (iniciador(R, T, I) & not .member([I, _], C) & .nth(0, C, [Yo, _]))) {
-           +lider(T, C);
+           +lider(R, T, C);
        };
        !olvidar_negociacion(R);
-       !adoptar_rol(T, Rol).
+       !adoptar_rol(R, T, Rol).
 +!incorporarse(R)
     <- !olvidar_negociacion(R);
        !terminar_instante.

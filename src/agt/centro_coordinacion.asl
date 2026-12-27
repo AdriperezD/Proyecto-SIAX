@@ -2,14 +2,15 @@
 // estrategia configurada, comunica a cada unidad libre su asignación y solicita el reparto del valor.
 
 { include("mensajeria.asl") }
+{ include("coaliciones.asl") }
 { include("reparto.asl") }
 { include("organizacion.asl") }
 
-// Han respondido todas las unidades que no están ocupadas con un foco activo.
+// Han respondido todas las unidades que no están ocupadas con un foco activo ni averiadas.
 han_respondido(R, _) :-
-    unidades(N) & .count(libre(_, R), Libres) & .count(asignada(_, T) & foco_activo(T), Ocupadas) &
-    Libres + Ocupadas == N.
-// Si el tiempo ya ha avanzado, todas las unidades estaban ocupadas: una libre lo habría detenido.
+    unidades(N) & .count(libre(_, R), Libres) & .count(no_disponible(_), NoDisponibles) &
+    Libres + NoDisponibles == N.
+// Si el tiempo ya ha avanzado, no había ninguna unidad libre: habría detenido el tiempo.
 han_respondido(_, Tau) :- instante(Ahora) & Ahora > Tau.
 
 !arrancar.
@@ -54,7 +55,7 @@ han_respondido(_, Tau) :- instante(Ahora) & Ahora > Tau.
        rescate.csg.formar(Estrategia, Semilla + (R - 1) * 4294967296, Unidades, Focos, Tau, Asignaciones, Tiempos);
        registrar(Tiempos);
        for (.member(asignacion(T, C), Asignaciones)) {
-           !comunicar(T, C);
+           !comunicar(R, T, C);
        };
        // Las unidades restantes también reciben respuesta: la esperan para dar por terminado el instante.
        for (libre(I, R) & not (.member(asignacion(_, C), Asignaciones) & .member([I, _], C))) {
@@ -62,17 +63,16 @@ han_respondido(_, Tau) :- instante(Ahora) & Ahora > Tau.
        }.
 
 // El líder es el primer miembro. Se le nombra antes de darle su rol para que ya lo sepa al actuar.
-+!comunicar(T, C)
++!comunicar(R, T, C)
     <- .print("Coalición para ", T, ": ", C);
-       !crear_coalicion(T, C);
+       !crear_coalicion(R, T, C);
        lookupArtifact(T, Tarea);
        asignar(C)[artifact_id(Tarea)];
-       !!supervisar_coalicion(T);
+       !!supervisar_coalicion(R, T);
        .nth(0, C, [Lider, _]);
-       !enviar(Lider, tell, lider(T, C));
+       !enviar(Lider, tell, lider(R, T, C));
        for (.member([I, Rol], C)) {
-           +asignada(I, T);
-           !enviar(I, achieve, adoptar_rol(T, Rol));
+           !enviar(I, achieve, adoptar_rol(R, T, Rol));
        }.
 
 // Sin el centro las unidades libres esperarían para siempre, así que un fallo detiene la ejecución.

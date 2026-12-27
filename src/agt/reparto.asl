@@ -1,17 +1,19 @@
 // Reparto del valor de una ronda, por el responsable de sus coaliciones. Necesita percibir el estado de
 // las tareas y que la ronda se haya abierto en la calculadora con abrirRonda.
 
-cerrado(T) :- estado(T, resuelto).
-cerrado(T) :- estado(T, caducado).
+// La coalición asignada al foco T en la ronda R ya no tiene que atenderlo. Si ha fallado, el foco puede seguir
+// abierto y resolverse en otra ronda, que será la que reparta su valor.
+concluida(R, T) :- coalicion_fallida(R, T).
+concluida(_, T) :- estado(T, resuelto).
+concluida(_, T) :- estado(T, caducado).
 
-// Ninguna de las tareas asignadas sigue abierta.
-todas_cerradas(Asignaciones) :- not (.member(asignacion(T, _), Asignaciones) & not cerrado(T)).
+todas_concluidas(R, Asignaciones) :- not (.member(asignacion(T, _), Asignaciones) & not concluida(R, T)).
 
-// Espera a que se cierren los focos asignados en la ronda R, reparte el valor de los resueltos y comprueba el núcleo
+// Espera a que concluyan las coaliciones asignadas en la ronda R, reparte el valor de los resueltos y comprueba el núcleo
 // una sola vez, porque depende de los pagos de todas las coaliciones.
 +!repartir_ronda(R, Asignaciones)
-    <- .wait(todas_cerradas(Asignaciones));
-       .findall([T, C], .member(asignacion(T, C), Asignaciones) & estado(T, resuelto), Resueltos);
+    <- .wait(todas_concluidas(R, Asignaciones));
+       .findall([T, C], .member(asignacion(T, C), Asignaciones) & estado(T, resuelto) & not coalicion_fallida(R, T), Resueltos);
        !repartir(R, Resueltos, Pagos);
        !comprobar_nucleo(R, Pagos);
        // El lanzador espera a este evento para exportar.

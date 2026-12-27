@@ -4,7 +4,7 @@
 
 @[test]
 +!test_publica_la_zona_y_las_unidades
-    <- makeArtifact(zona_catastrofe_test, "rescate.env.ZonaCatastrofe", [7, 3, polivalentes], Id);
+    <- makeArtifact(zona_catastrofe_test, "rescate.env.ZonaCatastrofe", [7, 3, polivalentes, 0], Id);
        focus(Id);
        !assert_true(dimensiones(20, 20));
        !assert_true(instante(0));

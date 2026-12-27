@@ -134,13 +134,18 @@ public class Tarea extends Artifact {
         return (estado == Estado.PENDIENTE || estado == Estado.ASIGNADO) && tau > t.dl();
     }
 
-    /** Publica el nuevo estado y, si es final, avisa a la zona de que el foco ya no está activo. */
+    /**
+     * Publica el nuevo estado y avisa a la zona si el foco ya no está activo, porque el estado es final, o si
+     * vuelve a estar pendiente.
+     */
     private void cambiarEstado(Estado nuevo) throws OperationException {
         boolean libera = estado == Estado.ASIGNADO;
         estado = nuevo;
         updateObsProperty("estado", new Atom(foco.id()), nuevo.atomo());
         if (nuevo == Estado.RESUELTO || nuevo == Estado.CADUCADO) {
             execLinkedOp(zona, "cerrarFoco", foco.id(), libera);
+        } else if (nuevo == Estado.PENDIENTE) {
+            execLinkedOp(zona, "liberarCoalicion", foco.id());
         }
     }
 

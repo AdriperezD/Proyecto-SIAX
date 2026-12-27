@@ -29,7 +29,7 @@ class ConfiguracionTest {
 
     @Test
     void sinParametrosUsaLosValoresPorDefecto() {
-        assertEquals(new Configuracion.Parametros("voraz", "centralizada", "igualitario", 1000, "polivalentes", 1, 8, 3),
+        assertEquals(new Configuracion.Parametros("voraz", "centralizada", "igualitario", 1000, "polivalentes", 1, 8, 3, 0),
                 Configuracion.leer(propiedades()));
     }
 
@@ -61,6 +61,14 @@ class ConfiguracionTest {
     @Test
     void rechazaFocosMenoresQueUno() {
         assertThrows(IllegalArgumentException.class, () -> Configuracion.leer(propiedades("focos", "0")));
+    }
+
+    @Test
+    void fallosEsUnaProbabilidad() {
+        assertEquals(0.1, Configuracion.leer(propiedades("fallos", "0.1")).fallos());
+        for (String noValido : new String[] {"-0.1", "1.1", "NaN", "diez"}) {
+            assertThrows(IllegalArgumentException.class, () -> Configuracion.leer(propiedades("fallos", noValido)));
+        }
     }
 
     @Test

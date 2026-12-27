@@ -35,7 +35,7 @@ public class Configuracion extends Artifact {
 
     /** Configuración validada de una ejecución. */
     public record Parametros(String estrategia, String variante, String reparto, int permutaciones,
-            String heterogeneidad, int semilla, int unidades, int focos) {}
+            String heterogeneidad, int semilla, int unidades, int focos, double fallos) {}
 
     void init() {
         try {
@@ -48,6 +48,7 @@ public class Configuracion extends Artifact {
             defineObsProperty("semilla", p.semilla());
             defineObsProperty("unidades", p.unidades());
             defineObsProperty("focos", p.focos());
+            defineObsProperty("fallos", p.fallos());
         } catch (IllegalArgumentException e) {
             defineObsProperty("error_config", e.getMessage());
         }
@@ -72,7 +73,9 @@ public class Configuracion extends Artifact {
         int semilla = leerEntero(propiedades, "semilla", 1, Integer.MIN_VALUE);
         int unidades = leerEntero(propiedades, "unidades", 8, 1);
         int focos = leerEntero(propiedades, "focos", 3, 1);
-        return new Parametros(estrategia, variante, reparto, permutaciones, heterogeneidad, semilla, unidades, focos);
+        double fallos = leerProbabilidad(propiedades, "fallos");
+        return new Parametros(estrategia, variante, reparto, permutaciones, heterogeneidad, semilla, unidades, focos,
+                fallos);
     }
 
     /** Lee una de las opciones {@code validas}; la primera es el valor por defecto. */
@@ -80,6 +83,21 @@ public class Configuracion extends Artifact {
         String valor = propiedades.getProperty("rescate." + nombre, validas.get(0));
         if (!validas.contains(valor)) {
             throw new IllegalArgumentException(nombre + " no válido: " + valor + "; válidos: " + validas);
+        }
+        return valor;
+    }
+
+    /** Lee un número entre 0 y 1; por defecto, 0. */
+    private static double leerProbabilidad(Properties propiedades, String nombre) {
+        String texto = propiedades.getProperty("rescate." + nombre, "0");
+        double valor;
+        try {
+            valor = Double.parseDouble(texto.trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(nombre + " no es un número: " + texto);
+        }
+        if (!(valor >= 0 && valor <= 1)) {
+            throw new IllegalArgumentException(nombre + " debe estar entre 0 y 1: " + texto);
         }
         return valor;
     }

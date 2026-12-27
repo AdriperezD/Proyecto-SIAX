@@ -29,20 +29,20 @@
 @[test]
 +!test_el_grupo_de_una_coalicion_tiene_su_composicion
     <- makeArtifact(organizacion, "ora4mas.nopl.OrgBoard", ["src/org/rescate.xml"], _);
-       !crear_coalicion(t1, [[u1, dron]]);
+       !crear_coalicion(1, t1, [[u1, dron]]);
        // Cada grupo tiene su propia composición, aunque compartan la especificación.
-       !crear_coalicion(t2, [[u2, bombero], [u3, bombero]]);
-       lookupArtifact("coalicion_t1", G);
+       !crear_coalicion(1, t2, [[u2, bombero], [u3, bombero]]);
+       lookupArtifact("coalicion_t1_1", G);
        focus(G);
        !falla_adoptar(bombero, G);
-       !adoptar_en_coalicion(t1, dron);
+       !adoptar_en_coalicion(1, t1, dron);
        !assert_true(formationStatus(nok)[artifact_id(G)]);
        !assert_true(schemes([])[artifact_id(G)]);
-       !adoptar_en_coalicion(t1, lider);
+       !adoptar_en_coalicion(1, t1, lider);
        !assert_true(formationStatus(ok)[artifact_id(G)]);
        // Al completarse, el grupo se hace responsable del esquema.
-       .wait(schemes([atender_t1])[artifact_id(G)], 2000);
-       !assert_true(schemes([atender_t1])[artifact_id(G)]).
+       .wait(schemes([atender_t1_1])[artifact_id(G)], 2000);
+       !assert_true(schemes([atender_t1_1])[artifact_id(G)]).
 
 @[test]
 +!test_solo_el_grupo_de_coordinacion_tiene_coordinador

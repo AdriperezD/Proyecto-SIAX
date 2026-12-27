@@ -14,11 +14,11 @@ aporta([_ | Req], [_ | Cap]) :- aporta(Req, Cap).
 // Unidades libres A^r y focos pendientes T^r de la ronda R. Solo miran las coaliciones de rondas anteriores,
 // para que no cambien mientras se negocia.
 libre(R, I) :-
-    unidad(I, _, _, _, _) &
-    not (coalicion_asignada(R1, T, C) & R1 < R & foco_activo(T) & .member([I, _], C)).
+    unidad(I, _, _, _, _) & not averiada(I) &
+    not (vigente(R1, _, C) & R1 < R & .member([I, _], C)).
 pendiente(R, Tau, T) :-
     foco_activo(T) & foco(T, _, _, _, Dl, _) & Dl > Tau &
-    not (coalicion_asignada(R1, T, _) & R1 < R).
+    not (vigente(R1, T, _) & R1 < R).
 
 // El iniciador es la unidad libre más cercana al foco que aporta algo; a igual distancia, la de menor id.
 // Todas las unidades deducen el mismo. No hay ninguno si nadie aporta nada.
@@ -140,10 +140,10 @@ concluido(R, K, Foco) :- cfp(R, K + 1, Foco).
            !anunciar(R, K + 1, foco(T, Req, X, Y, Dl, W), Otras);
        } else {
            .print("Coalición para ", T, ": ", C);
-           !crear_coalicion(T, C);
+           !crear_coalicion(R, T, C);
            lookupArtifact(T, Tarea);
            asignar(C)[artifact_id(Tarea)];
-           !!supervisar_coalicion(T);
+           !!supervisar_coalicion(R, T);
        }.
 +!concluir(_, _, _, _).
 

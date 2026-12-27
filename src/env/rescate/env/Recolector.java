@@ -20,7 +20,8 @@ public class Recolector extends Artifact {
     /** Parámetros que identifican la ejecución, en el orden de las primeras columnas del CSV. */
     private final Map<String, Object> configuracion = new LinkedHashMap<>();
 
-    void init(String estrategia, String reparto, int permutaciones, String heterogeneidad, int semilla, int unidades, int focos) {
+    void init(String estrategia, String reparto, int permutaciones, String heterogeneidad, int semilla, int unidades, int focos,
+            double fallos) {
         configuracion.put("estrategia", estrategia);
         configuracion.put("reparto", reparto);
         configuracion.put("permutaciones", permutaciones);
@@ -28,6 +29,7 @@ public class Recolector extends Artifact {
         configuracion.put("semilla", semilla);
         configuracion.put("unidades", unidades);
         configuracion.put("focos", focos);
+        configuracion.put("fallos", fallos);
         metricas.valores().forEach(this::defineObsProperty);
     }
 

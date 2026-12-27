@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.SplittableRandom;
@@ -92,13 +93,20 @@ public class ZonaCatastrofe extends Artifact {
     /** Aparición de {@code focos} focos nuevos en {@code instante}. */
     public record Aparicion(int instante, int focos) {}
 
-    /** Desplazamiento de una unidad hacia {@code destino}, iniciado en el instante {@code salida}. */
-    private record Viaje(Posicion origen, Posicion destino, double salida) {}
+    /**
+     * Desplazamiento de una unidad hacia {@code destino}, iniciado en el instante {@code salida}. Si {@code
+     * averia} no es 0, la unidad se avería esos instantes después de salir.
+     */
+    private record Viaje(Posicion origen, Posicion destino, double salida, int averia) {}
 
     /** Tareas de los focos activos, por id de foco. */
     private final Map<String, ArtifactId> tareas = new LinkedHashMap<>();
     /** Viajes en curso, por id de unidad. */
     private final Map<String, Viaje> viajes = new HashMap<>();
+    /** Número de viajes iniciados, por id de unidad. */
+    private final Map<String, Integer> viajesIniciados = new HashMap<>();
+    /** Ronda de la última coalición asignada, por id de foco. */
+    private final Map<String, Integer> rondaAsignada = new HashMap<>();
     /** Unidades que ya han terminado sus acciones en el instante actual. */
     private final Set<String> terminadas = new HashSet<>();
     /** Apariciones de focos que faltan, por orden. */
@@ -106,6 +114,7 @@ public class ZonaCatastrofe extends Artifact {
     private int numeroUnidades;
     private int focosGenerados;
     private long semilla;
+    private double fallos;
     /** Si ya se ha abierto una ronda en el instante actual. */
     private boolean rondaAbierta;
     /** Si alguna unidad se ha liberado desde la última vez que se decidió si abrir una ronda. */
@@ -118,9 +127,11 @@ public class ZonaCatastrofe extends Artifact {
      * focos_por_aparecer(N)} y, por cada unidad, {@code unidad(Id, Cap, X, Y, Vel)}.
      *
      * @param heterogeneidad {@code especializadas} o {@code polivalentes}
+     * @param fallos probabilidad de que una unidad se averíe en cada viaje
      */
-    void init(int semilla, int unidades, String heterogeneidad) {
+    void init(int semilla, int unidades, String heterogeneidad, double fallos) {
         numeroUnidades = unidades;
+        this.fallos = fallos;
         this.semilla = semilla;
         // Los focos usan su propia secuencia para no depender del número de unidades. Se niega la
         // semilla porque con la misma secuencia focos y unidades estarían correlacionados.
@@ -164,20 +175,31 @@ public class ZonaCatastrofe extends Artifact {
         porAparecer.updateValue(porAparecer.intValue() - n);
     }
 
-    /** Pone en camino a la unidad {@code id} hacia la casilla (x, y); se mueve al avanzar el tiempo. */
+    /**
+     * Pone en camino a la unidad {@code id} hacia la casilla (x, y); se mueve al avanzar el tiempo. Puede
+     * averiarse por el camino ({@link #sortearAveria}). Falla si ya está averiada.
+     */
     @OPERATION
     void moverUnidad(String id, int x, int y) {
         if (x < 0 || x >= LADO || y < 0 || y >= LADO) {
             failed("destino fuera de la cuadrícula: (" + x + ", " + y + ")");
         }
-        viajes.put(id, new Viaje(unidad(id).pos(), new Posicion(x, y), instante()));
+        if (hasObsPropertyByTemplate("averiada", new Atom(id))) {
+            failed("la unidad " + id + " está averiada");
+        }
+        Unidad u = unidad(id);
+        Posicion destino = new Posicion(x, y);
+        int duracion = (int) Math.ceil(u.pos().distancia(destino) / u.vel());
+        int averia = sortearAveria(semilla, id, viajesIniciados.merge(id, 1, Integer::sum), fallos, duracion);
+        viajes.put(id, new Viaje(u.pos(), destino, instante(), averia));
     }
 
     /**
      * Indica que la unidad {@code id} ha terminado sus acciones en el instante actual. Cuando lo han
      * indicado todas, si corresponde abrir una ronda se publica {@code ronda(R, Tau)} y todas tienen que
      * volver a indicarlo. En otro caso el tiempo avanza una unidad: caducan los focos vencidos, se mueven
-     * las unidades en camino y se publica el nuevo {@code instante(Tau)}.
+     * las unidades en camino, se publica {@code averiada(Id)} por cada una que se avería y, por último, el
+     * nuevo {@code instante(Tau)}. Una unidad averiada no se vuelve a mover, pero sigue terminando los instantes.
      */
     @OPERATION
     void avanzarTiempo(String id) throws OperationException {
@@ -203,9 +225,15 @@ public class ZonaCatastrofe extends Artifact {
             var entrada = i.next();
             Viaje v = entrada.getValue();
             Unidad u = unidad(entrada.getKey());
-            Posicion pos = v.origen().avanzar(v.destino(), (int) (u.vel() * (tau - v.salida())));
+            boolean seAveria = v.averia() > 0 && tau - v.salida() >= v.averia();
+            // Quien se avería se queda donde estaba en el instante anterior.
+            double enMarcha = seAveria ? v.averia() - 1 : tau - v.salida();
+            Posicion pos = v.origen().avanzar(v.destino(), (int) (u.vel() * enMarcha));
             propiedadUnidad(u.id()).updateValues(new Atom(u.id()), u.cap(), pos.x(), pos.y(), u.vel());
-            if (pos.equals(v.destino())) {
+            if (seAveria) {
+                defineObsProperty("averiada", new Atom(u.id()));
+            }
+            if (seAveria || pos.equals(v.destino())) {
                 i.remove();
             }
         }
@@ -270,15 +298,24 @@ public class ZonaCatastrofe extends Artifact {
      * Publica {@code coalicion_asignada(R, Id, Coalicion)}, con la coalición asignada al foco {@code id} en la
      * última ronda como lista de pares {@code [Unidad, Rol]}. Así todas las unidades saben, sin mensajes,
      * qué focos y unidades quedan libres. La invoca la tarea y se conserva al cerrarse el foco.
-     *
-     * <p>Cuando se implementen las averías habrá que retirarla si el foco vuelve a quedar pendiente, y liberar
-     * a las unidades que sí llegaron: ahora ambas cosas impedirían volver a asignarlo.
      */
     @LINK
     void publicarCoalicion(String id, Coalicion coalicion) {
         Object[] miembros = coalicion.miembros().stream()
                 .map(m -> new Object[] {new Atom(m.unidad().id()), new Atom(m.rol().rol())}).toArray();
-        defineObsProperty("coalicion_asignada", getObsProperty("ronda").intValue(0), new Atom(id), miembros);
+        int ronda = getObsProperty("ronda").intValue(0);
+        rondaAsignada.put(id, ronda);
+        defineObsProperty("coalicion_asignada", ronda, new Atom(id), miembros);
+    }
+
+    /**
+     * Publica {@code coalicion_fallida(R, Id)}: la coalición asignada al foco {@code id} en la ronda R no lo ha
+     * resuelto y el foco vuelve a estar pendiente, así que sus unidades quedan libres. La invoca la tarea.
+     */
+    @LINK
+    void liberarCoalicion(String id) {
+        unidadesLiberadas = true;
+        defineObsProperty("coalicion_fallida", rondaAsignada.get(id), new Atom(id));
     }
 
     /**
@@ -350,6 +387,23 @@ public class ZonaCatastrofe extends Artifact {
             instante += azar.nextInt(INTERVALO_MINIMO, INTERVALO_MAXIMO + 1);
         }
         return calendario;
+    }
+
+    /**
+     * Sortea si la unidad {@code id} se avería en su viaje número {@code viaje}, con probabilidad {@code
+     * fallos}, y cuándo: devuelve los instantes que pasan desde la salida, uniforme entre 1 y {@code duracion}, o
+     * 0 si no se avería. Nunca llega al destino si se avería, y sin desplazamiento no hay avería.
+     *
+     * <p>Solo depende de sus parámetros, y no del orden en que salen las unidades. Con la misma semilla, el viaje
+     * enésimo de una unidad tiene la misma suerte con todas las estrategias, y quien se avería con una
+     * probabilidad también lo hace con cualquiera mayor.
+     */
+    public static int sortearAveria(long semilla, String id, int viaje, double fallos, int duracion) {
+        if (duracion == 0) {
+            return 0;
+        }
+        SplittableRandom azar = new SplittableRandom(Objects.hash(semilla, id, viaje));
+        return azar.nextDouble() < fallos ? azar.nextInt(1, duracion + 1) : 0;
     }
 
     /**

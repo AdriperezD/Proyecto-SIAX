@@ -11,7 +11,7 @@
        joinWorkspace(disolucion, _);
        makeArtifact(organizacion, "ora4mas.nopl.OrgBoard", ["src/org/rescate.xml"], Org);
        focus(Org);
-       makeArtifact(recolector, "rescate.env.Recolector", [voraz, igualitario, 1000, polivalentes, 1, 8, 3], R);
+       makeArtifact(recolector, "rescate.env.Recolector", [voraz, igualitario, 1000, polivalentes, 1, 8, 3, 0], R);
        focus(R);
        // Foco resuelto: no se incumple nada.
        !formar(t1);
@@ -19,7 +19,7 @@
        !lograr(t1, intervenir);
        +estado(t1, resuelto);
        !lograr(t1, informar);
-       !abandonar_coalicion(t1);
+       !abandonar_coalicion(1, t1);
        .wait(not group(_, _, _), 2000);
        !assert_true(obligaciones_incumplidas(0));
        // Foco caducado mientras se interviene: solo se incumple intervenir.
@@ -27,18 +27,25 @@
        !lograr(t2, desplazarse);
        .wait(obligation(_, _, done(_, intervenir, _), vencido(_)), 2000);
        +estado(t2, caducado);
-       !abandonar_coalicion(t2);
+       !abandonar_coalicion(1, t2);
        .wait(not group(_, _, _), 2000);
-       !assert_true(obligaciones_incumplidas(1)).
+       !assert_true(obligaciones_incumplidas(1));
+       // Coalición fallida de camino, con el foco otra vez pendiente: solo se incumple desplazarse.
+       !formar(t3);
+       .wait(obligation(_, _, done(_, desplazarse, _), vencido(_)), 2000);
+       +coalicion_fallida(1, t3);
+       !abandonar_coalicion(1, t3);
+       .wait(not group(_, _, _), 2000);
+       !assert_true(obligaciones_incumplidas(2)).
 
 +!formar(T)
     <- .my_name(Yo);
-       !crear_coalicion(T, [[Yo, dron]]);
-       !!supervisar_coalicion(T);
-       !adoptar_en_coalicion(T, dron);
-       !adoptar_en_coalicion(T, lider);
-       !observar_obligaciones(T);
-       ?nombre_esquema(T, Nombre);
+       !crear_coalicion(1, T, [[Yo, dron]]);
+       !!supervisar_coalicion(1, T);
+       !adoptar_en_coalicion(1, T, dron);
+       !adoptar_en_coalicion(1, T, lider);
+       !observar_obligaciones(1, T);
+       ?nombre_esquema(1, T, Nombre);
        lookupArtifact(Nombre, Esquema);
        for (.member(M, [m_desplazarse, m_intervenir, m_informar])) {
            commitMission(M)[artifact_id(Esquema)];
@@ -46,7 +53,7 @@
 
 +!lograr(T, Objetivo)
     <- .wait(obligation(_, _, done(_, Objetivo, _), vencido(_)), 2000);
-       ?nombre_esquema(T, Nombre);
+       ?nombre_esquema(1, T, Nombre);
        lookupArtifact(Nombre, Esquema);
        goalAchieved(Objetivo)[artifact_id(Esquema)].
 
