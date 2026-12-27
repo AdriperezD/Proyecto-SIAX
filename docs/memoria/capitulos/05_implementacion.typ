@@ -15,6 +15,7 @@ El sistema está implementado en JaCaMo 1.3.1 y Java 21. La @tab-codigo muestra 
     [`main.jcm`], [Definición del sistema: el agente `lanzador` y el workspace `zona`.],
     [`src/agt/`], [Agentes Jason.],
     [`src/int/rescate/csg/`], [Algoritmos de formación de coaliciones, expuestos como acción interna de Jason.],
+    [`src/org/rescate.xml`], [Especificación de la organización en Moise.],
     [`src/env/rescate/env/`], [Artefactos CArtAgO.],
     [`src/env/rescate/modelo/`], [Modelo del dominio: unidades, focos, coaliciones y comprobación de factibilidad.],
     [`src/env/rescate/reparto/`], [Criterios de reparto y medidas de estabilidad y equidad.],
@@ -27,17 +28,40 @@ El fichero `main.jcm` solo declara el agente `lanzador` y el artefacto `Configur
 
 === Organización
 
-#pendiente[Implementación en Moise de la organización diseñada en el Capítulo IV: grupos, roles, esquema `atender_foco` y normas.]
+La organización del Capítulo IV se especifica en `rescate.xml`. Al arrancar, `lanzador` la carga en el artefacto `organizacion`, con el que los agentes crean los grupos y los esquemas. En la variante centralizada, el coordinador crea además `GrupoCoordinacion` y adopta en él su rol.
+
+Cada coalición formada se materializa con el plan `crear_coalicion`, que ejecutan el coordinador o el iniciador de Contract Net:
+
++ Crea el grupo `coalicion_<foco>` y fija la cardinalidad de cada especialidad al número exacto de miembros que la desempeñan. Así, Moise rechaza que una unidad adopte un rol que no corresponde a la composición de la coalición.
++ Crea el esquema `atender_<foco>` y fija el número de comprometidos con las misiones `m_desplazarse` y `m_intervenir` al tamaño de la coalición. Ningún objetivo se puede empezar hasta que se han comprometido todos.
++ Indica al grupo que se haga responsable del esquema cuando esté bien formado, es decir, cuando todos los miembros hayan adoptado su rol y uno de ellos el de líder.
+
+El grupo se crea antes de asignar el foco, porque la asignación es visible para las unidades y estas podrían intentar adoptar su rol en un grupo que aún no existe.
+
+*Plazo de las obligaciones.* El atributo `ttf` de Moise se mide en tiempo real, que en este sistema no tiene relación con $dl_t$. Por eso el plazo se expresa con una norma escrita en NPL, el lenguaje normativo de Moise:
+
+#ejemplo[
+```
+norm plazo:
+    committed(A,M,S) & mission_goal(M,G) & well_formed(S) &
+    enabled(S,G) & not vencido(S) & not done(S,G,A)
+    -> obligation(A,true,done(S,G,A),vencido(S)).
+```
+]
+
+Cada agente comprometido con una misión queda obligado a cumplir su objetivo mientras esté habilitado, y la obligación se incumple si antes se añade el hecho `vencido(S)`.
+
+#pendiente[Ningún agente añade todavía `vencido(S)` al caducar un foco: solo lo hacen las pruebas. Tampoco se registran las violaciones ni se eliminan los grupos al cerrarse su foco.]
 
 === Agentes Jason
 
 El agente `unidad_rescate` del diseño se implementa con un fichero por variante, `unidad_centralizada.asl` y `unidad_descentralizada.asl`. Ambos incluyen `unidad_comun.asl`, que contiene todo lo que no depende de cómo se forman las coaliciones: entrar en la zona, desplazarse, atender el foco y sincronizarse con el tiempo. Cada variante define únicamente el objetivo `ofrecerse(R)`, es decir, qué hace una unidad libre al abrirse una ronda. De este modo, las diferencias entre variantes quedan aisladas en ese plan.
 
-Otros tres ficheros agrupan planes compartidos: `contract_net.asl` contiene la negociación, `reparto.asl` el reparto del valor de una ronda, que usan `centro_coordinacion` y `lanzador`, y `mensajeria.asl` el envío de mensajes. Todos los mensajes pasan por el plan `enviar`, que los registra antes de enviarlos, por lo que el recuento no depende de que cada plan se acuerde de hacerlo.
+Otros cuatro ficheros agrupan planes compartidos: `contract_net.asl` contiene la negociación, `organizacion.asl` la creación de los grupos y la adopción de roles, `reparto.asl` el reparto del valor de una ronda, que usan `centro_coordinacion` y `lanzador`, y `mensajeria.asl` el envío de mensajes. Todos los mensajes pasan por el plan `enviar`, que los registra antes de enviarlos, por lo que el recuento no depende de que cada plan se acuerde de hacerlo.
 
 === Artefactos CArtAgO
 
-Los artefactos se crean en el workspace `zona`. `ZonaCatastrofe`, `CalculadoraShapley` y `Recolector` tienen una única instancia, mientras que la zona crea una `Tarea` por cada foco en el momento en que aparece. La zona y las tareas se comunican mediante operaciones enlazadas (`@LINK`), que solo puede invocar otro artefacto: así, un agente no puede, por ejemplo, declarar caducado un foco.
+Los artefactos se crean en el workspace `zona`. `ZonaCatastrofe`, `CalculadoraShapley`, `Recolector` y el artefacto `organizacion` de Moise tienen una única instancia, mientras que la zona crea una `Tarea` por cada foco en el momento en que aparece. La zona y las tareas se comunican mediante operaciones enlazadas (`@LINK`), que solo puede invocar otro artefacto: así, un agente no puede, por ejemplo, declarar caducado un foco.
 
 === Entorno
 
@@ -76,6 +100,8 @@ La mayoría de las creencias de los agentes no se escriben en su código, sino q
     table.header[Agente][Creencia][Significado],
     [Unidad], [`asignada(T)`], [Se le ha asignado el foco `T`.],
     [Unidad], [`lider(T, C)`], [Lidera la coalición `C`, que atiende `T`.],
+    [Unidad], [`ha_llegado(T)`], [Está en la casilla del foco `T`.],
+    [Unidad], [`cumplido(Objetivo, T)`], [Ha cumplido ese objetivo del esquema para el foco `T`.],
     [Unidad \ (descentralizada)], [`cfp`, `propuesta`, `sin_propuesta`, `seleccion`, `aceptada`, `rechazada`, `desierto`, `confirma`, `renuncia`], [Estado de la negociación de una ronda y una vuelta. Se borran al terminar la ronda.],
     [`centro_coordinacion`], [`libre(I, R)`], [La unidad `I` está libre en la ronda `R`.],
     [`centro_coordinacion`], [`asignada(I, T)`], [Ha asignado la unidad `I` al foco `T`.],
@@ -88,7 +114,8 @@ Las condiciones que se consultan con frecuencia se expresan como reglas. Por eje
 
 #ejemplo[
 ```
-ocupada :- asignada(T) & foco_activo(T).
+ocupada :- en_curso(_).
+en_curso(T) :- asignada(T) & foco_activo(T).
 ```
 ]
 
@@ -98,8 +125,8 @@ No hace falta actualizar esta información al cerrarse un foco. Cuando la zona r
 
 Los objetivos principales de cada agente son los siguientes:
 
-- *Unidad de rescate*: `entrar_en_zona`, `ofrecerse(R)` al abrirse una ronda, `adoptar_rol(T, Rol)` cuando se le asigna un foco, `atender_foco` y `terminar_instante`. En la variante descentralizada, `ofrecerse(R)` incluye `negociar_ronda`, que a su vez se divide en `anunciar`, `responder`, `seleccionar`, `elegir` y `concluir`.
-- *Centro de coordinación*: `atender_ronda(R, Tau)`, que se divide en `formar_coaliciones` y `repartir_ronda`.
+- *Unidad de rescate*: `entrar_en_zona`, `ofrecerse(R)` al abrirse una ronda, `adoptar_rol(T, Rol)` cuando se le asigna un foco, `comprometerse` y `cumplir` por cada obligación que recibe, y `terminar_instante`. En la variante descentralizada, `ofrecerse(R)` incluye `negociar_ronda`, que a su vez se divide en `anunciar`, `responder`, `seleccionar`, `elegir` y `concluir`.
+- *Centro de coordinación*: `atender_ronda(R, Tau)`, que se divide en `formar_coaliciones` y `repartir_ronda`. El primero incluye `crear_coalicion` por cada coalición formada.
 - *Lanzador*: `leer_configuracion`, `crear_agentes(V)`, `repartir_ronda` en la variante descentralizada y `terminar`.
 
 === Planes
@@ -122,19 +149,26 @@ El plan central del coordinador atiende una ronda completa. Se enfoca en las tar
 
 Como el reparto espera a que se cierren los focos, puede abrirse otra ronda mientras tanto. Jason ejecuta cada una en una intención distinta, de modo que las rondas solapadas no requieren ningún tratamiento especial en el agente.
 
-En las unidades, el líder atiende el foco en el primer instante en que toda su coalición está en la casilla. El contexto del plan expresa esa condición, y un segundo plan sin contexto cubre el resto de los casos:
+En las unidades, `adoptar_rol` termina cuando la unidad ha adoptado su rol y observa las obligaciones de su coalición. A partir de ahí no sigue un guion propio, sino que actúa porque la organización la obliga. Primero recibe las obligaciones de comprometerse con sus misiones y después una por cada objetivo, a medida que se habilitan:
 
 #ejemplo[
 ```
-+!atender_foco
-    :  lider(T, C) & estado(T, asignado) &
-       foco(T, _, X, Y, _, _) & han_llegado(C, X, Y)
-    <- lookupArtifact(T, Tarea);
-       atender(C)[artifact_id(Tarea)];
-       ...
-+!atender_foco.
++obligation(Yo, _, committed(Yo, Mision, Esquema), _) : .my_name(Yo)
+    <- !comprometerse(Mision, Esquema).
+
++obligation(Yo, _, done(Esquema, Objetivo, Yo), vencido(Esquema))
+    :  .my_name(Yo) & en_curso(T)
+    <- !cumplir(Objetivo, T, Esquema).
 ```
 ]
+
+El plan `cumplir` realiza el objetivo y lo comunica a la organización con `goalAchieved`, que habilita el siguiente cuando lo han cumplido todos. Hay un plan `realizar` por objetivo:
+
+- `desplazarse`: la unidad se pone en camino y espera a estar en la casilla del foco.
+- `intervenir`: no requiere ninguna acción adicional, porque las capacidades se aportan estando en el foco y es `atender` quien comprueba la cobertura.
+- `informar`: solo lo tiene el líder, que invoca `atender` con la coalición.
+
+*Coordinación con el tiempo.* Moise procesa las obligaciones de forma asíncrona, mientras que la simulación avanza por instantes. Para que un foco se atienda en el mismo instante en que llega el último miembro, ninguna unidad de la coalición termina ese instante hasta haber cumplido su último objetivo: `informar` para el líder e `intervenir` para el resto. Así, el retardo de la organización no hace perder instantes de simulación.
 
 *Tratamiento de fallos.* La barrera temporal necesita a todas las unidades, así que un error de programa en una de ellas dejaría la simulación esperando para siempre. Por eso los planes principales tienen un plan de fallo que muestra el error y detiene la ejecución con código de salida 1. De esta forma, una ejecución errónea nunca se confunde con un resultado.
 
@@ -142,7 +176,7 @@ En las unidades, el líder atiende el foco en el primer instante en que toda su 
 
 === Eventos
 
-Los agentes reaccionan sobre todo a cambios en las propiedades observables. La @tab-eventos recoge los eventos que dirigen la ejecución.
+Los agentes reaccionan sobre todo a cambios en las propiedades observables, incluidas las obligaciones que publica Moise. La @tab-eventos recoge los eventos que dirigen la ejecución.
 
 #figure(
   table(
@@ -151,8 +185,9 @@ Los agentes reaccionan sobre todo a cambios en las propiedades observables. La @
     [`+ronda(R, Tau)`], [Unidad], [Si está libre, se ofrece; si está ocupada, termina el instante.],
     [`+ronda(R, Tau)`], [`centro_coordinacion`], [Atiende la ronda.],
     [`+ronda(R, Tau)`], [`lanzador` (variante descentralizada)], [Espera a que se formen las coaliciones y solicita el reparto.],
-    [`+instante(Tau)`], [Unidad], [Atiende el foco si es líder y han llegado todos; después termina el instante.],
-    [`+!adoptar_rol(T, Rol)`], [Unidad], [Recibe la asignación, se pone en camino y termina el instante.],
+    [`+instante(Tau)`], [Unidad], [Si ha llegado toda su coalición, espera a cumplir su último objetivo; después termina el instante.],
+    [`+!adoptar_rol(T, Rol)`], [Unidad], [Adopta su rol en el grupo y observa sus obligaciones.],
+    [`+obligation(...)`], [Unidad], [Se compromete con la misión o cumple el objetivo que se le exige.],
     [`+sin_foco(R)`], [Unidad (variante centralizada)], [Sigue libre y termina el instante.],
     [`-foco_activo(T)`], [`lanzador`], [Si no quedan focos activos ni por aparecer, exporta las métricas y termina.],
   ),
@@ -279,7 +314,7 @@ La pertenencia al núcleo se comprueba recorriendo las coaliciones minimales de 
 La implementación se comprueba en dos niveles:
 
 - *Pruebas unitarias* (JUnit 5) de la lógica Java: factibilidad y enumeración, estrategias, repartos y estabilidad, generación del escenario, ciclo de vida de los focos, configuración y métricas. Varias usan como caso el ejemplo del Capítulo I, cuya solución se conoce.
-- *Pruebas de agentes* (JaCaMo), que ejecutan los artefactos y las acciones internas desde agentes Jason: la elección de los participantes y del iniciador en Contract Net, la apertura de rondas, la asignación y atención de focos, el reparto y la exportación de métricas.
+- *Pruebas de agentes* (JaCaMo), que ejecutan los artefactos y las acciones internas desde agentes Jason: la elección de los participantes y del iniciador en Contract Net, la apertura de rondas, las reglas de la organización, la asignación y atención de focos, el reparto y la exportación de métricas.
 
 == Correspondencia entre el modelo y el código
 
@@ -291,7 +326,7 @@ La @tab-trazabilidad resume dónde se implementa cada elemento del modelo formal
     table.header[Concepto][Modelo][Implementación],
     [Unidad y roles], [@eq-unidad, @eq-roles], [`Unidad`, `AgenteConRol`],
     [Foco], [@eq-foco], [`Foco`, artefacto `Tarea`],
-    [Coalición con un rol por unidad], [@eq-mascara, @eq-coalicion], [`Coalicion`, `AgenteConRol`],
+    [Coalición con un rol por unidad], [@eq-mascara, @eq-coalicion], [`Coalicion`, `AgenteConRol`, grupo Moise `Coalicion`],
     [Factibilidad], [@eq-cobertura, @eq-llegada], [`Factibilidad`, operación `atender`],
     [Coaliciones minimales], [Propiedad 1], [`coalicionesMinimales`, de `Factibilidad`],
     [Un foco por coalición], [@eq-asignacion], [`EstrategiaCSG`, operación `asignar`],

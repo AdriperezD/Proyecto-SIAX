@@ -26,13 +26,14 @@ Tabla de artefactos (`tab-artefactos`):
 
 Organización:
 
-- [ ] Los dos tipos de grupo son subgrupos de un grupo raíz, `SistemaRescate`, porque Moise solo admite uno. Coincide con `fig-organizacion`.
-- [ ] Moise no tiene roles abstractos: `especialista` no se puede adoptar porque ningún grupo lo incluye.
-- [ ] El plazo `dl_t` de las obligaciones se expresa con una norma propia en NPL, `plazo`, que vence cuando se añade `vencido(esquema)`. El atributo `ttf` de Moise se mide en tiempo real, no en tiempo de simulación.
-- [ ] Cada obligación se activa cuando se ha cumplido el objetivo anterior, así que un incumplimiento señala solo a las unidades que no han completado el objetivo en curso.
-- [ ] En la variante descentralizada, el grupo y su esquema los crea el iniciador aunque no forme parte de la coalición.
+- [x] Los dos tipos de grupo son subgrupos de un grupo raíz, `SistemaRescate`, porque Moise solo admite uno. Coincide con `fig-organizacion`.
+- [x] Moise no tiene roles abstractos: `especialista` no se puede adoptar porque ningún grupo lo incluye.
+- [x] El plazo `dl_t` de las obligaciones se expresa con una norma propia en NPL, `plazo`, que vence cuando se añade `vencido(esquema)`. El atributo `ttf` de Moise se mide en tiempo real, no en tiempo de simulación.
+- [x] Cada obligación se activa cuando se ha cumplido el objetivo anterior, así que un incumplimiento señala solo a las unidades que no han completado el objetivo en curso.
+- [x] En la variante descentralizada, el grupo y su esquema los crea el iniciador aunque no forme parte de la coalición.
 - [ ] El plazo lo comunica a Moise quien creó el grupo, cuando percibe que la tarea ha caducado. También registra los incumplimientos y disuelve la coalición: destruye el esquema, espera a que los miembros dejen sus roles y destruye el grupo.
 - [ ] El grupo se disuelve al cerrarse su foco, sin esperar al reparto, que se hace cuando se han cerrado todos los de la ronda.
+- [ ] La memoria dice que el recolector registra las violaciones de norma y que los grupos se disuelven. En el código, `vencido(esquema)` solo lo añaden las pruebas, no hay métrica de violaciones y los grupos no se eliminan. Decidir si se implementa o se cambia el diseño (marcado con `#pendiente` en los capítulos 4 y 5).
 
 Variante descentralizada (_Interacciones_):
 
@@ -51,9 +52,9 @@ Diseño de la evaluación:
 
 ## Capítulo 5: implementación
 
-Redactado según el código. Quedan huecos marcados con `#pendiente` en el propio capítulo y en el anexo D (estrategias IDP e IP). Al completarlos todos hay que retirar también la función `pendiente` de `plantilla.typ`:
+Redactado según el código. Quedan huecos marcados con `#pendiente` en el propio capítulo, en el 4 y en el anexo D (estrategias IDP e IP). Al completarlos todos hay que retirar también la función `pendiente` de `plantilla.typ`:
 
-- [ ] Organización en Moise. Repasar entonces quién crea los grupos, las creencias y los mensajes de ambas variantes.
+- [x] Organización en Moise, salvo las violaciones y la disolución de los grupos.
 - [ ] Averías de unidades.
 - [ ] IDP e IP _anytime_, según lo que responda el profesor.
 
