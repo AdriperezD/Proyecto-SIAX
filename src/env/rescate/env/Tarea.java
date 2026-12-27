@@ -78,10 +78,10 @@ public class Tarea extends Artifact {
     }
 
     /**
-     * Atiende el foco con los miembros presentes de la coalición asignada, que pueden ser menos que los
-     * asignados si alguno ha fallado, y actualiza el estado según {@link #trasAtender}. Falla si el
-     * foco no está asignado, si algún miembro no figura con ese rol en la coalición asignada o si
-     * alguno no ha llegado todavía a la casilla del foco.
+     * Atiende el foco con la coalición indicada, que en la ejecución es siempre la asignada completa: si se
+     * avería un miembro, se disuelve antes. Actualiza el estado según {@link #trasAtender}. Falla si el foco
+     * no está asignado, si algún miembro no figura con ese rol en la coalición asignada o si alguno no ha
+     * llegado todavía a la casilla del foco.
      */
     @OPERATION
     void atender(Object[] coalicion) throws OperationException {

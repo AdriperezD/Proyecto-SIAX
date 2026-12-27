@@ -42,7 +42,7 @@ public final class Metricas {
     /** Suma de los errores de Shapley aproximado, uno por foco resuelto; 0 con los demás criterios. */
     public static final String SUMA_ERROR_SHAPLEY = "suma_error_shapley";
 
-    /** Obligaciones de la organización que seguían sin cumplirse al caducar el foco de su coalición. */
+    /** Obligaciones de la organización que seguían sin cumplirse al caducar el foco o averiarse la unidad. */
     public static final String OBLIGACIONES_INCUMPLIDAS = "obligaciones_incumplidas";
 
     /** Valor de cada métrica, en el orden de las columnas del CSV. */
@@ -74,8 +74,8 @@ public final class Metricas {
      *   <li>{@code gini(G)}: índice de Gini del reparto de un foco sin pagos negativos.</li>
      *   <li>{@code pago_negativo}: el reparto de un foco tiene algún pago negativo, así que no tiene Gini.</li>
      *   <li>{@code error_shapley(E)}: error del reparto aproximado de un foco frente al exacto.</li>
-     *   <li>{@code obligacion_incumplida}: caduca un foco sin que un miembro de su coalición haya cumplido el
-     *       objetivo que tenía en curso.</li>
+     *   <li>{@code obligacion_incumplida}: caduca un foco, o se avería un miembro de su coalición, sin que ese
+     *       miembro haya cumplido el objetivo que tenía en curso.</li>
      *   <li>{@code ronda_cerrada}: termina una ronda, con o sin reparto.</li>
      * </ul>
      *
