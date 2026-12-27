@@ -56,9 +56,11 @@
        !repartir_ronda(R, Asignaciones).
 
 // La ejecución termina cuando no queda ningún foco activo ni por aparecer.
+// Atómico: los cierres pendientes no se evalúan hasta que consta que ha terminado.
+@fin[atomic]
 -foco_activo(_) : not foco_activo(_) & focos_por_aparecer(0) & not terminada
     <- +terminada;
-       !terminar.
+       !!terminar.
 
 +!terminar
     <- ?focos(F);
