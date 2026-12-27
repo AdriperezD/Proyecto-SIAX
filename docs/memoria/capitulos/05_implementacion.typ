@@ -51,7 +51,13 @@ norm plazo:
 
 Cada agente comprometido con una misión queda obligado a cumplir su objetivo mientras esté habilitado, y la obligación se incumple si antes se añade el hecho `vencido(S)`.
 
-#pendiente[Ningún agente añade todavía `vencido(S)` al caducar un foco: solo lo hacen las pruebas. Tampoco se registran las violaciones ni se eliminan los grupos al cerrarse su foco.]
+*Disolución de la coalición.* Tras asignar el foco, quien ha creado el grupo ejecuta en paralelo el plan `supervisar_coalicion`, que espera a que la tarea pase a `resuelto` o `caducado`:
+
++ Si el foco ha caducado, añade `vencido(S)` a la organización. Moise emite una señal `oblUnfulfilled` por cada obligación de la norma `plazo` que seguía activa, y el agente registra cada una en el recolector, que las acumula en la métrica `obligaciones_incumplidas`. Si se ha resuelto, espera a que el líder cumpla `informar`.
++ Destruye el esquema. Hasta entonces, Moise no permite que los miembros dejen sus roles.
++ Espera a que todos los miembros hayan dejado sus roles, lo que hacen con el plan `abandonar_coalicion`, y destruye el grupo.
+
+El `lanzador` no exporta las métricas hasta que se han disuelto todas las coaliciones, de modo que el fichero incluye todos los incumplimientos.
 
 === Agentes Jason
 
@@ -84,7 +90,7 @@ La zona es una cuadrícula de $20 times 20$ casillas en la que las unidades y lo
   caption: [Rangos con los que se generan las unidades y los focos.],
 ) <tab-generacion>
 
-El tiempo es discreto y lo gobierna la zona. Cada unidad invoca `avanzarTiempo` cuando ha terminado sus acciones en el instante actual, y solo cuando lo han hecho todas se abre una ronda o se pasa al instante siguiente. Esta barrera tiene dos consecuencias. La primera es que el resultado no depende del orden en que la plataforma ejecute los agentes. La segunda es que el tiempo de cómputo de los algoritmos no consume tiempo de simulación: se mide por separado y no hace vencer plazos.
+El tiempo es discreto y lo gobierna la zona. Cada unidad invoca `avanzarTiempo` cuando ha terminado sus acciones en el instante actual, y solo cuando lo han hecho todas se abre una ronda o se pasa al instante siguiente. Esta barrera tiene dos consecuencias. La primera es que el resultado no depende del orden en que la plataforma ejecute los agentes. La segunda es que el tiempo de cómputo de los algoritmos no consume tiempo de simulación: se mide por separado y no hace vencer plazos. Cuando no quedan focos activos ni por aparecer, las unidades dejan de invocar `avanzarTiempo` y el tiempo se detiene mientras se hacen los últimos repartos.
 
 Al pasar de $tau$ a $tau + 1$, la zona cierra primero los focos cuyo plazo ha vencido, después mueve las unidades en camino y por último publica el nuevo instante. La posición de una unidad que salió en el instante $s$ se obtiene avanzando $floor(vel_i dot (tau - s))$ casillas desde su origen. Como los plazos son enteros, observar la llegada en el primer instante entero posterior no altera si se cumple la @eq-llegada.
 
@@ -185,11 +191,12 @@ Los agentes reaccionan sobre todo a cambios en las propiedades observables, incl
     [`+ronda(R, Tau)`], [Unidad], [Si está libre, se ofrece; si está ocupada, termina el instante.],
     [`+ronda(R, Tau)`], [`centro_coordinacion`], [Atiende la ronda.],
     [`+ronda(R, Tau)`], [`lanzador` (variante descentralizada)], [Espera a que se formen las coaliciones y solicita el reparto.],
-    [`+instante(Tau)`], [Unidad], [Si ha llegado toda su coalición, espera a cumplir su último objetivo; después termina el instante.],
+    [`+instante(Tau)`], [Unidad], [Si ha llegado toda su coalición, espera a cumplir su último objetivo; después termina el instante. No reacciona si ya no quedan focos activos ni por aparecer.],
     [`+!adoptar_rol(T, Rol)`], [Unidad], [Adopta su rol en el grupo y observa sus obligaciones.],
     [`+obligation(...)`], [Unidad], [Se compromete con la misión o cumple el objetivo que se le exige.],
     [`+sin_foco(R)`], [Unidad (variante centralizada)], [Sigue libre y termina el instante.],
-    [`-foco_activo(T)`], [`lanzador`], [Si no quedan focos activos ni por aparecer, exporta las métricas y termina.],
+    [`-foco_activo(T)`], [Unidad], [Si estaba asignada a `T`, deja sus roles en el grupo.],
+    [`-foco_activo(T)`], [`lanzador`], [Si no quedan focos activos ni por aparecer, espera a los últimos repartos y disoluciones, exporta las métricas y termina.],
   ),
   caption: [Eventos que dirigen la ejecución.],
 ) <tab-eventos>
@@ -341,7 +348,7 @@ La pertenencia al núcleo se comprueba recorriendo las coaliciones minimales de 
 La implementación se comprueba en dos niveles:
 
 - *Pruebas unitarias* (JUnit 5) de la lógica Java: factibilidad y enumeración, estrategias, repartos y estabilidad, generación del escenario, ciclo de vida de los focos, configuración y métricas. Varias usan como caso el ejemplo del Capítulo I, cuya solución se conoce.
-- *Pruebas de agentes* (JaCaMo), que ejecutan los artefactos y las acciones internas desde agentes Jason: la elección de los participantes y del iniciador en Contract Net, la apertura de rondas, las reglas de la organización, la asignación y atención de focos, el reparto y la exportación de métricas.
+- *Pruebas de agentes* (JaCaMo), que ejecutan los artefactos y las acciones internas desde agentes Jason: la elección de los participantes y del iniciador en Contract Net, la apertura de rondas, las reglas de la organización, la disolución de las coaliciones, la asignación y atención de focos, el reparto y la exportación de métricas.
 
 == Correspondencia entre el modelo y el código
 

@@ -12,7 +12,7 @@ El sistema simula la zona de catástrofe y, en cada ronda, ejecuta el siguiente 
 + Se forman las coaliciones para los focos pendientes con las unidades libres. En la variante centralizada lo hace el centro de coordinación ejecutando uno de los algoritmos de CSG; en la descentralizada, las propias unidades mediante Contract Net.
 + Cada coalición se materializa como un grupo Moise: se crea el grupo, cada miembro adopta el rol que se le ha asignado en esa coalición, uno de ellos adopta además el rol de líder y todos se comprometen con las misiones del esquema `atender_foco`, cuyas obligaciones vencen en $dl_t$.
 + Los miembros se desplazan, y el líder invoca la operación `atender` del artefacto del foco, que comprueba la cobertura y el plazo.
-+ Se calcula el reparto del valor según el criterio configurado y se comprueba su estabilidad. Este paso se realiza una vez por ronda, cuando se han cerrado todos sus focos asignados, porque la estabilidad depende de los pagos de todas las coaliciones. El recolector registra todas las métricas y los grupos se disuelven.
++ Se calcula el reparto del valor según el criterio configurado y se comprueba su estabilidad. Este paso se realiza una vez por ronda, cuando se han cerrado todos sus focos asignados, porque la estabilidad depende de los pagos de todas las coaliciones. El recolector registra todas las métricas. El grupo de cada coalición se disuelve antes, en cuanto se cierra su foco.
 
 Las rondas pueden solaparse: mientras unas coaliciones se desplazan, las unidades libres pueden formar otras en una ronda posterior. El tiempo es discreto y avanza cuando todas las unidades han terminado sus acciones en el instante actual. Si en ese instante corresponde abrir una ronda, la zona la abre antes de avanzar y espera a que las unidades terminen de nuevo, de modo que las que se acaban de liberar también participan en ella.
 
@@ -81,7 +81,7 @@ Además de los agentes del modelo hay un agente auxiliar, `lanzador`, que no par
 
 El entorno también es un medio de comunicación indirecta. Los focos se publican como propiedades observables, de modo que todas las unidades los perciben sin necesidad de mensajes. El estado de cada foco es visible para todos y evita que dos coaliciones lo atiendan a la vez. También lo son las coaliciones asignadas, de las que las unidades deducen, en la variante descentralizada, cuáles siguen libres y qué focos quedan pendientes.
 
-La calculadora guarda la situación de cada ronda porque tanto el valor de Shapley como el núcleo dependen de lo que cada grupo podía conseguir al abrirse, y cuando se reparte el valor las unidades ya se han desplazado. La identifica por su número porque las rondas pueden solaparse. El recolector lo usan todos los agentes: cada uno registra los mensajes que envía, quien forma las coaliciones registra su tiempo de cómputo, quien solicita el reparto registra su estabilidad y `lanzador` registra los focos cerrados y exporta el fichero.
+La calculadora guarda la situación de cada ronda porque tanto el valor de Shapley como el núcleo dependen de lo que cada grupo podía conseguir al abrirse, y cuando se reparte el valor las unidades ya se han desplazado. La identifica por su número porque las rondas pueden solaparse. El recolector lo usan todos los agentes: cada uno registra los mensajes que envía, quien forma las coaliciones registra su tiempo de cómputo, quien solicita el reparto registra su estabilidad, quien ha creado un grupo registra sus obligaciones incumplidas y `lanzador` registra los focos cerrados y exporta el fichero.
 
 == Organización
 
@@ -93,7 +93,7 @@ La organización se especifica en Moise y es la que convierte la formación de c
 
 *Especificación normativa.* Los especialistas están obligados a cumplir `m_desplazarse` y `m_intervenir`, y el líder además `m_informar`. Todas las obligaciones tienen como plazo $dl_t$, de modo que el incumplimiento del plazo del foco aparece en la organización como una violación de norma. El plazo se expresa con una norma propia, porque los que ofrece Moise se miden en tiempo real y no en tiempo de simulación. Como solo es exigible el objetivo en curso, la violación señala a las unidades que no lo han cumplido, y no a toda la coalición.
 
-#pendiente[Confirmar dos puntos del diseño que aún no están en el código: que las violaciones se produzcan al vencer el plazo y las registre el recolector, y que los grupos se disuelvan al cerrarse su foco.]
+*Disolución.* Quien ha creado el grupo lo supervisa hasta que se cierra su foco. Si el foco ha caducado, comunica a la organización que el plazo ha vencido y registra en el recolector cada obligación incumplida. En ambos casos disuelve después la coalición, sin esperar al reparto, que se hace cuando se han cerrado todos los focos de la ronda. Como toda coalición asignada es factible y llega a tiempo, solo puede haber incumplimientos si se avería alguna unidad.
 
 == Interacciones
 

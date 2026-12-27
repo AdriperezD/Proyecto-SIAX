@@ -68,6 +68,7 @@ Repetir una configuración sustituye su fichero. Tras las columnas de configurac
     [`suma_gini`], [Suma de los índices de Gini, uno por reparto sin pagos negativos.],
     [`repartos_con_pago_negativo`], [Repartos excluidos del índice de Gini.],
     [`suma_error_shapley`], [Suma de los errores del valor de Shapley aproximado, uno por reparto. Vale 0 con los demás criterios.],
+    [`obligaciones_incumplidas`], [Obligaciones de la organización sin cumplir al caducar el foco de su coalición. Sin averías vale 0.],
   ),
   caption: [Columnas de métricas del fichero de resultados.],
 ) <tab-columnas>
