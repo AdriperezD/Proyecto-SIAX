@@ -40,7 +40,13 @@ public class Recolector extends Artifact {
         } catch (ParseException | IllegalArgumentException e) {
             failed("evento no válido: " + evento + ": " + e.getMessage());
         }
-        metricas.valores().forEach((metrica, valor) -> getObsProperty(metrica).updateValue(valor));
+        // Solo se publica lo que cambia: cada actualización es un evento para todos los que observan el
+        // recolector, y con muchos mensajes publicarlas todas retrasa al lanzador.
+        metricas.valores().forEach((metrica, valor) -> {
+            if (!valor.equals(getObsProperty(metrica).getValue())) {
+                getObsProperty(metrica).updateValue(valor);
+            }
+        });
     }
 
     /** Escribe el CSV de la ejecución ({@link Metricas#exportar}). Falla si no se puede escribir. */

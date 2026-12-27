@@ -33,6 +33,19 @@
        !assert_true(false).
 -!test_exportar_falla_si_no_puede_escribir[error(action_failed)] <- !assert_true(true).
 
+// Quien observa el recolector solo recibe eventos de las métricas que cambian.
+@[test]
++!test_solo_publica_las_metricas_que_cambian
+    <- !crear_recolector(recolector_cambios, R);
+       // Deja pasar los eventos de la publicación inicial.
+       .wait(200);
+       +vigilado(R);
+       registrar(mensaje)[artifact_id(R)];
+       .wait(mensajes(1)[artifact_id(R)], 2000);
+       .wait(200);
+       !assert_false(republicada(R)).
++suma_gini(_)[artifact_id(R)] : vigilado(R) <- +republicada(R).
+
 +!crear_recolector(Nombre, R)
     <- makeArtifact(Nombre, "rescate.env.Recolector", [voraz, shapley, 1000, polivalentes, 7, 8, 3], R);
        focus(R).
