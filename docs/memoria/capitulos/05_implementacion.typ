@@ -235,6 +235,33 @@ han_respondido(R, _) :-
 
 Un tiempo máximo haría depender el resultado de la carga de la máquina y, por tanto, impediría repetir los experimentos.
 
+=== Relación con el estándar FIPA
+
+La negociación sigue la estructura de `fipa-contract-net` @fipa00029, cuyos actos están definidos en la biblioteca de actos comunicativos de FIPA @fipa00037. La @tab-fipa muestra la correspondencia.
+
+#figure(
+  table(
+    columns: (1.2fr, 1.2fr, 2fr),
+    table.header[Acto FIPA][Mensaje][Diferencia],
+    [`cfp`], [`cfp`], [No lleva plazo de respuesta.],
+    [`propose`], [`propuesta`], [No compromete a la unidad.],
+    [`refuse`], [`sin_propuesta`], [Ninguna.],
+    [`accept-proposal`], [`aceptada`], [Se aceptan varias propuestas, que forman la coalición.],
+    [`reject-proposal`], [`rechazada`, `desierto`], [`desierto` llega a todas las unidades libres, también a las que no han hecho propuesta.],
+    [---], [`confirma`, `renuncia`], [Paso añadido.],
+    [`inform`, `failure`], [---], [El resultado se observa en los artefactos.],
+  ),
+  caption: [Correspondencia entre los actos de `fipa-contract-net` y los mensajes de la variante descentralizada.],
+) <tab-fipa>
+
+Las diferencias responden a las necesidades del problema:
+
+- *Compromiso.* En FIPA la propuesta es vinculante: si el iniciador la acepta, el participante queda obligado. Aquí una unidad hace propuestas para varios focos a la vez y puede ser aceptada en más de uno, pero solo puede estar en una coalición. Por eso el compromiso se retrasa a un paso posterior, en el que confirma un foco y renuncia a los demás.
+- *Vueltas.* FIPA también define una versión iterada @fipa00030, en la que el iniciador repite el anuncio para obtener mejores ofertas. Aquí lo repite porque alguna unidad aceptada ha renunciado y la coalición ha quedado incompleta.
+- *Plazo de respuesta.* FIPA lo indica en el parámetro `reply-by` para que el iniciador no espere indefinidamente. Aquí se espera a todas las respuestas, por la razón ya expuesta. A cambio, el protocolo no tolera que una unidad deje de responder.
+- *Resultado.* En FIPA cada participante comunica al iniciador si ha completado la tarea. Aquí no hace falta, porque el estado de cada foco es una propiedad observable de su `Tarea`.
+- *Formato.* En un mensaje FIPA ACL el acto es la performativa, y `conversation-id` identifica la conversación @fipa00061. Aquí el acto es el functor del contenido de un `tell`, de modo que cada respuesta queda como una creencia que los planes consultan y cuentan directamente. La conversación la identifican la ronda, la vuelta y el foco (`R`, `K` y `T`).
+
 == Artefactos CArtAgO
 
 === Funciones

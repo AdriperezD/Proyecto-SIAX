@@ -9,7 +9,7 @@ Dentro del área de _Multiagent Systems Foundations_, la temática principal de 
 Las otras dos decisiones del problema enlazan con temáticas auxiliares del área:
 
 - *Conceptos de solución de juegos cooperativos* (núcleo y valor de Shapley), para la tercera decisión: repartir el valor y valorar la estabilidad.
-- *Asignación de tareas y negociación*, para la variante descentralizada, en la que las unidades acuerdan las coaliciones mediante el protocolo Contract Net en lugar de recibirlas de un coordinador.
+- *Asignación de tareas y negociación*, para la variante descentralizada, en la que las unidades acuerdan las coaliciones mediante el protocolo Contract Net @smith1980 en lugar de recibirlas de un coordinador.
 - *Comunicación y organización de agentes*, que proporcionan los mecanismos con los que se ejecutan las decisiones: mensajes entre agentes, entorno compartido y grupos con roles y obligaciones.
 
 == Conceptos fundamentales
