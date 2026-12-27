@@ -37,8 +37,12 @@
        !falla_adoptar(bombero, G);
        !adoptar_en_coalicion(t1, dron);
        !assert_true(formationStatus(nok)[artifact_id(G)]);
+       !assert_true(schemes([])[artifact_id(G)]);
        !adoptar_en_coalicion(t1, lider);
-       !assert_true(formationStatus(ok)[artifact_id(G)]).
+       !assert_true(formationStatus(ok)[artifact_id(G)]);
+       // Al completarse, el grupo se hace responsable del esquema.
+       .wait(schemes([atender_t1])[artifact_id(G)], 2000);
+       !assert_true(schemes([atender_t1])[artifact_id(G)]).
 
 @[test]
 +!test_solo_el_grupo_de_coordinacion_tiene_coordinador

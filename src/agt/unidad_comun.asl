@@ -7,7 +7,11 @@
 
 // Está ocupada mientras siga activo un foco que se le haya asignado. La zona retira foco_activo antes de
 // publicar la ronda siguiente, así que al abrirse una ronda no se confunde con los focos ya cerrados.
-ocupada :- asignada(T) & foco_activo(T).
+ocupada :- en_curso(_).
+en_curso(T) :- asignada(T) & foco_activo(T).
+
+ultimo_objetivo(T, informar) :- lider(T, _).
+ultimo_objetivo(T, intervenir) :- not lider(T, _).
 
 // Todos los miembros de la coalición están en la casilla (X, Y).
 han_llegado([], _, _).
@@ -18,24 +22,58 @@ han_llegado([[I, _] | Resto], X, Y) :- unidad(I, _, X, Y, _) & han_llegado(Resto
        lookupArtifact(zona_catastrofe, Zona);
        focus(Zona).
 
+// A partir de aquí la unidad actúa por las obligaciones de la organización.
 +!adoptar_rol(T, Rol)
     <- +asignada(T);
+       lookupArtifact(T, Tarea);
+       focus(Tarea);
        !adoptar_en_coalicion(T, Rol);
        if (lider(T, _)) {
            !adoptar_en_coalicion(T, lider);
        };
-       lookupArtifact(T, Tarea);
-       focus(Tarea);
-       ?foco(T, _, X, Y, _, _);
+       !observar_obligaciones(T).
+-!adoptar_rol(T, _)[error_msg(M)] <- !abortar(M).
+
++obligation(Yo, _, committed(Yo, Mision, Esquema), _) : .my_name(Yo)
+    <- !comprometerse(Mision, Esquema).
+
+// Solo atiende a las obligaciones de la norma plazo, cuyo plazo es vencido(Esquema). Moise genera otra por cada
+// objetivo, con plazo en tiempo real, que se cumple a la vez.
++obligation(Yo, _, done(Esquema, Objetivo, Yo), vencido(Esquema)) : .my_name(Yo) & en_curso(T)
+    <- !cumplir(Objetivo, T, Esquema).
+
++!comprometerse(Mision, Esquema)
+    <- lookupArtifact(Esquema, Id);
+       commitMission(Mision)[artifact_id(Id)].
+-!comprometerse(_, _)[error_msg(M)] <- !abortar(M).
+
++!cumplir(Objetivo, T, Esquema)
+    <- !realizar(Objetivo, T);
+       lookupArtifact(Esquema, Id);
+       goalAchieved(Objetivo)[artifact_id(Id)];
+       +cumplido(Objetivo, T).
+-!cumplir(_, _, _)[error_msg(M)] <- !abortar(M).
+
++!realizar(desplazarse, T)
+    <- ?foco(T, _, X, Y, _, _);
        .my_name(Yo);
        moverUnidad(Yo, X, Y);
-       .print("Sale hacia ", T, " en (", X, ", ", Y, ") como ", Rol);
-       !terminar_instante.
--!adoptar_rol(T, _)[error_msg(M)] <- !abortar(M).
+       .print("Sale hacia ", T, " en (", X, ", ", Y, ")");
+       !terminar_instante;
+       .wait(ha_llegado(T)).
+// Las capacidades se aportan estando en el foco: es atender quien comprueba la cobertura.
++!realizar(intervenir, _).
++!realizar(informar, T)
+    <- ?lider(T, C);
+       lookupArtifact(T, Tarea);
+       atender(C)[artifact_id(Tarea)];
+       ?estado(T, E);
+       ?instante(Tau);
+       .print("Atendido ", T, " en el instante ", Tau, ": ", E).
 
 // En el instante 0 la unidad termina al entrar en la zona, no aquí.
 +instante(Tau) : Tau > 0
-    <- !atender_foco;
+    <- !avanzar_en_foco;
        !terminar_instante.
 
 // La zona espera a que todas las unidades terminen también la ronda. Las libres lo hacen al recibir
@@ -43,16 +81,16 @@ han_llegado([[I, _] | Resto], X, Y) :- unidad(I, _, X, Y, _) & han_llegado(Resto
 +ronda(R, _) : R > 0 & ocupada <- !terminar_instante.
 +ronda(R, _) : R > 0 <- !ofrecerse(R).
 
-// El líder atiende el foco cuando ha llegado toda la coalición.
-+!atender_foco
-    :  lider(T, C) & estado(T, asignado) & foco(T, _, X, Y, _, _) & han_llegado(C, X, Y)
-    <- lookupArtifact(T, Tarea);
-       atender(C)[artifact_id(Tarea)];
-       ?estado(T, E);
-       ?instante(Tau);
-       .print("Atendido ", T, " en el instante ", Tau, ": ", E).
-+!atender_foco.
--!atender_foco[error_msg(M)] <- !abortar(M).
+// Si ha llegado toda la coalición, el foco se atiende en este instante: la unidad no lo termina hasta cumplir su
+// último objetivo.
++!avanzar_en_foco
+    :  en_curso(T) & foco(T, _, X, Y, _, _) & .my_name(Yo) & unidad(Yo, _, X, Y, _)
+    <- +ha_llegado(T);
+       if (coalicion_asignada(_, T, C) & han_llegado(C, X, Y)) {
+           ?ultimo_objetivo(T, Objetivo);
+           .wait(cumplido(Objetivo, T));
+       }.
++!avanzar_en_foco.
 
 +!terminar_instante
     <- .my_name(Yo);
