@@ -25,6 +25,8 @@ todas_concluidas(R, Asignaciones) :- not (.member(asignacion(T, _), Asignaciones
        ?permutaciones(M);
        repartir(R, C, T, Criterio, M, PagosT);
        .print("Reparto ", Criterio, " de ", T, ": ", PagosT);
+       comprobarNucleoInterno(R, C, T, PagosT, EnNucleoInterno);
+       registrar(estabilidad_interna(EnNucleoInterno));
        !medir_equidad(PagosT);
        !medir_error(R, Criterio, C, T, PagosT);
        !repartir(R, Resto, PagosResto);
