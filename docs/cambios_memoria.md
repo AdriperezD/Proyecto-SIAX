@@ -17,7 +17,7 @@ La memoria se actualiza de una vez al final del proyecto. Aquí se anota cada di
 Tabla de artefactos (`tab-artefactos`):
 
 - [x] `ZonaCatastrofe`: también publica `unidad(Id, Cap, X, Y, Vel)`. `tiempoViaje` no existe y se ha retirado.
-- [ ] `averiada(i)` ya está implementada, como dice la memoria. `ZonaCatastrofe` publica además `coalicion_fallida(r, t)` cuando la coalición asignada al foco `t` en la ronda `r` no lo resuelve y el foco vuelve a estar pendiente.
+- [ ] `averiada(i)` ya está implementada, como dice la memoria. `ZonaCatastrofe` publica además `coalicion_fallida(r, t, averiadas)` cuando se avería algún miembro de la coalición asignada al foco `t` en la ronda `r`. La `Tarea` vuelve entonces a pendiente mediante la operación enlazada `anularAsignacion`.
 - [ ] `Recolector` y `Configuracion` tienen un parámetro más, `fallos`, que también es una columna del CSV y parte de su nombre (`_p<fallos>`). Afecta al anexo D.
 - [x] `Tarea.atender`: falla si algún miembro no ha llegado a la casilla del foco.
 - [x] `CalculadoraShapley`: añadir `abrirRonda(r, unidades, focos, tau)`, que guarda la situación al abrirse la ronda `r`; las demás operaciones que dependen de esa situación también reciben `r`, porque las rondas pueden solaparse. `comprobarNucleo` se llama una vez por ronda con los pagos de todas las coaliciones. Añadir también `calcularGini(pagos)` y `calcularErrorShapley(r, coalicion, foco, pagos)`.
@@ -36,8 +36,8 @@ Organización:
 - [x] El grupo se disuelve al cerrarse su foco, sin esperar al reparto, que se hace cuando se han cerrado todos los de la ronda.
 
 - [ ] Los identificadores de grupo y esquema llevan la ronda (`coalicion_<foco>_<ronda>`), porque un foco puede tener otra coalición si falla la primera.
-- [ ] Un incumplimiento también se registra cuando la coalición falla y el foco vuelve a estar pendiente, no solo cuando caduca.
-- [ ] Si se avería un miembro, el esquema no pasa de `desplazarse`: el líder, o el miembro activo de menor id si el averiado es él, atiende el foco con los que han llegado sin que se lo pida una obligación.
+- [ ] La coalición se disuelve en el momento de la avería, sin esperar al plazo ni a que lleguen los demás, que quedan libres. El incumplimiento se registra entonces. El capítulo 4 dice que normalmente se registra al caducar el foco y que `atender` lo devuelve a pendiente si falta algún miembro: eso ya no llega a ocurrir.
+- [ ] La norma `plazo` usa `vencido(esquema, agente)` en lugar de `vencido(esquema)`, para que una avería no haga incumplir a los compañeros que siguen de camino. Afecta al código citado en el capítulo 5.
 
 Variante descentralizada (_Interacciones_):
 

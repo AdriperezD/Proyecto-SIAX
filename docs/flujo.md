@@ -53,12 +53,11 @@ main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, var
                         ▼
        obligaciones: desplazarse → intervenir → informar: el líder invoca atender(Coalicion) en la Tarea
                      del foco (Factibilidad común)
-       si se avería algún miembro: al llegar los demás, el líder (o el de menor id, si falta él) atiende con ellos.
-                     No bastan, porque la coalición es minimal: la zona publica coalicion_fallida(R, Foco), el
-                     foco vuelve a estar pendiente y ellos quedan libres
+       si se avería algún miembro de camino, la zona publica coalicion_fallida(R, Foco, Averiadas): el foco vuelve a
+                     estar pendiente y los demás se detienen y quedan libres
                         ▼
-       al cerrarse el foco o fallar la coalición, quien creó el grupo lo disuelve. Si no se ha resuelto, antes añade vencido(esquema)
-       y registra en Recolector las obligaciones incumplidas
+       al cerrarse el foco o averiarse un miembro, quien creó el grupo lo disuelve. Si no se ha resuelto, antes añade
+       vencido(esquema, agente) por cada incumplidor y registra en Recolector las obligaciones incumplidas
                         ▼
        el responsable percibe que han concluido todas las coaliciones asignadas en la ronda
        (el coordinador en la centralizada; el lanzador en la descentralizada)

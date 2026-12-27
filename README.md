@@ -60,7 +60,7 @@ Las coaliciones se forman por rondas, en las que participan las unidades libres 
 
 Con `-Pfallos=0.1`, cada vez que una unidad sale hacia un foco tiene una probabilidad del 10 % de averiarse por el camino. La avería es permanente: la unidad se queda donde está y no vuelve a participar.
 
-Cuando llegan todos los demás miembros, el líder atiende el foco con ellos o, si el averiado es él, lo hace el de menor id. Como las coaliciones son minimales, los que quedan nunca cubren los requisitos: el foco vuelve a estar pendiente mientras quede plazo, y las unidades que no se han averiado quedan libres. Cada avería cuenta como una obligación incumplida (`obligaciones_incumplidas`).
+La coalición se disuelve en ese momento, porque es minimal y sin ese miembro no puede cubrir los requisitos. El foco vuelve a estar pendiente y los demás miembros se detienen donde están y quedan libres, de modo que se abre otra ronda si queda plazo. Cada avería cuenta como una obligación incumplida (`obligaciones_incumplidas`) de la unidad averiada; a sus compañeros no se les atribuye nada.
 
 El sorteo depende solo de la semilla, la unidad y el número de viaje, así que no cambia con el orden en que actúan los agentes.
 
