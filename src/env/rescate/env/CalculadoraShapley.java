@@ -123,6 +123,30 @@ public class CalculadoraShapley extends Artifact {
     }
 
     /**
+     * Comprueba si los pagos de una coalición están en el núcleo de su juego interno ({@link
+     * Estabilidad#enNucleoInterno}). Falla si el foco o alguna unidad no estaban en la ronda, o si falta el
+     * pago de algún miembro.
+     */
+    @OPERATION
+    void comprobarNucleoInterno(int r, Object[] coalicion, String foco, Object[] pagos,
+            OpFeedbackParam<Boolean> enNucleo) {
+        Ronda ronda = ronda(r);
+        try {
+            Coalicion c = coalicion(ronda, coalicion);
+            Foco t = buscar(ronda.pendientes(), foco);
+            Map<String, Double> porUnidad = porUnidad(pagos);
+            for (AgenteConRol m : c.miembros()) {
+                if (!porUnidad.containsKey(m.unidad().id())) {
+                    throw new IllegalArgumentException("falta el pago de " + m.unidad().id());
+                }
+            }
+            enNucleo.set(Estabilidad.enNucleoInterno(c, t, List.copyOf(ronda.pendientes().values()), ronda.tau(), porUnidad));
+        } catch (IllegalArgumentException e) {
+            failed("no se puede comprobar la estabilidad interna del foco " + foco + ": " + e.getMessage());
+        }
+    }
+
+    /**
      * Comprueba si los pagos de todas las coaliciones de la ronda {@code r}, una lista de pares
      * {@code [Unidad, Pago]},
      * están en el núcleo ({@link Estabilidad}). {@code existeEstable} indica si algún otro reparto del mismo

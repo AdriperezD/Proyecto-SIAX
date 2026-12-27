@@ -51,6 +51,17 @@
        !falla_repartir([[u3, sanitario]], t9, C);
        !falla_repartir([[u9, sanitario]], t2, C).
 
+@[test]
++!test_comprueba_la_estabilidad_interna_de_una_coalicion
+    <- !crear_calculadora(calculadora_interna, C);
+       !abrir_ronda(C);
+       Coalicion = [[u3, sanitario], [u4, canino], [u5, excarcelacion]];
+       repartir(1, Coalicion, t2, igualitario, 1, Iguales)[artifact_id(C)];
+       comprobarNucleoInterno(1, Coalicion, t2, Iguales, Interno1)[artifact_id(C)];
+       repartir(1, Coalicion, t2, shapley, 1, Shapley)[artifact_id(C)];
+       comprobarNucleoInterno(1, Coalicion, t2, Shapley, Interno2)[artifact_id(C)];
+       !assert_equals([false, true], [Interno1, Interno2]).
+
 // La ronda 2 se abre con los focos de la 1 todavía asignados: ambas se reparten con su propia situación.
 @[test]
 +!test_abrir_otra_ronda_no_altera_la_anterior
