@@ -48,6 +48,14 @@ Diseño de la evaluación:
 - [ ] Añadir a las métricas las obligaciones incumplidas (`obligaciones_incumplidas`). Sin averías siempre es 0, porque toda coalición asignada llega a tiempo.
 - [x] Concretar la heterogeneidad: las unidades especializadas son las mismas que las polivalentes (posición, velocidad y especialidad principal), con capacidad 0 en el resto.
 
+## Capítulo 5: implementación
+
+Redactado según el código. Quedan huecos marcados con `#pendiente` en el propio capítulo; al completarlos hay que retirar también la función `pendiente`:
+
+- [ ] Organización en Moise. Repasar entonces quién crea los grupos, las creencias y los mensajes de ambas variantes.
+- [ ] Averías de unidades.
+- [ ] IDP e IP _anytime_, según lo que responda el profesor.
+
 ## Capítulos 7 y 8: resultados y discusión
 
 - [ ] **H3 no se reescribe**; si los experimentos la refutan, se explica aquí. Mediciones preliminares, todas con `exhaustiva` y 8 unidades:
