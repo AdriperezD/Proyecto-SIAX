@@ -23,7 +23,8 @@
        makeArtifact(recolector, "rescate.env.Recolector", [E, R, M, H, S, U, F], Recolector);
        focus(Recolector);
        makeArtifact(calculadora, "rescate.env.CalculadoraShapley", [S], _);
-       makeArtifact(organizacion, "ora4mas.nopl.OrgBoard", ["src/org/rescate.xml"], _);
+       makeArtifact(organizacion, "ora4mas.nopl.OrgBoard", ["src/org/rescate.xml"], Organizacion);
+       focus(Organizacion);
        makeArtifact(zona_catastrofe, "rescate.env.ZonaCatastrofe", [S, U, H], Zona);
        focus(Zona);
        programarFocos(F);
@@ -75,6 +76,8 @@
        // El reparto de cada ronda se hace después de cerrarse sus focos y también se exporta.
        ?ronda(UltimaRonda, _);
        .wait(rondas(UltimaRonda));
+       // Al disolverse una coalición ya se han registrado sus obligaciones incumplidas.
+       .wait(not (group(G, _, _) & G \== coordinacion));
        .findall([T, E], estado(T, E), Estados);
        .print("Simulación terminada tras ", UltimaRonda, " rondas: ", Estados);
        // Lo registra este agente, y no quien atiende, para que esté completo antes de exportar.

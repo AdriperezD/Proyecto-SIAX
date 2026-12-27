@@ -67,6 +67,7 @@ han_respondido(_, Tau) :- instante(Ahora) & Ahora > Tau.
        !crear_coalicion(T, C);
        lookupArtifact(T, Tarea);
        asignar(C)[artifact_id(Tarea)];
+       !!supervisar_coalicion(T);
        .nth(0, C, [Lider, _]);
        !enviar(Lider, tell, lider(T, C));
        for (.member([I, Rol], C)) {

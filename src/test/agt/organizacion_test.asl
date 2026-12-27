@@ -58,9 +58,9 @@
        goalAchieved(desplazarse)[artifact_id(S)];
        .wait(exigido(s4, intervenir), 2000);
        addFact("vencido(s4)")[artifact_id(N)];
-       .wait(incumplido(s4, _), 2000);
+       .wait(incumplida(N, _, _), 2000);
        .wait(200);
-       .findall(O, incumplido(s4, O), Incumplidos);
+       .findall(O, incumplida(N, _, O), Incumplidos);
        !assert_equals([intervenir], Incumplidos).
 
 @[test]
@@ -72,11 +72,10 @@
        };
        addFact("vencido(s5)")[artifact_id(N)];
        .wait(200);
-       !assert_false(incumplido(s5, _)).
+       !assert_false(incumplida(N, _, _)).
 
 // Obligaciones de la norma plazo, que son las únicas cuyo plazo es vencido(S).
 +obligation(Yo, _, done(S, O, Yo), vencido(S)) : .my_name(Yo) <- +exigido(S, O).
-+oblUnfulfilled(obligation(_, _, done(S, O, _), vencido(S))) <- +incumplido(S, O).
 
 // Cada test usa su propia organización, porque se ejecutan a la vez en el mismo workspace.
 +!crear_grupo(NombreOrg, NombreGrupo, Tipo, Org, Grupo)

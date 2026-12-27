@@ -27,6 +27,7 @@ han_llegado([[I, _] | Resto], X, Y) :- unidad(I, _, X, Y, _) & han_llegado(Resto
     <- +asignada(T);
        lookupArtifact(T, Tarea);
        focus(Tarea);
+       !observar_coalicion(T);
        !adoptar_en_coalicion(T, Rol);
        if (lider(T, _)) {
            !adoptar_en_coalicion(T, lider);
@@ -92,6 +93,9 @@ han_llegado([[I, _] | Resto], X, Y) :- unidad(I, _, X, Y, _) & han_llegado(Resto
            .wait(cumplido(Objetivo, T));
        }.
 +!avanzar_en_foco.
+
+-foco_activo(T) : asignada(T) <- !abandonar_coalicion(T).
+-!abandonar_coalicion(_)[error_msg(M)] <- !abortar(M).
 
 +!terminar_instante
     <- .my_name(Yo);

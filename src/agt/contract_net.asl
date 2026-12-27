@@ -143,6 +143,7 @@ concluido(R, K, Foco) :- cfp(R, K + 1, Foco).
            !crear_coalicion(T, C);
            lookupArtifact(T, Tarea);
            asignar(C)[artifact_id(Tarea)];
+           !!supervisar_coalicion(T);
        }.
 +!concluir(_, _, _, _).
 
