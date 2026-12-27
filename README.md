@@ -76,7 +76,7 @@ La variante no se configura: se deduce de la estrategia.
 
 Todas parten de la misma lista de coaliciones minimales factibles de cada foco: las que cubren sus requisitos, llegan antes del plazo y no tienen miembros prescindibles. Solo cambia cómo eligen entre ellas, sin asignar una unidad a más de un foco.
 
-- **`exhaustiva`**: prueba todas las combinaciones posibles y devuelve la de mayor valor total. Garantiza el óptimo de cada ronda, pero no el del conjunto de la simulación, porque no conoce los focos que aparecerán después. Además, su tiempo crece exponencialmente con el número de unidades y focos.
+- **`exhaustiva`**: prueba todas las combinaciones posibles y devuelve la de mayor valor total. A igual valor prefiere la que ocupa menos unidades y, después, la que antes llega. Garantiza el óptimo de cada ronda, pero no el del conjunto de la simulación, porque no conoce los focos que aparecerán después. Además, su tiempo crece exponencialmente con el número de unidades y focos.
 - **`voraz`**: recorre los focos de mayor a menor valor y asigna a cada uno la coalición disponible con menos miembros y, en caso de empate, la que antes llega. Es rápida, pero no garantiza el óptimo.
 - **`aleatoria`**: recorre los focos en orden aleatorio y asigna a cada uno una coalición disponible al azar. Sirve como línea base, y la misma semilla da siempre el mismo resultado; en cada ronda usa una secuencia distinta.
 - **`contract_net`**: la unidad libre más cercana a cada foco lo anuncia a las demás, recibe sus propuestas y elige entre ellas con el criterio de `voraz`. Una unidad elegida para varios focos confirma solo el de más valor, y los demás se vuelven a anunciar. No necesita un centro, a cambio de más mensajes.

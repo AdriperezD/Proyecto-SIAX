@@ -115,6 +115,18 @@ class ExhaustivaTest {
     }
 
     @Test
+    void aIgualValorOcupaMenosUnidadesYLlegaAntes() {
+        Unidad debil1 = sanitario("u1");
+        Unidad debil2 = sanitario("u2");
+        Unidad lejana = new Unidad("u3", new int[] {2, 0, 0, 0, 0}, new Posicion(3, 0), 1);
+        Unidad cercana = new Unidad("u4", new int[] {2, 0, 0, 0, 0}, new Posicion(2, 0), 1);
+        Foco t = foco("t1", 2, 5);
+        // La pareja u1 y u2 ya está en el foco, pero una sola unidad basta, y u4 llega antes que u3.
+        assertEquals(Map.of(t, coalicion(cercana)),
+                new Exhaustiva().formar(minimales(List.of(debil1, debil2, lejana, cercana), List.of(t))));
+    }
+
+    @Test
     void unFocoSinCoalicionFactibleNoImpideAtenderElResto() {
         Unidad u1 = sanitario("u1");
         Foco imposible = foco("t1", 2, 9);

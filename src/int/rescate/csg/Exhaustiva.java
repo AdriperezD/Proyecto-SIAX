@@ -9,14 +9,15 @@ import java.util.Map;
 
 import rescate.modelo.AgenteConRol;
 import rescate.modelo.Coalicion;
+import rescate.modelo.Factibilidad;
 import rescate.modelo.Foco;
 
 /**
  * Enumeración exhaustiva: recorre todas las soluciones de la ronda formadas por coaliciones minimales y
  * devuelve la de mayor valor (eq-objetivo), que por la Propiedad 1 es un óptimo del problema completo. A
- * igualdad de valor se queda con la primera que encuentra. No descarta soluciones con cotas, porque es
- * la referencia sin optimizar de la comparación, así que su tiempo crece exponencialmente con el número
- * de unidades y de focos.
+ * igualdad de valor prefiere la que ocupa menos unidades y, después, la de menor suma de tiempos de llegada, para
+ * dejar más unidades libres a las rondas siguientes. No descarta soluciones con cotas, porque es la referencia
+ * sin optimizar de la comparación, así que su tiempo crece exponencialmente con el número de unidades y de focos.
  */
 public final class Exhaustiva implements EstrategiaCSG {
 
@@ -26,10 +27,10 @@ public final class Exhaustiva implements EstrategiaCSG {
     }
 
     /**
-     * Una coalición y el conjunto de sus unidades, representadas por su índice. Se prepara una sola vez
-     * para que el tiempo medido sea el de la enumeración y no el de comparar ids.
+     * Una coalición, el conjunto de sus unidades, representadas por su índice, y lo que tarda en llegar. Se
+     * prepara una sola vez para que el tiempo medido sea el de la enumeración y no el de comparar ids.
      */
-    private record Opcion(Coalicion coalicion, BitSet unidades) {}
+    private record Opcion(Coalicion coalicion, BitSet unidades, double llegada) {}
 
     /** Búsqueda en profundidad con un nivel por foco. */
     private static final class Busqueda {
@@ -40,6 +41,8 @@ public final class Exhaustiva implements EstrategiaCSG {
         private final Coalicion[] parcial;
         private Coalicion[] mejor;
         private double mejorValor = -1;
+        private int mejorUnidades;
+        private double mejorLlegada;
 
         Busqueda(Map<Foco, List<Coalicion>> minimales) {
             focos = List.copyOf(minimales.keySet());
@@ -52,14 +55,15 @@ public final class Exhaustiva implements EstrategiaCSG {
                     for (AgenteConRol m : c.miembros()) {
                         unidades.set(indices.computeIfAbsent(m.unidad().id(), id -> indices.size()));
                     }
-                    deFoco.add(new Opcion(c, unidades));
+                    // El instante actual suma lo mismo a todas las llegadas, así que no afecta al orden.
+                    deFoco.add(new Opcion(c, unidades, Factibilidad.llegada(c, t, 0)));
                 }
                 opciones.add(deFoco);
             }
         }
 
         Map<Foco, Coalicion> resolver() {
-            asignarDesde(0, 0);
+            asignarDesde(0, 0, 0);
             Map<Foco, Coalicion> asignacion = new LinkedHashMap<>();
             for (int k = 0; k < mejor.length; k++) {
                 if (mejor[k] != null) {
@@ -69,11 +73,16 @@ public final class Exhaustiva implements EstrategiaCSG {
             return asignacion;
         }
 
-        /** Prueba las opciones del foco k y los siguientes; {@code valor} es el de la asignación parcial. */
-        private void asignarDesde(int k, double valor) {
+        /**
+         * Prueba las opciones del foco k y los siguientes; {@code valor} y {@code llegada}, la suma de los
+         * tiempos de llegada de las coaliciones, son los de la asignación parcial.
+         */
+        private void asignarDesde(int k, double valor, double llegada) {
             if (k == focos.size()) {
-                if (valor > mejorValor) {
+                if (mejora(valor, llegada)) {
                     mejorValor = valor;
+                    mejorUnidades = ocupadas.cardinality();
+                    mejorLlegada = llegada;
                     mejor = parcial.clone();
                 }
                 return;
@@ -83,13 +92,22 @@ public final class Exhaustiva implements EstrategiaCSG {
                 if (!ocupadas.intersects(o.unidades())) {
                     ocupadas.or(o.unidades());
                     parcial[k] = o.coalicion();
-                    asignarDesde(k + 1, valor + focos.get(k).w());
+                    asignarDesde(k + 1, valor + focos.get(k).w(), llegada + o.llegada());
                     ocupadas.andNot(o.unidades());
                 }
             }
             // El foco también puede quedar sin atender, para reservar sus unidades a otros.
             parcial[k] = null;
-            asignarDesde(k + 1, valor);
+            asignarDesde(k + 1, valor, llegada);
+        }
+
+        /** Indica si la asignación parcial, ya completa, es preferible a la mejor encontrada. */
+        private boolean mejora(double valor, double llegada) {
+            if (valor != mejorValor) {
+                return valor > mejorValor;
+            }
+            int unidades = ocupadas.cardinality();
+            return unidades < mejorUnidades || (unidades == mejorUnidades && llegada < mejorLlegada);
         }
     }
 }
