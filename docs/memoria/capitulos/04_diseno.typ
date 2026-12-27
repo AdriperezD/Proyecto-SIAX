@@ -124,10 +124,10 @@ Los siguientes diagramas describen el sistema con las cinco vistas de la metodol
 
 #figure(
   image("../figuras/ingenias_organizacion.svg", width: 100%),
-  caption: [Vista de organización: grupos, roles con su herencia y cardinalidad, y esquema social perseguido por cada coalición.],
+  caption: [Vista de organización: grupos, roles con su herencia y cardinalidad, y esquema social del que es responsable cada coalición.],
 ) <fig-organizacion>
 
-La @fig-organizacion representa la organización `SistemaRescate` con sus dos tipos de grupo. Cada `Coalicion_k` se crea y se disuelve dinámicamente y persigue el esquema `atender_foco`. Los roles de especialidad heredan de `especialista`, y cada unidad desempeña en cada coalición uno solo de los roles que permite su vector de capacidades y, en una de ellas por coalición, también el de líder.
+La @fig-organizacion representa la organización `SistemaRescate` con sus dos tipos de grupo. Cada `Coalicion_k` se crea y se disuelve dinámicamente y es responsable del esquema `atender_foco`. Las líneas discontinuas son relaciones de Moise que no forman parte de INGENIAS. Los roles de especialidad heredan de `especialista`, y cada unidad desempeña en cada coalición uno solo de los roles que permite su vector de capacidades y, en una de ellas por coalición, también el de líder.
 
 #figure(
   image("../figuras/ingenias_agentes.png", width: 100%),

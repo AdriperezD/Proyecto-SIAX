@@ -3,14 +3,14 @@
 <defs><marker id="ar" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L12,6 L1,11" fill="none" stroke="#000"/></marker><marker id="tri" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L12,6 L1,11 z" fill="#fff" stroke="#000"/></marker><marker id="dia" viewBox="0 0 20 12" refX="20" refY="6" markerWidth="20" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,6 L10,1 L20,6 L10,11 z" fill="#fff" stroke="#000"/></marker></defs>
 <rect x="270" y="82" width="360" height="410" rx="0" fill="#fff" stroke="#b85450" stroke-dasharray="6 4"/>
 <polyline points="450,82 450,61" fill="none" stroke="#000"/>
-<polyline points="170,255 295,130" fill="none" stroke="#000" marker-end="url(#ar)"/>
-<polyline points="730,255 605,130" fill="none" stroke="#000" marker-end="url(#ar)"/>
-<polyline points="170,265 295,230" fill="none" stroke="#000" marker-end="url(#ar)"/>
-<polyline points="730,265 605,230" fill="none" stroke="#000" marker-end="url(#ar)"/>
-<polyline points="170,275 295,330" fill="none" stroke="#000" marker-end="url(#ar)"/>
-<polyline points="730,275 605,330" fill="none" stroke="#000" marker-end="url(#ar)"/>
-<polyline points="170,285 295,430" fill="none" stroke="#000" marker-end="url(#ar)"/>
-<polyline points="730,285 605,430" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<polyline points="295,130 170,255" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<polyline points="605,130 730,255" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<polyline points="295,230 170,265" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<polyline points="605,230 730,265" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<polyline points="295,330 170,275" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<polyline points="605,330 730,275" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<polyline points="295,430 170,285" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<polyline points="605,430 730,285" fill="none" stroke="#000" marker-end="url(#ar)"/>
 <polygon points="322.0,7.0 578.0,7.0 600.0,34 578.0,61.0 322.0,61.0 300.0,34" fill="#f8cecc" stroke="#b85450"/>
 <text x="450" y="30.5" font-size="13" text-anchor="middle">«Interaction»</text>
 <text x="450" y="47.5" font-size="13" text-anchor="middle" font-weight="bold">FormacionCentralizada</text>

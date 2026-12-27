@@ -89,16 +89,16 @@
 <rect x="15" y="872" width="180" height="56" rx="12" fill="#dae8fc" stroke="#6c8ebf"/>
 <text x="105" y="896.5" font-size="13" text-anchor="middle">«Agent»</text>
 <text x="105" y="913.5" font-size="13" text-anchor="middle" font-weight="bold">centro_coordinacion</text>
-<rect x="217" y="180.5" width="91" height="15" fill="#fff"/>
-<text x="262" y="191.5" font-size="12" text-anchor="middle">WFResponsible</text>
-<rect x="217" y="275.5" width="91" height="15" fill="#fff"/>
-<text x="262" y="286.5" font-size="12" text-anchor="middle">WFResponsible</text>
-<rect x="217" y="560.5" width="91" height="15" fill="#fff"/>
-<text x="262" y="571.5" font-size="12" text-anchor="middle">WFResponsible</text>
-<rect x="217" y="655.5" width="91" height="15" fill="#fff"/>
-<text x="262" y="666.5" font-size="12" text-anchor="middle">WFResponsible</text>
-<rect x="215" y="893" width="91" height="15" fill="#fff"/>
-<text x="260" y="904" font-size="12" text-anchor="middle">WFResponsible</text>
+<rect x="215" y="180.5" width="95" height="15" fill="#fff"/>
+<text x="262" y="191.5" font-size="12" text-anchor="middle">WFResponsable</text>
+<rect x="215" y="275.5" width="95" height="15" fill="#fff"/>
+<text x="262" y="286.5" font-size="12" text-anchor="middle">WFResponsable</text>
+<rect x="215" y="560.5" width="95" height="15" fill="#fff"/>
+<text x="262" y="571.5" font-size="12" text-anchor="middle">WFResponsable</text>
+<rect x="215" y="655.5" width="95" height="15" fill="#fff"/>
+<text x="262" y="666.5" font-size="12" text-anchor="middle">WFResponsable</text>
+<rect x="213" y="893" width="95" height="15" fill="#fff"/>
+<text x="260" y="904" font-size="12" text-anchor="middle">WFResponsable</text>
 <rect x="720" y="108" width="205" height="64" rx="0" fill="#f5f5f5" stroke="#666"/>
 <line x1="732" y1="108" x2="732" y2="172" stroke="#666"/>
 <line x1="913" y1="108" x2="913" y2="172" stroke="#666"/>

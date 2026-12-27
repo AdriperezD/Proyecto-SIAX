@@ -8,6 +8,7 @@
 <polyline points="1194.5,460 1194.5,410 910,410 910,362" fill="none" stroke="#000" marker-end="url(#tri)"/>
 <line x1="518.7" y1="80.0" x2="290.0" y2="154.0" stroke="#000" marker-end="url(#ar)"/>
 <line x1="630.0" y1="80.0" x2="630.0" y2="154.0" stroke="#000" marker-end="url(#ar)"/>
+<line x1="770.0" y1="62.0" x2="1104.0" y2="154.0" stroke="#000" marker-end="url(#ar)"/>
 <line x1="780.0" y1="184.0" x2="930.0" y2="184.0" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
 <line x1="155.0" y1="228.0" x2="155.0" y2="300.0" stroke="#000" marker-end="url(#ar)"/>
 <line x1="580.0" y1="228.0" x2="500.0" y2="300.0" stroke="#000" marker-end="url(#ar)"/>
@@ -21,10 +22,11 @@
 <line x1="610.0" y1="680.0" x2="798.5" y2="522.0" stroke="#000" marker-end="url(#ar)"/>
 <line x1="610.0" y1="680.0" x2="996.5" y2="522.0" stroke="#000" marker-end="url(#ar)"/>
 <line x1="610.0" y1="680.0" x2="1194.5" y2="522.0" stroke="#000" marker-end="url(#ar)"/>
-<rect x="1028.8" y="400.9" width="122.5" height="18.2" fill="#fff"/><text x="1090.0" y="414.9" font-size="14" text-anchor="middle">ORoleInheritance</text>
+<rect x="1028.8" y="400.9" width="122.5" height="18.2" fill="#fff"/><text x="1090.0" y="414.9" font-size="14" text-anchor="middle">ARoleInheritance</text>
 <rect x="368.6" y="107.9" width="71.5" height="18.2" fill="#fff"/><text x="404.4" y="121.9" font-size="14" text-anchor="middle">OHasGroup</text>
 <rect x="594.2" y="107.9" width="71.5" height="18.2" fill="#fff"/><text x="630.0" y="121.9" font-size="14" text-anchor="middle">OHasGroup</text>
-<rect x="819.2" y="174.9" width="71.5" height="18.2" fill="#fff"/><text x="855.0" y="188.9" font-size="14" text-anchor="middle">WFPursues</text>
+<rect x="812.0" y="174.9" width="86.0" height="18.2" fill="#fff"/><text x="855.0" y="188.9" font-size="14" text-anchor="middle">responsable</text>
+<rect x="908.0" y="99.0" width="58.0" height="18.2" fill="#fff"/><text x="937.0" y="113.0" font-size="14" text-anchor="middle">OHasWF</text>
 <rect x="115.6" y="254.9" width="78.8" height="18.2" fill="#fff"/><text x="155.0" y="268.9" font-size="14" text-anchor="middle">OHasMember</text>
 <rect x="500.6" y="254.9" width="78.8" height="18.2" fill="#fff"/><text x="540.0" y="268.9" font-size="14" text-anchor="middle">OHasMember</text>
 <rect x="740.6" y="254.9" width="78.8" height="18.2" fill="#fff"/><text x="780.0" y="268.9" font-size="14" text-anchor="middle">OHasMember</text>
@@ -37,11 +39,11 @@
 <text x="630.0" y="46.6" font-size="16" text-anchor="middle">«Organization»</text>
 <text x="630.0" y="66.6" font-size="16" text-anchor="middle" font-weight="bold">SistemaRescate</text>
 <path d="M10,140 h50 v14 h240 v74 h-290 z M10,154 h50" fill="#f5e6f8" stroke="#9673a6"/>
-<text x="155.0" y="176.6" font-size="16" text-anchor="middle">«Group»</text>
+<text x="155.0" y="176.6" font-size="16" text-anchor="middle">«OrganizationGroup»</text>
 <text x="155.0" y="196.6" font-size="16" text-anchor="middle" font-weight="bold">GrupoCoordinacion</text>
 <text x="155.0" y="216.6" font-size="16" text-anchor="middle" font-style="italic">(solo variante centralizada)</text>
 <path d="M480,140 h50 v14 h250 v74 h-300 z M480,154 h50" fill="#f5e6f8" stroke="#9673a6"/>
-<text x="630.0" y="176.6" font-size="16" text-anchor="middle">«Group»</text>
+<text x="630.0" y="176.6" font-size="16" text-anchor="middle">«OrganizationGroup»</text>
 <text x="630.0" y="196.6" font-size="16" text-anchor="middle" font-weight="bold">Coalicion_k</text>
 <text x="630.0" y="216.6" font-size="16" text-anchor="middle" font-style="italic">(creado y disuelto dinámicamente)</text>
 <path d="M930,140 h50 v14 h310 v74 h-360 z M930,154 h50" fill="#f5e6f8" stroke="#9673a6"/>
