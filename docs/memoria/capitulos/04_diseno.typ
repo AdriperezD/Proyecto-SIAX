@@ -201,4 +201,4 @@ Las hipótesis se contrastan así:
 
 - *H1:* con los tiempos y la memoria de IDP frente a la enumeración exhaustiva en las instancias de 8 y 15 unidades.
 - *H2:* con el instante en que el perfil _anytime_ supera el 90 % del óptimo.
-- *H3:* con la proporción de repartos en el núcleo según el criterio de reparto.
+- *H3:* con la proporción de rondas cuyo reparto está en el núcleo y con el número de unidades con incentivo para desviarse, según el criterio de reparto. La proporción se da también respecto a las rondas en las que existe algún reparto estable, porque en las demás ningún criterio puede estar en el núcleo. Se mide sin averías: los miembros de una coalición que falla no cobran, y la inestabilidad que eso provoca no se debe al criterio.
