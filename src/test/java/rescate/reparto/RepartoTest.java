@@ -86,6 +86,29 @@ class RepartoTest {
     }
 
     @Test
+    void laEstabilidadInternaSoloMiraLosSubgruposDeLaCoalicion() {
+        Map<String, Double> iguales = new Igualitario().repartir(EN_DERRUMBE, DERRUMBE);
+        Map<String, Double> shapley = new ShapleyExacto(FOCOS, 0).repartir(EN_DERRUMBE, DERRUMBE);
+        // {u4, u5} podría atender la búsqueda, que vale más de lo que le da el igualitario.
+        assertFalse(Estabilidad.enNucleoInterno(EN_DERRUMBE, DERRUMBE, FOCOS, 0, iguales));
+        assertTrue(Estabilidad.enNucleoInterno(EN_DERRUMBE, DERRUMBE, FOCOS, 0, shapley));
+    }
+
+    /** Shapley no ve que u1 es sustituible por una unidad libre, así que solo es estable dentro de la coalición. */
+    @Test
+    void laCompetenciaExternaRompeElNucleoPeroNoLaEstabilidadInterna() {
+        Unidad libre = new Unidad("libre", new int[] {2, 0, 0, 0, 0}, new Posicion(0, 1), 1);
+        List<Foco> focos = List.of(INCENDIO);
+        Map<Foco, List<Coalicion>> minimales = minimales(List.of(U1, U2, libre), focos);
+        Map<String, Double> shapley = new ShapleyExacto(focos, 0).repartir(EN_INCENDIO, INCENDIO);
+        assertPagos(Map.of("u1", 3.0, "u2", 3.0), shapley, DELTA);
+        assertTrue(Estabilidad.enNucleoInterno(EN_INCENDIO, INCENDIO, focos, 0, shapley));
+        assertEquals(new Estabilidad(false, 2, 3), Estabilidad.comprobar(minimales, shapley));
+        // El único reparto estable da todo el valor a la unidad insustituible.
+        assertTrue(Estabilidad.comprobar(minimales, Map.of("u1", 0.0, "u2", 6.0)).enNucleo());
+    }
+
+    @Test
     void elProporcionalPremiaLaParteDelRequisitoCubierta() {
         Posicion p = new Posicion(0, 0);
         Unidad a = new Unidad("a", new int[] {1, 0, 0, 0, 0}, p, 1);
@@ -183,7 +206,10 @@ class RepartoTest {
             assertPagos(shapleyPorOrdenes(c, t, focos), shapley, DELTA);
             for (Map<String, Double> pagos : List.of(shapley, new Igualitario().repartir(c, t))) {
                 boolean estable = Estabilidad.comprobar(minimales, pagos).enNucleo();
-                assertEquals(enNucleoPorFuerzaBruta(unidades, focos, pagos), estable, "semilla " + semilla);
+                assertEquals(enNucleoPorFuerzaBruta(unidades, focos, pagos, true), estable, "semilla " + semilla);
+                List<Unidad> miembros = c.miembros().stream().map(AgenteConRol::unidad).toList();
+                assertEquals(enNucleoPorFuerzaBruta(miembros, focos, pagos, false),
+                        Estabilidad.enNucleoInterno(c, t, focos, 0, pagos), "semilla " + semilla);
                 if (estable) {
                     assertEquals(t.w(), RepartoEstable.minimoPagoTotal(minimales), 1e-6, "semilla " + semilla);
                     estables++;
@@ -228,8 +254,11 @@ class RepartoTest {
         return resultado;
     }
 
-    private static boolean enNucleoPorFuerzaBruta(List<Unidad> unidades, List<Foco> focos, Map<String, Double> pagos) {
-        for (int mascara = 1; mascara < 1 << unidades.size(); mascara++) {
+    /** {@code conTodas} indica si se comprueba también el grupo formado por todas las unidades. */
+    private static boolean enNucleoPorFuerzaBruta(List<Unidad> unidades, List<Foco> focos, Map<String, Double> pagos,
+            boolean conTodas) {
+        int grupos = (1 << unidades.size()) - (conTodas ? 0 : 1);
+        for (int mascara = 1; mascara < grupos; mascara++) {
             List<Unidad> s = new ArrayList<>();
             double recibido = 0;
             for (int i = 0; i < unidades.size(); i++) {

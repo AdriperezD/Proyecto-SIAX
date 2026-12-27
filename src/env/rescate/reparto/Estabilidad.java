@@ -54,4 +54,13 @@ public record Estabilidad(boolean enNucleo, int unidadesConIncentivo, double inc
         }
         return new Estabilidad(conIncentivo.isEmpty(), conIncentivo.size(), maximo);
     }
+
+    /**
+     * Estabilidad interna (eq-nucleo-interno): indica si ningún subgrupo propio de la coalición {@code c}, que
+     * atiende {@code t}, ganaría más por su cuenta. A diferencia del núcleo, no tiene en cuenta a las unidades
+     * de fuera de la coalición. {@code focos} son los focos pendientes de la ronda, abierta en {@code tau}.
+     */
+    public static boolean enNucleoInterno(Coalicion c, Foco t, List<Foco> focos, double tau, Map<String, Double> pagos) {
+        return new JuegoInterno(c, t, focos, tau).enNucleo(pagos, TOLERANCIA);
+    }
 }

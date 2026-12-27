@@ -87,6 +87,25 @@ final class JuegoInterno {
         return false;
     }
 
+    /**
+     * Indica si el reparto está en el núcleo del juego interno: ningún subgrupo propio S vale más que lo que
+     * recibe, salvo por {@code tolerancia}. La coalición completa recibe siempre su valor w_t.
+     */
+    boolean enNucleo(Map<String, Double> pagos, double tolerancia) {
+        for (int s = 1; s < (1 << jugadores()) - 1; s++) {
+            double recibido = 0;
+            for (int i = 0; i < jugadores(); i++) {
+                if ((s & (1 << i)) != 0) {
+                    recibido += pagos.get(ids.get(i));
+                }
+            }
+            if (valor(s) - recibido > tolerancia) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Asocia a cada miembro, por id, el pago de su posición. */
     Map<String, Double> pagos(double[] x) {
         Map<String, Double> pagos = new LinkedHashMap<>();
