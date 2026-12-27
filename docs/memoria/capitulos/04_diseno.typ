@@ -12,7 +12,7 @@ El sistema simula la zona de catástrofe y, en cada ronda, ejecuta el siguiente 
 + Se forman las coaliciones para los focos pendientes con las unidades libres. En la variante centralizada lo hace el centro de coordinación ejecutando uno de los algoritmos de CSG; en la descentralizada, las propias unidades mediante Contract Net.
 + Cada coalición se materializa como un grupo Moise: se crea el grupo, cada miembro adopta el rol que se le ha asignado en esa coalición, uno de ellos adopta además el rol de líder y todos se comprometen con las misiones del esquema `atender_foco`, cuyas obligaciones vencen en $dl_t$.
 + Los miembros se desplazan, y el líder invoca la operación `atender` del artefacto del foco, que comprueba la cobertura y el plazo.
-+ Se calcula el reparto del valor según el criterio configurado y se comprueba su estabilidad. El recolector registra todas las métricas y el grupo se disuelve.
++ Se calcula el reparto del valor según el criterio configurado y se comprueba su estabilidad. Este paso se realiza una vez por ronda, cuando se han cerrado todos sus focos asignados, porque la estabilidad depende de los pagos de todas las coaliciones. El recolector registra todas las métricas y los grupos se disuelven.
 
 Las rondas pueden solaparse: mientras unas coaliciones se desplazan, las unidades libres pueden formar otras en una ronda posterior. El tiempo es discreto y avanza cuando todas las unidades han terminado sus acciones en el instante actual. Si en ese instante corresponde abrir una ronda, la zona la abre antes de avanzar y espera a que las unidades terminen de nuevo, de modo que las que se acaban de liberar también participan en ella.
 
@@ -33,7 +33,7 @@ Los algoritmos de CSG (exhaustivo, IDP, IP _anytime_, voraz y aleatorio) se impl
 
 #figure(
   table(
-    columns: (0.9fr, 1fr, 1.2fr, 1fr),
+    columns: (1.25fr, 1fr, 1.2fr, 1fr),
     table.header[Agente][Responsabilidad][Comportamiento][Conocimiento],
     [`unidad_rescate` \ (uno por unidad)],
     [Formar parte de coaliciones y ejecutar los focos asignados.],
@@ -50,23 +50,27 @@ Los algoritmos de CSG (exhaustivo, IDP, IP _anytime_, voraz y aleatorio) se impl
 
 La unidad de rescate es un agente autónomo en ambas variantes: aunque en la centralizada recibe la asignación, es ella la que adopta el rol, se compromete con las misiones y gestiona su desplazamiento. Esto permite, por ejemplo, que una unidad que falla durante el trayecto deje sin cumplir su obligación, lo que la organización detecta como una violación.
 
+Además de los agentes del modelo hay un agente auxiliar, `lanzador`, que no participa en la formación de coaliciones. Lee la configuración de la ejecución, crea los artefactos y los demás agentes y, al terminar, exporta las métricas. En la variante descentralizada, en la que no hay coordinador, también solicita el reparto de cada ronda.
+
 == Entorno
 
+// La tabla ocupa más de una página.
+#show figure.where(label: <tab-artefactos>): set block(breakable: true)
 #figure(
   table(
     columns: (1fr, 1.4fr, 1.6fr),
     table.header[Artefacto][Propiedades observables y señales][Operaciones],
     [`ZonaCatastrofe` \ (uno)],
-    [Dimensiones de la cuadrícula, instante actual $tau$, última ronda abierta `ronda(r, tau)`, número de focos por aparecer, un `foco_activo(t)` por cada foco sin cerrar y un `averiada(i)` por cada unidad averiada.],
-    [`tiempoViaje(i, t)`, `moverUnidad(i, destino)`. \ `programarFocos(n)`: sortea en qué instantes aparecen los $n$ focos de la simulación. \ `avanzarTiempo(i)`: indica que la unidad $i$ ha terminado en el instante actual; cuando lo han hecho todas, abre una ronda si corresponde o, si no, avanza el tiempo. \ `cerrarFoco(t, libera)`: la invoca la tarea al resolverse o caducar y retira `foco_activo(t)`; `libera` indica si había una coalición asignada, cuyas unidades quedan libres.],
+    [Dimensiones de la cuadrícula, instante actual $tau$, última ronda abierta `ronda(r, tau)`, número de focos por aparecer, un `unidad(i, cap, x, y, vel)` por cada unidad, un `foco_activo(t)` por cada foco sin cerrar, un `coalicion_asignada(r, t, coalicion)` por cada foco asignado en la ronda $r$ y un `averiada(i)` por cada unidad averiada.],
+    [`moverUnidad(i, destino)`: pone en camino a la unidad $i$. \ `programarFocos(n)`: sortea en qué instantes aparecen los $n$ focos de la simulación. \ `avanzarTiempo(i)`: indica que la unidad $i$ ha terminado en el instante actual; cuando lo han hecho todas, abre una ronda si corresponde o, si no, avanza el tiempo. \ `cerrarFoco(t, libera)`: la invoca la tarea al resolverse o caducar y retira `foco_activo(t)`; `libera` indica si había una coalición asignada, cuyas unidades quedan libres. \ `publicarCoalicion(t, coalicion)`: la invoca la tarea al asignarse y publica `coalicion_asignada`.],
 
     [`Tarea` \ (una por foco)],
     [$req_t$, $loc_t$, $dl_t$, $w_t$ y estado (pendiente, asignado, resuelto, caducado).],
-    [`asignar(coalicion)`: reserva un foco pendiente para una coalición; falla si ya está asignado o si su plazo ha vencido. \ `atender(coalicion)`: comprueba la cobertura y la llegada en plazo. Si se cumplen, marca el foco como resuelto; si no, lo devuelve a pendiente mientras quede plazo y, si no queda, lo marca como caducado. \ `caducar(tau)`: la invoca la zona al avanzar el tiempo y marca como caducado un foco pendiente o asignado cuyo plazo ha vencido.],
+    [`asignar(coalicion)`: reserva un foco pendiente para una coalición; falla si ya está asignado o si su plazo ha vencido. \ `atender(coalicion)`: falla si algún miembro no ha llegado a la casilla del foco; si están todos, comprueba la cobertura y la llegada en plazo. Si se cumplen, marca el foco como resuelto; si no, lo devuelve a pendiente mientras quede plazo y, si no queda, lo marca como caducado. \ `caducar(tau)`: la invoca la zona al avanzar el tiempo y marca como caducado un foco pendiente o asignado cuyo plazo ha vencido.],
 
     [`CalculadoraShapley` \ (uno)],
     [—],
-    [`repartir(coalicion, foco, criterio, m)`: calcula el reparto igualitario, proporcional, Shapley exacto o Shapley con $m$ permutaciones. \ `comprobarNucleo(x)`: aplica la Propiedad 2.],
+    [`abrirRonda(r, unidades, focos, tau)`: guarda las unidades libres y los focos pendientes al abrirse la ronda $r$. \ `repartir(r, coalicion, foco, criterio, m)`: calcula el reparto igualitario, proporcional, Shapley exacto o Shapley con $m$ permutaciones. \ `comprobarNucleo(r, pagos)`: aplica la Propiedad 2 a los pagos de todas las coaliciones de la ronda e indica si existe algún reparto estable. \ `calcularGini(pagos)` y `calcularErrorShapley(r, coalicion, foco, pagos)`: miden el reparto de una coalición.],
 
     [`Recolector` \ (uno)],
     [Métricas acumuladas de la ejecución.],
@@ -75,7 +79,9 @@ La unidad de rescate es un agente autónomo en ambas variantes: aunque en la cen
   caption: [Artefactos CArtAgO del workspace `zona`.],
 ) <tab-artefactos>
 
-El entorno también es un medio de comunicación indirecta. Los focos se publican como propiedades observables, de modo que todas las unidades los perciben sin necesidad de mensajes. El estado de cada foco es visible para todos y evita que dos coaliciones lo atiendan a la vez.
+El entorno también es un medio de comunicación indirecta. Los focos se publican como propiedades observables, de modo que todas las unidades los perciben sin necesidad de mensajes. El estado de cada foco es visible para todos y evita que dos coaliciones lo atiendan a la vez. También lo son las coaliciones asignadas, de las que las unidades deducen, en la variante descentralizada, cuáles siguen libres y qué focos quedan pendientes.
+
+La calculadora guarda la situación de cada ronda porque tanto el valor de Shapley como el núcleo dependen de lo que cada grupo podía conseguir al abrirse, y cuando se reparte el valor las unidades ya se han desplazado. La identifica por su número porque las rondas pueden solaparse. El recolector lo usan todos los agentes: cada uno registra los mensajes que envía, quien forma las coaliciones registra su tiempo de cómputo, quien solicita el reparto registra su estabilidad y `lanzador` registra los focos cerrados y exporta el fichero.
 
 == Organización
 
@@ -93,14 +99,20 @@ Las unidades *cooperan*, porque todas comparten el objetivo de maximizar el valo
 
 *Variante centralizada.* Al abrirse una ronda, cada unidad libre comunica su estado al coordinador (`tell`). El coordinador ejecuta el algoritmo de CSG y, para cada coalición formada, crea el grupo `Coalicion` y envía a cada miembro la orden de adoptar su rol (`achieve`). El número de mensajes por ronda es lineal en el número de unidades libres.
 
-*Variante descentralizada (Contract Net adaptado a coaliciones).* No hay coordinador. Al abrirse una ronda, por cada foco pendiente actúa como iniciador la unidad libre más cercana que aporte alguna capacidad requerida. El protocolo sigue estos pasos:
+*Variante descentralizada (Contract Net adaptado a coaliciones).* No hay coordinador. Al abrirse una ronda, por cada foco pendiente actúa como iniciador la unidad libre más cercana que aporte alguna capacidad requerida. A igual distancia lo es la de menor identificador, de modo que todas las unidades deducen el mismo iniciador sin comunicarse. La negociación avanza por vueltas, y en cada una se siguen estos pasos:
 
-+ El iniciador anuncia el foco a las demás unidades libres (_call for proposals_) con sus requisitos, ubicación y plazo.
-+ Cada unidad que tiene algún rol requerido por el foco responde con una propuesta que incluye los roles que puede ofrecer, con su capacidad en cada uno, y su instante estimado de llegada.
-+ El iniciador construye de forma voraz una coalición minimal factible con las propuestas recibidas, eligiendo para cada unidad seleccionada un único rol y priorizando las que más requisito cubren en ese rol y antes llegan.
-+ El iniciador acepta a los elegidos, indicando a cada uno su rol, y rechaza al resto. Los aceptados confirman, quedan comprometidos y el iniciador crea el grupo y adopta el rol de líder.
++ Cada iniciador anuncia su foco a las demás unidades libres (_call for proposals_) con sus requisitos, ubicación, plazo y valor.
++ Todas las unidades libres responden. Las que tienen algún rol requerido y no están comprometidas envían una propuesta con sus capacidades, su posición y su velocidad, de las que el iniciador deduce los roles que ofrecen y su instante de llegada. Las demás responden que no hacen propuesta.
++ El iniciador enumera las coaliciones minimales factibles que se pueden formar con las propuestas recibidas y elige la de menos miembros y, a igualdad, la que antes llega. Si no hay ninguna, avisa a todas de que el foco queda desierto en esa ronda.
++ El iniciador acepta a las unidades elegidas, indicando a cada una su rol, y rechaza al resto.
++ Cada unidad aceptada confirma un solo foco, el de más valor entre los que la han elegido, y renuncia a los demás.
++ Si confirman todos los miembros, el iniciador asigna el foco a la coalición y se crea su grupo. Si alguno renuncia, vuelve a anunciar el foco en la vuelta siguiente, en la que solo hacen propuestas las unidades que siguen sin comprometerse.
 
-Si varios focos se anuncian a la vez, una unidad sólo puede comprometerse con uno, por lo que puede rechazar una aceptación posterior. En ese caso el iniciador vuelve a anunciar el foco con las unidades restantes. Este protocolo usa solo información local y no garantiza el óptimo, pero no depende de un nodo central. Su coste se mide en número de mensajes.
+El iniciador puede no formar parte de la coalición que elige. Si forma parte de ella adopta el rol de líder; si no, lo adopta su primer miembro.
+
+Cada paso espera a todas las respuestas del anterior, y por eso responden también las unidades que no hacen propuesta. Así el resultado no depende del orden en que llegan los mensajes y las ejecuciones son reproducibles. Por el mismo motivo una unidad no confirma el primer foco que la acepta, sino el de más valor. Esta regla garantiza además que la negociación termina: en cada vuelta con algún foco elegido, el de más valor consigue a todos sus miembros, así que al menos un foco queda asignado.
+
+El iniciador usa la misma comprobación de factibilidad y el mismo criterio de elección que la estrategia voraz. La diferencia es la información disponible: cada iniciador decide sobre su foco sin conocer lo que eligen los demás. El protocolo no garantiza el óptimo, pero no depende de un nodo central. Su coste se mide en número de mensajes, y su tiempo de cómputo es la suma del que dedican todos los iniciadores a elegir, sin contar la espera de los mensajes.
 
 == Modelos INGENIAS
 
@@ -125,7 +137,7 @@ La @fig-agentes muestra que cada unidad persigue resolver los focos que se le as
   caption: [Vista de entorno: artefactos percibidos y utilizados por cada agente.],
 ) <fig-entorno>
 
-En la @fig-entorno, ambos agentes perciben la zona y los focos. Las unidades usan `atender` sobre la tarea y, en la variante descentralizada, también la calculadora y el recolector, que en la centralizada usa el coordinador.
+En la @fig-entorno, ambos agentes perciben la zona y los focos. Las unidades usan `atender` sobre la tarea. La calculadora la usa el coordinador en la variante centralizada; en la descentralizada, una de las unidades libres registra en ella la situación de la ronda y `lanzador` solicita el reparto. El recolector lo usan todos los agentes.
 
 #figure(
   image("../figuras/ingenias_objetivos.png", width: 80%),
@@ -174,14 +186,14 @@ Los experimentos combinan las siguientes variables independientes:
 
 - número de unidades $n in {8, 15, 25}$ (con 8 el óptimo es calculable);
 - número de focos ${5, 15, 30}$;
-- heterogeneidad de las capacidades, entre unidades especializadas (un único rol posible) y unidades polivalentes (varios roles posibles);
+- heterogeneidad de las capacidades, entre unidades especializadas (un único rol posible) y unidades polivalentes (varios roles posibles). Con la misma semilla, las especializadas son las mismas que las polivalentes, con igual posición, velocidad y especialidad principal, pero con capacidad 0 en el resto;
 - presión temporal, es decir, la holgura de los plazos respecto a los tiempos de viaje;
 - tasa de fallo de unidades;
 - estrategia de formación y criterio de reparto.
 
 El número de focos es el total de la simulación. Aparecen de forma escalonada, en grupos de entre 1 y 3 focos: el primero en el instante 0 y cada uno de los siguientes entre 1 y 5 instantes después del anterior. Estos valores se sortean a partir de la semilla. Este calendario no depende de la estrategia ni del número de unidades, de modo que todas las configuraciones con la misma semilla y el mismo número de focos se enfrentan a los mismos focos en los mismos instantes. El número de rondas, en cambio, es un resultado, porque depende de cuándo se liberan las unidades.
 
-Cada configuración se repite con varias semillas aleatorias. Para cada ejecución se registran el valor total obtenido, el ratio respecto al óptimo, el porcentaje de focos resueltos en plazo, el tiempo de cómputo y la memoria, el tiempo hasta la primera solución válida, el perfil _anytime_ (calidad frente a tiempo), el número de mensajes, la pertenencia al núcleo, el número de unidades con incentivo para desviarse, el incentivo máximo, el índice de Gini del reparto y el error del valor de Shapley aproximado frente al exacto.
+Cada configuración se repite con varias semillas aleatorias. Para cada ejecución se registran el valor total obtenido, el ratio respecto al óptimo, el porcentaje de focos resueltos en plazo, el tiempo de cómputo y la memoria, el tiempo hasta la primera solución válida, el perfil _anytime_ (calidad frente a tiempo), el número de mensajes, la pertenencia al núcleo, la existencia de algún reparto estable, el número de unidades con incentivo para desviarse, el incentivo máximo, el índice de Gini del reparto y el error del valor de Shapley aproximado frente al exacto.
 
 Las hipótesis se contrastan así:
 

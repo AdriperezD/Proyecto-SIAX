@@ -4,22 +4,24 @@ La memoria se actualiza de una vez al final del proyecto. Aquí se anota cada di
 
 ## Capítulo 2: fundamentación
 
-- [ ] **Pagos negativos de Shapley** (_Reparto del valor_). Se exige `x_i >= 0`, pero el valor de Shapley del juego interno puede ser negativo si un subgrupo tiene una alternativa que vale más que `w_t`. El código mantiene la fórmula.
-- [ ] **Propiedad 2** (_Medida de la estabilidad_). Supone pagos no negativos. Hay que añadir que una unidad con pago negativo se bloquea sola, porque `v({i}) >= 0`, y que en ese caso el incentivo máximo calculado es una cota inferior.
-- [ ] **Unidades con incentivo** (_Medida de la estabilidad_). Precisar que se cuentan las que pertenecen a alguna coalición _minimal_ bloqueante, no a cualquier grupo bloqueante.
-- [ ] **Existencia de un reparto estable** (_Medida de la estabilidad_). Añadir la métrica y cómo se calcula: el núcleo de una solución de valor `V` no está vacío si y solo si el mínimo pago total que satisface a todas las coaliciones minimales es `V`.
-- [ ] **Índice de Gini** (_Medida de la estabilidad_). Precisar que se calcula dentro de cada coalición y que se excluyen, contándolas aparte, las que tienen algún pago negativo.
-- [ ] **Error de Shapley aproximado** (_Medida de la estabilidad_). Definirlo: media de `|x_i - phi_i|` entre los miembros de la coalición, dividida entre `w_t`.
+- [x] **Pagos negativos de Shapley** (_Reparto del valor_). Se exige `x_i >= 0`, pero el valor de Shapley del juego interno puede ser negativo si un subgrupo tiene una alternativa que vale más que `w_t`. El código mantiene la fórmula.
+- [x] **Propiedad 2** (_Medida de la estabilidad_). Supone pagos no negativos. Hay que añadir que una unidad con pago negativo se bloquea sola, porque `v({i}) >= 0`, y que en ese caso el incentivo máximo calculado es una cota inferior.
+- [x] **Unidades con incentivo** (_Medida de la estabilidad_). Precisar que se cuentan las que pertenecen a alguna coalición _minimal_ bloqueante, no a cualquier grupo bloqueante.
+- [x] **Existencia de un reparto estable** (_Medida de la estabilidad_). Añadir la métrica y cómo se calcula: el núcleo de una solución de valor `V` no está vacío si y solo si el mínimo pago total que satisface a todas las coaliciones minimales es `V`.
+- [x] **Índice de Gini** (_Medida de la estabilidad_). Precisar que se calcula dentro de cada coalición y que se excluyen, contándolas aparte, las que tienen algún pago negativo.
+- [x] **Error de Shapley aproximado** (_Medida de la estabilidad_). Definirlo: media de `|x_i - phi_i|` entre los miembros de la coalición, dividida entre `w_t`.
+- [ ] **IDP e IP** (_Superaditividad_). Dice que siguen siendo válidos, pero suponen un valor fijo `v(C)` y aquí depende del foco, `v(C, t)`. Pendiente de la respuesta del profesor; puede afectar también a H1, H2 y los capítulos 3 y 4.
 
 ## Capítulo 4: diseño
 
 Tabla de artefactos (`tab-artefactos`):
 
-- [ ] `ZonaCatastrofe`: también publica `unidad(Id, Cap, X, Y, Vel)`. `tiempoViaje` y `averiada` no están implementados.
-- [ ] `Tarea.atender`: falla si algún miembro no ha llegado a la casilla del foco.
-- [ ] `CalculadoraShapley`: añadir `abrirRonda(r, unidades, focos, tau)`, que guarda la situación al abrirse la ronda `r`; las demás operaciones que dependen de esa situación también reciben `r`, porque las rondas pueden solaparse. `comprobarNucleo` se llama una vez por ronda con los pagos de todas las coaliciones. Añadir también `calcularGini(pagos)` y `calcularErrorShapley(r, coalicion, foco, pagos)`.
-- [ ] `ZonaCatastrofe`: también publica `coalicion_asignada(r, t, coalicion)`, que la tarea le comunica al asignarse. En la variante descentralizada las unidades deducen de ella, sin mensajes, qué unidades están libres y qué focos siguen pendientes.
-- [ ] `Recolector`: lo usan todos los agentes (mensajes) y `lanzador` (focos cerrados y exportación), no solo el coordinador. Afecta también a `fig-entorno`.
+- [x] `ZonaCatastrofe`: también publica `unidad(Id, Cap, X, Y, Vel)`. `tiempoViaje` no existe y se ha retirado.
+- [ ] `averiada` sigue en la memoria pero no está implementada: revisar cuando se hagan las averías.
+- [x] `Tarea.atender`: falla si algún miembro no ha llegado a la casilla del foco.
+- [x] `CalculadoraShapley`: añadir `abrirRonda(r, unidades, focos, tau)`, que guarda la situación al abrirse la ronda `r`; las demás operaciones que dependen de esa situación también reciben `r`, porque las rondas pueden solaparse. `comprobarNucleo` se llama una vez por ronda con los pagos de todas las coaliciones. Añadir también `calcularGini(pagos)` y `calcularErrorShapley(r, coalicion, foco, pagos)`.
+- [x] `ZonaCatastrofe`: también publica `coalicion_asignada(r, t, coalicion)`, que la tarea le comunica al asignarse. En la variante descentralizada las unidades deducen de ella, sin mensajes, qué unidades están libres y qué focos siguen pendientes.
+- [x] `Recolector`: lo usan todos los agentes (mensajes) y `lanzador` (focos cerrados y exportación), no solo el coordinador. Falta actualizar la imagen de `fig-entorno` (`ingenias_entorno.png`); el texto ya lo recoge.
 
 Organización:
 
@@ -33,18 +35,18 @@ Organización:
 
 Variante descentralizada (_Interacciones_):
 
-- [ ] Una unidad aceptada para varios focos no confirma el primero que llega, sino el de más valor. Así el resultado es reproducible y la negociación siempre termina. Por eso el protocolo avanza por vueltas, en las que cada paso espera a todas las respuestas.
-- [ ] Las unidades que no pueden aportar nada, o que ya están comprometidas, también responden (`sin_propuesta`). Si no hay coalición posible, el iniciador avisa a todas (`desierto`).
-- [ ] La propuesta lleva capacidades, posición y velocidad, en lugar de roles e instante de llegada, para usar la misma comprobación de factibilidad que el resto. El iniciador elige entre las coaliciones minimales con el criterio de `voraz`.
-- [ ] El iniciador puede no formar parte de la coalición. En ese caso lidera su primer miembro.
-- [ ] El reparto lo solicita `lanzador`, que no interviene en la negociación.
-- [ ] El tiempo de cómputo registrado es la suma del de todos los iniciadores, sin la espera de los mensajes.
+- [x] Una unidad aceptada para varios focos no confirma el primero que llega, sino el de más valor. Así el resultado es reproducible y la negociación siempre termina. Por eso el protocolo avanza por vueltas, en las que cada paso espera a todas las respuestas.
+- [x] Las unidades que no pueden aportar nada, o que ya están comprometidas, también responden (`sin_propuesta`). Si no hay coalición posible, el iniciador avisa a todas (`desierto`).
+- [x] La propuesta lleva capacidades, posición y velocidad, en lugar de roles e instante de llegada, para usar la misma comprobación de factibilidad que el resto. El iniciador elige entre las coaliciones minimales con el criterio de `voraz`.
+- [x] El iniciador puede no formar parte de la coalición. En ese caso lidera su primer miembro.
+- [x] El reparto lo solicita `lanzador`, que no interviene en la negociación.
+- [x] El tiempo de cómputo registrado es la suma del de todos los iniciadores, sin la espera de los mensajes.
 
 Diseño de la evaluación:
 
-- [ ] Añadir a las métricas las rondas en las que existe algún reparto estable.
+- [x] Añadir a las métricas las rondas en las que existe algún reparto estable.
 - [ ] Añadir a las métricas las obligaciones incumplidas (`obligaciones_incumplidas`). Sin averías siempre es 0, porque toda coalición asignada llega a tiempo.
-- [ ] Concretar la heterogeneidad: las unidades especializadas son las mismas que las polivalentes (posición, velocidad y especialidad principal), con capacidad 0 en el resto.
+- [x] Concretar la heterogeneidad: las unidades especializadas son las mismas que las polivalentes (posición, velocidad y especialidad principal), con capacidad 0 en el resto.
 
 ## Capítulos 7 y 8: resultados y discusión
 

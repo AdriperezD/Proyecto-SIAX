@@ -151,7 +151,7 @@ En consecuencia, los algoritmos solo necesitan considerar, para cada foco, sus c
 
 === Reparto del valor
 
-El valor $w_t$ de un foco resuelto se reparte entre los miembros de la coalición $C$ que lo resolvió mediante un vector $x$ con $x_i >= 0$ y $sum_(i in C) x_i = w_t$. Se comparan tres criterios, que representan tres ideas distintas de lo que es justo. En todos ellos la aportación de una unidad es la de su rol en la coalición, no su vector completo.
+El valor $w_t$ de un foco resuelto se reparte entre los miembros de la coalición $C$ que lo resolvió mediante un vector $x$ con $sum_(i in C) x_i = w_t$. Se comparan tres criterios, que representan tres ideas distintas de lo que es justo. En todos ellos la aportación de una unidad es la de su rol en la coalición, no su vector completo.
 
 - *Igualitario*: todos los miembros reciben lo mismo, $x_i = w_t \/ |C|$. Es el criterio más sencillo y sirve de referencia, pero ignora tanto lo que aporta cada unidad como sus alternativas.
 - *Proporcional a la contribución*: cada unidad recibe en proporción a la parte del requisito de su rol $e = rho_C (i)$ que cubre,
@@ -159,16 +159,35 @@ El valor $w_t$ de un foco resuelto se reparte entre los miembros de la coalició
   Premia la aportación directa al foco, pero sigue sin tener en cuenta las alternativas de cada unidad.
 - *Valor de Shapley*: se aplica la @eq-shapley al juego interno de la coalición, en el que cada subgrupo $S subset C$ vale lo que podría conseguir por su cuenta, $v^r (S)$ según la @eq-caracteristica (pudiendo sus miembros cambiar de rol), y la coalición completa vale $w_t$. Así, una unidad recibe más cuanto más imprescindible es y cuanto mejores alternativas tiene su subgrupo.
 
+Los dos primeros criterios nunca dan pagos negativos, pero el valor de Shapley sí puede darlos. Ocurre cuando un subgrupo tiene una alternativa que vale más que $w_t$: la unidad que se le une para completar la coalición reduce el valor del grupo, y su contribución marginal es negativa. En ese caso el reparto no es una imputación y no puede estar en el núcleo. Se mantiene el resultado de la fórmula, sin recortarlo a 0, porque señala precisamente que la coalición formada no conviene a parte de sus miembros.
+
 Es importante definir el juego interno de esta forma. Si los subgrupos sólo se valorasen respecto al foco asignado, ningún subconjunto propio de una coalición minimal tendría valor y el valor de Shapley coincidiría siempre con el reparto igualitario.
 
-*Ejemplo.* Supongamos que, además, hay un foco $t_3$ de búsqueda bajo escombros junto a $u_4$ y $u_5$, que requiere $(0, 0, 1, 1, 0)$ y vale 7. La solución óptima sigue enviando ${u_3, u_4, u_5}$ al derrumbe $t_2$ (valor 8), pero ahora ${u_4, u_5}$ tiene una alternativa de valor 7. El reparto igualitario da $8\/3$ a cada uno, de modo que ${u_4, u_5}$ recibe 5,33 $< 7$ y tiene incentivo para desviarse. El valor de Shapley del juego interno da $x = (1\/3, 23\/6, 23\/6)$, de modo que ${u_4, u_5}$ recibe 7,67 $>= 7$ y el reparto es estable.
+*Ejemplo.* Supongamos que, además, hay un foco $t_3$ de búsqueda bajo escombros junto a $u_4$ y $u_5$, que requiere $(0, 0, 1, 1, 0)$ y vale 7. La solución óptima sigue enviando ${u_3, u_4, u_5}$ al derrumbe $t_2$ (valor 8), pero ahora ${u_4, u_5}$ tiene una alternativa de valor 7. El reparto igualitario da $8\/3$ a cada uno, de modo que ${u_4, u_5}$ recibe 5,33 $< 7$ y tiene incentivo para desviarse. El valor de Shapley del juego interno da $x = (1\/3, 23\/6, 23\/6)$, de modo que ${u_4, u_5}$ recibe 7,67 $>= 7$ y el reparto es estable. En cambio, si $t_3$ valiese 9, esa misma coalición tendría un reparto de Shapley con $x_(u_3) = -1\/3$.
 
 === Medida de la estabilidad
 
 Comprobar la @eq-core exige en principio recorrer los $2^n$ subconjuntos de agentes, pero en este modelo basta con mucho menos.
 
-*Propiedad 2.* Si algún grupo $S$ bloquea un reparto $x$, es decir, $sum_(i in S) x_i < v^r (S)$, entonces también lo bloquea alguna coalición minimal factible.
+*Propiedad 2.* Si los pagos no son negativos y algún grupo $S$ bloquea el reparto $x$, es decir, $sum_(i in S) x_i < v^r (S)$, entonces también lo bloquea alguna coalición minimal factible.
 
 #justificacion[Si $v^r (S) > 0$, existen una asignación de roles $C in cal(C)(S)$ y un foco $t$ con $F^r (C, t)$ y $v^r (S) = w_t$. Sea $C' subset.eq C$ minimal para $t$ y $S'$ sus unidades: se cumple que $v^r (S') = w_t$ y, como los pagos no son negativos, $sum_(i in S') x_i <= sum_(i in S) x_i < w_t$.]
 
-Por tanto, la pertenencia al núcleo se verifica recorriendo únicamente las coaliciones minimales de cada foco, que son las mismas que los algoritmos ya enumeran. Sobre esta comprobación se definen tres métricas: si el reparto está en el núcleo, el número de unidades que pertenecen a algún grupo bloqueante y el incentivo máximo de desviación, $max_S (v^r (S) - sum_(i in S) x_i)$. La equidad del reparto se mide con el índice de Gini de los pagos.
+Por tanto, la pertenencia al núcleo se verifica recorriendo únicamente las coaliciones minimales de cada foco, que son las mismas que los algoritmos ya enumeran. Si alguna unidad tiene un pago negativo, no hace falta la propiedad: esa unidad bloquea el reparto por sí sola, porque $v^r ({i}) >= 0 > x_i$. La comprobación se hace una vez por ronda, con los pagos de todas sus coaliciones, porque un grupo bloqueante puede reunir unidades de varias; las unidades sin foco reciben 0. A partir de ella se definen cuatro métricas:
+
+- *Pertenencia al núcleo*: si ninguna coalición minimal ni ninguna unidad por sí sola bloquea el reparto.
+- *Unidades con incentivo para desviarse*: las que pertenecen a alguna coalición minimal bloqueante o tienen un pago negativo. No se cuentan las de cualquier grupo bloqueante, porque a uno minimal se le pueden añadir unidades que no aportan nada.
+- *Incentivo máximo de desviación*: el mayor valor de $v^r (S) - sum_(i in S) x_i$ entre los grupos comprobados. Si no hay pagos negativos, coincide con el máximo entre todos los grupos; si los hay, es una cota inferior, porque añadir a un grupo una unidad con pago negativo puede aumentar su incentivo.
+- *Existencia de un reparto estable*: si algún reparto del valor obtenido estaría en el núcleo. Distingue los casos en los que falla el criterio de reparto de aquellos en los que ningún criterio podría ser estable. Se calcula con el problema lineal
+  $ P^r = min_(x >= 0) sum_(i in A^r) x_i quad "sujeto a" quad sum_(i in C) x_i >= w_t quad forall t in T^r, forall C "minimal factible para" t. $ <eq-pago-minimo>
+  Una solución de valor $V^r$ tiene algún reparto en el núcleo si y solo si $P^r = V^r$. No puede ser $P^r < V^r$, porque las coaliciones formadas son disjuntas y cada una exige al menos su $w_t$. Si $P^r = V^r$, cada una recibe exactamente su $w_t$, y si $P^r > V^r$ no hay valor suficiente para satisfacer a todos los grupos.
+
+La equidad se mide con el *índice de Gini* de los pagos de cada coalición,
+
+$ G(C) = (sum_(i in C) sum_(j in C) |x_i - x_j|)/(2 |C| w_t), $ <eq-gini>
+
+que vale 0 si todos los miembros reciben lo mismo. Se calcula dentro de cada coalición, para no mezclar la desigualdad del criterio con la diferencia de valor entre focos. Con pagos negativos deja de estar acotado por 1, así que los repartos que tienen alguno se excluyen de la media y se cuentan aparte.
+
+Por último, el *error del valor de Shapley aproximado* $x$ frente al exacto $phi$ es la desviación media por miembro, como fracción del valor repartido:
+
+$ epsilon(C) = 1/(|C| w_t) sum_(i in C) |x_i - phi_i|. $ <eq-error-shapley>
