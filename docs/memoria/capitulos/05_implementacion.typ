@@ -32,11 +32,11 @@ La organización del Capítulo IV se especifica en `rescate.xml`. Al arrancar, `
 
 Cada coalición formada se materializa con el plan `crear_coalicion`, que ejecutan el coordinador o el iniciador de Contract Net:
 
-+ Crea el grupo `coalicion_<foco>` y fija la cardinalidad de cada especialidad al número exacto de miembros que la desempeñan. Así, Moise rechaza que una unidad adopte un rol que no corresponde a la composición de la coalición.
-+ Crea el esquema `atender_<foco>` y fija el número de comprometidos con las misiones `m_desplazarse` y `m_intervenir` al tamaño de la coalición. Ningún objetivo se puede empezar hasta que se han comprometido todos.
++ Crea el grupo `coalicion_<foco>_<ronda>` y fija la cardinalidad de cada especialidad al número exacto de miembros que la desempeñan. Así, Moise rechaza que una unidad adopte un rol que no corresponde a la composición de la coalición.
++ Crea el esquema `atender_<foco>_<ronda>` y fija el número de comprometidos con las misiones `m_desplazarse` y `m_intervenir` al tamaño de la coalición. Ningún objetivo se puede empezar hasta que se han comprometido todos.
 + Indica al grupo que se haga responsable del esquema cuando esté bien formado, es decir, cuando todos los miembros hayan adoptado su rol y uno de ellos el de líder.
 
-El grupo se crea antes de asignar el foco, porque la asignación es visible para las unidades y estas podrían intentar adoptar su rol en un grupo que aún no existe.
+Los nombres llevan la ronda porque un foco puede tener otra coalición si la primera fracasa. El grupo se crea antes de asignar el foco, porque la asignación es visible para las unidades y estas podrían intentar adoptar su rol en un grupo que aún no existe.
 
 *Plazo de las obligaciones.* El atributo `ttf` de Moise se mide en tiempo real, que en este sistema no tiene relación con $dl_t$. Por eso el plazo se expresa con una norma escrita en NPL, el lenguaje normativo de Moise:
 
@@ -44,16 +44,16 @@ El grupo se crea antes de asignar el foco, porque la asignación es visible para
 ```
 norm plazo:
     committed(A,M,S) & mission_goal(M,G) & well_formed(S) &
-    enabled(S,G) & not vencido(S) & not done(S,G,A)
-    -> obligation(A,true,done(S,G,A),vencido(S)).
+    enabled(S,G) & not vencido(S,A) & not done(S,G,A)
+    -> obligation(A,true,done(S,G,A),vencido(S,A)).
 ```
 ]
 
-Cada agente comprometido con una misión queda obligado a cumplir su objetivo mientras esté habilitado, y la obligación se incumple si antes se añade el hecho `vencido(S)`.
+Cada agente comprometido con una misión queda obligado a cumplir su objetivo mientras esté habilitado, y la obligación se incumple si antes se añade el hecho `vencido(S,A)`. El hecho incluye al agente para poder señalar a una unidad averiada sin que incumplan sus compañeros.
 
-*Disolución de la coalición.* Tras asignar el foco, quien ha creado el grupo ejecuta en paralelo el plan `supervisar_coalicion`, que espera a que la tarea pase a `resuelto` o `caducado`:
+*Disolución de la coalición.* Tras asignar el foco, quien ha creado el grupo ejecuta en paralelo el plan `supervisar_coalicion`, que espera a que la tarea pase a `resuelto` o `caducado`, o a que la zona publique que se ha averiado algún miembro:
 
-+ Si el foco ha caducado, añade `vencido(S)` a la organización. Moise emite una señal `oblUnfulfilled` por cada obligación de la norma `plazo` que seguía activa, y el agente registra cada una en el recolector, que las acumula en la métrica `obligaciones_incumplidas`. Si se ha resuelto, espera a que el líder cumpla `informar`.
++ Si hay unidades averiadas, añade `vencido(S,A)` a la organización por cada una; si el foco ha caducado, por cada miembro que no ha cumplido el objetivo en curso. Moise emite una señal `oblUnfulfilled` por cada obligación de la norma `plazo` que seguía activa, y el agente registra cada una en el recolector, que las acumula en la métrica `obligaciones_incumplidas`. Si se ha resuelto, espera a que el líder cumpla `informar`.
 + Destruye el esquema. Hasta entonces, Moise no permite que los miembros dejen sus roles.
 + Espera a que todos los miembros hayan dejado sus roles, lo que hacen con el plan `abandonar_coalicion`, y destruye el grupo.
 
@@ -63,7 +63,7 @@ El `lanzador` no exporta las métricas hasta que se han disuelto todas las coali
 
 El agente `unidad_rescate` del diseño se implementa con un fichero por variante, `unidad_centralizada.asl` y `unidad_descentralizada.asl`. Ambos incluyen `unidad_comun.asl`, que contiene todo lo que no depende de cómo se forman las coaliciones: entrar en la zona, desplazarse, atender el foco y sincronizarse con el tiempo. Cada variante define únicamente el objetivo `ofrecerse(R)`, es decir, qué hace una unidad libre al abrirse una ronda. De este modo, las diferencias entre variantes quedan aisladas en ese plan.
 
-Otros cuatro ficheros agrupan planes compartidos: `contract_net.asl` contiene la negociación, `organizacion.asl` la creación de los grupos y la adopción de roles, `reparto.asl` el reparto del valor de una ronda, que usan `centro_coordinacion` y `lanzador`, y `mensajeria.asl` el envío de mensajes. Todos los mensajes pasan por el plan `enviar`, que los registra antes de enviarlos, por lo que el recuento no depende de que cada plan se acuerde de hacerlo.
+Otros cinco ficheros agrupan planes compartidos: `contract_net.asl` contiene la negociación, `organizacion.asl` la creación de los grupos y la adopción de roles, `reparto.asl` el reparto del valor de una ronda, que usan `centro_coordinacion` y `lanzador`, `coaliciones.asl` las reglas que indican qué coaliciones siguen vigentes y qué unidades no están disponibles, y `mensajeria.asl` el envío de mensajes. Todos los mensajes pasan por el plan `enviar`, que los registra antes de enviarlos, por lo que el recuento no depende de que cada plan se acuerde de hacerlo.
 
 === Artefactos CArtAgO
 
@@ -92,7 +92,9 @@ La zona es una cuadrícula de $20 times 20$ casillas en la que las unidades y lo
 
 El tiempo es discreto y lo gobierna la zona. Cada unidad invoca `avanzarTiempo` cuando ha terminado sus acciones en el instante actual, y solo cuando lo han hecho todas se abre una ronda o se pasa al instante siguiente. Esta barrera tiene dos consecuencias. La primera es que el resultado no depende del orden en que la plataforma ejecute los agentes. La segunda es que el tiempo de cómputo de los algoritmos no consume tiempo de simulación: se mide por separado y no hace vencer plazos. Cuando no quedan focos activos ni por aparecer, las unidades dejan de invocar `avanzarTiempo` y el tiempo se detiene mientras se hacen los últimos repartos.
 
-Al pasar de $tau$ a $tau + 1$, la zona cierra primero los focos cuyo plazo ha vencido, después mueve las unidades en camino y por último publica el nuevo instante. La posición de una unidad que salió en el instante $s$ se obtiene avanzando $floor(vel_i dot (tau - s))$ casillas desde su origen. Como los plazos son enteros, observar la llegada en el primer instante entero posterior no altera si se cumple la @eq-llegada.
+Al pasar de $tau$ a $tau + 1$, la zona cierra primero los focos cuyo plazo ha vencido, después publica las unidades que se averían y disuelve sus coaliciones, mueve las demás unidades en camino y por último publica el nuevo instante. La posición de una unidad que salió en el instante $s$ se obtiene avanzando $floor(vel_i dot (tau - s))$ casillas desde su origen. Como los plazos son enteros, observar la llegada en el primer instante entero posterior no altera si se cumple la @eq-llegada.
+
+La avería se sortea al salir, con la probabilidad `fallos`. Si toca, se elige también al azar en cuál de los instantes del viaje ocurre, y la unidad se queda donde estaba en el instante anterior, sin llegar nunca a su destino. Cada sorteo usa un generador propio, creado a partir de la semilla, la unidad y su número de viaje, por lo que no depende del orden en que salen las unidades.
 
 == Modelo de agentes
 
@@ -104,40 +106,39 @@ La mayoría de las creencias de los agentes no se escriben en su código, sino q
   table(
     columns: (1.05fr, 1.35fr, 1.6fr),
     table.header[Agente][Creencia][Significado],
-    [Unidad], [`asignada(T)`], [Se le ha asignado el foco `T`.],
-    [Unidad], [`lider(T, C)`], [Lidera la coalición `C`, que atiende `T`.],
-    [Unidad], [`ha_llegado(T)`], [Está en la casilla del foco `T`.],
-    [Unidad], [`cumplido(Objetivo, T)`], [Ha cumplido ese objetivo del esquema para el foco `T`.],
+    [Unidad], [`lider(R, T, C)`], [Lidera la coalición `C`, que atiende `T` desde la ronda `R`.],
+    [Unidad], [`ha_llegado(R, T)`], [Está en la casilla del foco `T`.],
+    [Unidad], [`cumplido(Objetivo, R, T)`], [Ha cumplido ese objetivo del esquema.],
     [Unidad \ (descentralizada)], [`cfp`, `propuesta`, `sin_propuesta`, `seleccion`, `aceptada`, `rechazada`, `desierto`, `confirma`, `renuncia`], [Estado de la negociación de una ronda y una vuelta. Se borran al terminar la ronda.],
     [`centro_coordinacion`], [`libre(I, R)`], [La unidad `I` está libre en la ronda `R`.],
-    [`centro_coordinacion`], [`asignada(I, T)`], [Ha asignado la unidad `I` al foco `T`.],
     [`lanzador`], [`terminada`], [Ya ha empezado el cierre de la ejecución.],
   ),
   caption: [Creencias propias de cada agente.],
 ) <tab-creencias>
 
-Las condiciones que se consultan con frecuencia se expresan como reglas. Por ejemplo, una unidad está ocupada mientras siga activo un foco que se le haya asignado:
+Las condiciones que se consultan con frecuencia se expresan como reglas. Por ejemplo, una unidad está ocupada mientras forme parte de una coalición vigente, es decir, que todavía tiene que atender su foco:
 
 #ejemplo[
 ```
-ocupada :- en_curso(_).
-en_curso(T) :- asignada(T) & foco_activo(T).
+vigente(R, T, C) :-
+    coalicion_asignada(R, T, C) & not coalicion_fallida(R, T, _) & foco_activo(T).
+en_curso(R, T, C) :- .my_name(Yo) & vigente(R, T, C) & .member([Yo, _], C).
 ```
 ]
 
-No hace falta actualizar esta información al cerrarse un foco. Cuando la zona retira `foco_activo(T)`, la regla deja de cumplirse y la unidad vuelve a estar libre.
+No hace falta actualizar esta información al cerrarse un foco o disolverse una coalición. Cuando la zona retira `foco_activo(T)` o publica `coalicion_fallida(R, T, Averiadas)`, la regla deja de cumplirse y la unidad vuelve a estar libre.
 
 === Objetivos
 
 Los objetivos principales de cada agente son los siguientes:
 
-- *Unidad de rescate*: `entrar_en_zona`, `ofrecerse(R)` al abrirse una ronda, `adoptar_rol(T, Rol)` cuando se le asigna un foco, `comprometerse` y `cumplir` por cada obligación que recibe, y `terminar_instante`. En la variante descentralizada, `ofrecerse(R)` incluye `negociar_ronda`, que a su vez se divide en `anunciar`, `responder`, `seleccionar`, `elegir` y `concluir`.
+- *Unidad de rescate*: `entrar_en_zona`, `ofrecerse(R)` al abrirse una ronda, `adoptar_rol(R, T, Rol)` cuando se le asigna un foco, `comprometerse` y `cumplir` por cada obligación que recibe, y `terminar_instante`. En la variante descentralizada, `ofrecerse(R)` incluye `negociar_ronda`, que a su vez se divide en `anunciar`, `responder`, `seleccionar`, `elegir` y `concluir`.
 - *Centro de coordinación*: `atender_ronda(R, Tau)`, que se divide en `formar_coaliciones` y `repartir_ronda`. El primero incluye `crear_coalicion` por cada coalición formada.
 - *Lanzador*: `leer_configuracion`, `crear_agentes(V)`, `repartir_ronda` en la variante descentralizada y `terminar`.
 
 === Planes
 
-El plan central del coordinador atiende una ronda completa. Se enfoca en las tareas nuevas, espera a que hayan respondido todas las unidades libres, forma las coaliciones y, cuando se cierran sus focos, reparte el valor:
+El plan central del coordinador atiende una ronda completa. Se enfoca en las tareas nuevas, espera a que hayan respondido todas las unidades libres, forma las coaliciones y, cuando concluyen, reparte el valor:
 
 #ejemplo[
 ```
@@ -153,7 +154,7 @@ El plan central del coordinador atiende una ronda completa. Se enfoca en las tar
 ```
 ]
 
-Como el reparto espera a que se cierren los focos, puede abrirse otra ronda mientras tanto. Jason ejecuta cada una en una intención distinta, de modo que las rondas solapadas no requieren ningún tratamiento especial en el agente.
+Como el reparto espera a que concluyan las coaliciones, puede abrirse otra ronda mientras tanto. Jason ejecuta cada una en una intención distinta, de modo que las rondas solapadas no requieren ningún tratamiento especial en el agente.
 
 En las unidades, `adoptar_rol` termina cuando la unidad ha adoptado su rol y observa las obligaciones de su coalición. A partir de ahí no sigue un guion propio, sino que actúa porque la organización la obliga. Primero recibe las obligaciones de comprometerse con sus misiones y después una por cada objetivo, a medida que se habilitan:
 
@@ -162,9 +163,9 @@ En las unidades, `adoptar_rol` termina cuando la unidad ha adoptado su rol y obs
 +obligation(Yo, _, committed(Yo, Mision, Esquema), _) : .my_name(Yo)
     <- !comprometerse(Mision, Esquema).
 
-+obligation(Yo, _, done(Esquema, Objetivo, Yo), vencido(Esquema))
-    :  .my_name(Yo) & en_curso(T)
-    <- !cumplir(Objetivo, T, Esquema).
++obligation(Yo, _, done(Esquema, Objetivo, Yo), vencido(Esquema, Yo))
+    :  .my_name(Yo) & en_curso(R, T, _)
+    <- !cumplir(Objetivo, R, T, Esquema).
 ```
 ]
 
@@ -178,7 +179,16 @@ El plan `cumplir` realiza el objetivo y lo comunica a la organización con `goal
 
 *Tratamiento de fallos.* La barrera temporal necesita a todas las unidades, así que un error de programa en una de ellas dejaría la simulación esperando para siempre. Por eso los planes principales tienen un plan de fallo que muestra el error y detiene la ejecución con código de salida 1. De esta forma, una ejecución errónea nunca se confunde con un resultado.
 
-#pendiente[Averías de unidades durante el trayecto, que son un suceso del dominio y no un error de programa.]
+*Averías.* A diferencia de un error de programa, una avería es un suceso del dominio y no detiene la ejecución. La unidad averiada deja de ofrecerse y de moverse, pero su agente sigue terminando los instantes para que el tiempo avance.
+
+La disolución la inicia la zona, que conoce los miembros de cada coalición asignada:
+
++ Publica `averiada(I)` por cada unidad que se avería e invoca la operación enlazada `anularAsignacion` en la tarea de cada coalición afectada.
++ La tarea vuelve a `pendiente` e invoca `liberarCoalicion`, con la que la zona cancela los viajes de los demás miembros y publica `coalicion_fallida(R, T, Averiadas)`.
++ Al percibirlo, quien creó el grupo registra los incumplimientos de las averiadas y destruye el esquema, y los miembros dejan sus roles.
++ Como se han liberado unidades, la zona abre una ronda nueva si queda algún foco pendiente con plazo.
+
+Los dos primeros pasos ocurren al avanzar el tiempo, antes de publicar el nuevo instante, y la ronda se abre en ese instante cuando todas las unidades lo han terminado. La disolución del grupo, que hacen los agentes, no la retrasa, porque las unidades se consideran libres en cuanto se publica `coalicion_fallida`.
 
 === Eventos
 
@@ -188,14 +198,14 @@ Los agentes reaccionan sobre todo a cambios en las propiedades observables, incl
   table(
     columns: (1.15fr, 1.1fr, 1.75fr),
     table.header[Evento][Agente][Reacción],
-    [`+ronda(R, Tau)`], [Unidad], [Si está libre, se ofrece; si está ocupada, termina el instante.],
+    [`+ronda(R, Tau)`], [Unidad], [Si está libre, se ofrece; si está ocupada o averiada, termina el instante.],
     [`+ronda(R, Tau)`], [`centro_coordinacion`], [Atiende la ronda.],
     [`+ronda(R, Tau)`], [`lanzador` (variante descentralizada)], [Espera a que se formen las coaliciones y solicita el reparto.],
-    [`+instante(Tau)`], [Unidad], [Si ha llegado toda su coalición, espera a cumplir su último objetivo; después termina el instante. No reacciona si ya no quedan focos activos ni por aparecer.],
-    [`+!adoptar_rol(T, Rol)`], [Unidad], [Adopta su rol en el grupo y observa sus obligaciones.],
+    [`+instante(Tau)`], [Unidad], [Si ha llegado toda su coalición, espera a cumplir su último objetivo; si aún faltan miembros, a cumplir `desplazarse`. Después termina el instante. No reacciona si ya no quedan focos activos ni por aparecer.],
+    [`+!adoptar_rol(R, T, Rol)`], [Unidad], [Adopta su rol en el grupo y observa sus obligaciones.],
     [`+obligation(...)`], [Unidad], [Se compromete con la misión o cumple el objetivo que se le exige.],
     [`+sin_foco(R)`], [Unidad (variante centralizada)], [Sigue libre y termina el instante.],
-    [`-foco_activo(T)`], [Unidad], [Si estaba asignada a `T`, deja sus roles en el grupo.],
+    [`-foco_activo(T)`, `+coalicion_fallida(R, T, _)`], [Unidad], [Si formaba parte de esa coalición, deja sus roles en el grupo.],
     [`-foco_activo(T)`], [`lanzador`], [Si no quedan focos activos ni por aparecer, espera a los últimos repartos y disoluciones, exporta las métricas y termina.],
   ),
   caption: [Eventos que dirigen la ejecución.],
@@ -211,8 +221,8 @@ Los agentes se comunican con las performativas `tell` y `achieve` de Jason. La p
     table.header[Mensaje][Emisor → receptor][Significado],
     table.cell(colspan: 3)[_Variante centralizada_],
     [`tell libre(I, R)`], [Unidad → centro], [Está libre en la ronda.],
-    [`tell lider(T, C)`], [Centro → líder], [Lidera la coalición `C`.],
-    [`achieve adoptar_rol(T, Rol)`], [Centro → miembro], [Debe atender `T` con ese rol.],
+    [`tell lider(R, T, C)`], [Centro → líder], [Lidera la coalición `C`.],
+    [`achieve adoptar_rol(R, T, Rol)`], [Centro → miembro], [Debe atender `T` con ese rol.],
     [`tell sin_foco(R)`], [Centro → unidad], [No tiene asignación en esta ronda.],
     table.cell(colspan: 3)[_Variante descentralizada_],
     [`tell cfp(R, K, Foco)`], [Iniciador → libres], [Anuncia el foco.],
@@ -229,14 +239,14 @@ Los agentes se comunican con las performativas `tell` y `achieve` de Jason. La p
 
 En la variante centralizada, cada unidad libre envía un mensaje y recibe otro, y hay uno más por coalición para nombrar al líder. En la descentralizada, cada anuncio se envía a todas las unidades libres y todas responden, por lo que el número de mensajes crece con el producto de unidades libres y focos, y aumenta con cada vuelta. Los mensajes que un iniciador se dirigiría a sí mismo se resuelven añadiendo la creencia directamente y no se cuentan.
 
-En ambas variantes se espera a tener todas las respuestas antes de decidir, en lugar de fijar un tiempo máximo. El coordinador sabe cuántas esperar porque cada unidad está libre o asignada a un foco que él mismo le asignó:
+En ambas variantes se espera a tener todas las respuestas antes de decidir, en lugar de fijar un tiempo máximo. El coordinador sabe cuántas esperar porque percibe qué unidades no están disponibles, bien por formar parte de una coalición vigente o bien por estar averiadas:
 
 #ejemplo[
 ```
 han_respondido(R, _) :-
     unidades(N) & .count(libre(_, R), Libres) &
-    .count(asignada(_, T) & foco_activo(T), Ocupadas) &
-    Libres + Ocupadas == N.
+    .count(no_disponible(_), NoDisponibles) &
+    Libres + NoDisponibles == N.
 ```
 ]
 
@@ -265,7 +275,7 @@ Las diferencias responden a las necesidades del problema:
 
 - *Compromiso.* En FIPA la propuesta es vinculante: si el iniciador la acepta, el participante queda obligado. Aquí una unidad hace propuestas para varios focos a la vez y puede ser aceptada en más de uno, pero solo puede estar en una coalición. Por eso el compromiso se retrasa a un paso posterior, en el que confirma un foco y renuncia a los demás.
 - *Vueltas.* FIPA también define una versión iterada @fipa00030, en la que el iniciador repite el anuncio para obtener mejores ofertas. Aquí lo repite porque alguna unidad aceptada ha renunciado y la coalición ha quedado incompleta.
-- *Plazo de respuesta.* FIPA lo indica en el parámetro `reply-by` para que el iniciador no espere indefinidamente. Aquí se espera a todas las respuestas, por la razón ya expuesta. A cambio, el protocolo no tolera que una unidad deje de responder.
+- *Plazo de respuesta.* FIPA lo indica en el parámetro `reply-by` para que el iniciador no espere indefinidamente. Aquí se espera a todas las respuestas, por la razón ya expuesta. A cambio, el protocolo no tolera que una unidad deje de responder. Las averías no lo bloquean, porque solo ocurren durante un viaje, cuando la unidad no está negociando, y las averiadas no participan en las rondas siguientes.
 - *Resultado.* En FIPA cada participante comunica al iniciador si ha completado la tarea. Aquí no hace falta, porque el estado de cada foco es una propiedad observable de su `Tarea`.
 - *Formato.* En un mensaje FIPA ACL el acto es la performativa, y `conversation-id` identifica la conversación @fipa00061. Aquí el acto es el functor del contenido de un `tell`, de modo que cada respuesta queda como una creencia que los planes consultan y cuentan directamente. La conversación la identifican la ronda, la vuelta y el foco (`R`, `K` y `T`).
 
@@ -276,7 +286,7 @@ Las diferencias responden a las necesidades del problema:
 Cada artefacto encapsula una responsabilidad:
 
 - `Configuracion` valida y publica los parámetros de la ejecución.
-- `ZonaCatastrofe` mantiene el mapa, el tiempo, las rondas y la posición de las unidades, y genera los focos.
+- `ZonaCatastrofe` mantiene el mapa, el tiempo, las rondas y la posición de las unidades, y genera los focos y las averías.
 - `Tarea` mantiene el ciclo de vida de un foco y decide si una coalición lo resuelve.
 - `CalculadoraShapley` calcula los repartos y mide su estabilidad y su equidad.
 - `Recolector` acumula las métricas y las exporta.
@@ -291,7 +301,7 @@ La @tab-artefactos enumera las operaciones. Aquí se destacan los aspectos que a
 - *Atención de un foco.* `atender` recibe la coalición, exige que cada miembro figure en la asignada con el mismo rol y que esté en la casilla del foco, y evalúa la @eq-cobertura y la @eq-llegada con los datos de la zona, no con los que aporte el agente.
 - *Fallo explícito.* Una operación invocada en un estado no válido falla y activa el plan de fallo del agente. No hay correcciones silenciosas.
 
-El ciclo de vida de un foco es *pendiente* → *asignado* → *resuelto*. Un foco pendiente o asignado pasa a *caducado* si vence su plazo, y uno asignado vuelve a pendiente si la coalición que lo atiende no es factible y aún queda plazo.
+El ciclo de vida de un foco es *pendiente* → *asignado* → *resuelto*. Un foco pendiente o asignado pasa a *caducado* si vence su plazo, y uno asignado vuelve a pendiente si se avería algún miembro de su coalición. `atender` también lo devolvería a pendiente, o a caducado si no queda plazo, si la coalición no fuera factible, pero eso no llega a ocurrir porque solo se invoca con la coalición completa.
 
 === Observables
 
@@ -299,8 +309,8 @@ El ciclo de vida de un foco es *pendiente* → *asignado* → *resuelto*. Un foc
   table(
     columns: (1fr, 1.9fr),
     table.header[Artefacto][Propiedades observables],
-    [`Configuracion`], [`estrategia`, `variante`, `reparto`, `permutaciones`, `heterogeneidad`, `semilla`, `unidades` y `focos`, o `error_config(M)` si algún parámetro no es válido.],
-    [`ZonaCatastrofe`], [`dimensiones(Ancho, Alto)`, `instante(Tau)`, `ronda(R, Tau)`, `focos_por_aparecer(N)`, `unidad(I, Cap, X, Y, Vel)`, `foco_activo(T)` y `coalicion_asignada(R, T, C)`.],
+    [`Configuracion`], [`estrategia`, `variante`, `reparto`, `permutaciones`, `heterogeneidad`, `semilla`, `unidades`, `focos` y `fallos`, o `error_config(M)` si algún parámetro no es válido.],
+    [`ZonaCatastrofe`], [`dimensiones(Ancho, Alto)`, `instante(Tau)`, `ronda(R, Tau)`, `focos_por_aparecer(N)`, `unidad(I, Cap, X, Y, Vel)`, `foco_activo(T)`, `coalicion_asignada(R, T, C)`, `coalicion_fallida(R, T, Averiadas)` y `averiada(I)`.],
     [`Tarea`], [`foco(T, Req, X, Y, Dl, W)` y `estado(T, E)`.],
     [`CalculadoraShapley`], [Ninguna: devuelve sus resultados como parámetros de salida.],
     [`Recolector`], [Una propiedad por métrica, con su valor acumulado.],
@@ -308,7 +318,7 @@ El ciclo de vida de un foco es *pendiente* → *asignado* → *resuelto*. Un foc
   caption: [Propiedades observables de los artefactos.],
 ) <tab-observables>
 
-El orden en que se publican forma parte del diseño. La zona retira `foco_activo(T)` antes de anunciar la ronda siguiente, para que ninguna unidad se considere ocupada con un foco ya cerrado, y actualiza `focos_por_aparecer` después de publicar los focos nuevos, para que `lanzador` no dé por terminada la simulación antes de tiempo.
+El orden en que se publican forma parte del diseño. La zona retira `foco_activo(T)` o publica `coalicion_fallida(R, T, Averiadas)` antes de anunciar la ronda siguiente, para que ninguna unidad se considere ocupada con una coalición que ya ha concluido, y actualiza `focos_por_aparecer` después de publicar los focos nuevos, para que `lanzador` no dé por terminada la simulación antes de tiempo.
 
 == Algoritmos de formación de coaliciones
 
@@ -337,7 +347,7 @@ Con esta interfaz, ninguna estrategia puede usar otra noción de factibilidad ni
 
 == Reparto y estabilidad
 
-Al abrirse una ronda, quien forma las coaliciones guarda en `CalculadoraShapley` las unidades libres y los focos pendientes con `abrirRonda`. Cuando se han cerrado todos los focos asignados en ella, se reparte el valor de los resueltos y se comprueba el núcleo una sola vez con todos los pagos.
+Al abrirse una ronda, quien forma las coaliciones guarda en `CalculadoraShapley` las unidades libres y los focos pendientes con `abrirRonda`. Cuando han concluido todas las coaliciones asignadas en ella, se reparte el valor de los resueltos y se comprueba el núcleo una sola vez con todos los pagos. Si una coalición se disuelve por una avería, el valor de su foco se reparte en la ronda en la que se resuelva, si llega a resolverse.
 
 El valor de Shapley se aplica al juego interno de la coalición. Los subgrupos se representan con máscaras de bits, y cada uno vale lo que el mejor foco que podría resolver por su cuenta (@eq-caracteristica). La versión exacta calcula las contribuciones marginales de todos los subgrupos, y la aproximada promedia las de $m$ órdenes elegidos al azar, con una semilla que depende de la ejecución y del foco.
 
@@ -349,8 +359,8 @@ La estabilidad interna (@eq-nucleo-interno) se comprueba en cada foco resuelto, 
 
 La implementación se comprueba en dos niveles:
 
-- *Pruebas unitarias* (JUnit 5) de la lógica Java: factibilidad y enumeración, estrategias, repartos y estabilidad, generación del escenario, ciclo de vida de los focos, configuración y métricas. Varias usan como caso el ejemplo del Capítulo I, cuya solución se conoce.
-- *Pruebas de agentes* (JaCaMo), que ejecutan los artefactos y las acciones internas desde agentes Jason: la elección de los participantes y del iniciador en Contract Net, la apertura de rondas, las reglas de la organización, la disolución de las coaliciones, la asignación y atención de focos, el reparto y la exportación de métricas.
+- *Pruebas unitarias* (JUnit 5) de la lógica Java: factibilidad y enumeración, estrategias, repartos y estabilidad, generación del escenario, sorteo de averías, ciclo de vida de los focos, configuración y métricas. Varias usan como caso el ejemplo del Capítulo I, cuya solución se conoce.
+- *Pruebas de agentes* (JaCaMo), que ejecutan los artefactos y las acciones internas desde agentes Jason: la elección de los participantes y del iniciador en Contract Net, la apertura de rondas, las reglas de la organización, la disolución de las coaliciones, las averías, la asignación y atención de focos, el reparto y la exportación de métricas.
 
 == Correspondencia entre el modelo y el código
 

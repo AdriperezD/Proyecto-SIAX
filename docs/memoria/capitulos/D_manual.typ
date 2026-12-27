@@ -29,16 +29,17 @@ Los parámetros se indican con `-P<parámetro>=<valor>` y todos son opcionales. 
     [`reparto`], [*`igualitario`*, `proporcional`, `shapley`, `shapley_aproximado`], [Criterio de reparto del valor de cada foco.],
     [`permutaciones`], [Entero desde 1 (*1000*)], [Órdenes que muestrea `shapley_aproximado`. No afecta al resto.],
     [`heterogeneidad`], [*`polivalentes`*, `especializadas`], [Unidades con varios roles posibles o con uno solo.],
-    [`semilla`], [Entero de 32 bits (*1*)], [Determina las unidades, los focos, sus instantes de aparición y las elecciones aleatorias.],
+    [`semilla`], [Entero de 32 bits (*1*)], [Determina las unidades, los focos, sus instantes de aparición, las averías y las elecciones aleatorias.],
     [`unidades`], [Entero desde 1 (*8*)], [Número de unidades de rescate.],
     [`focos`], [Entero desde 1 (*3*)], [Número total de focos de la simulación.],
+    [`fallos`], [Número entre 0 y 1 (*0*)], [Probabilidad de que una unidad se averíe en cada viaje.],
   ),
   caption: [Parámetros de una ejecución.],
 ) <tab-parametros>
 
 #pendiente[Añadir `idp` e `ip_anytime` a las estrategias. El sistema ya reconoce los nombres, pero termina con un error porque no están implementadas.]
 
-Durante la ejecución, la terminal muestra las rondas, las coaliciones formadas, los desplazamientos y los repartos. El programa termina solo cuando no queda ningún foco activo ni por aparecer. Si un parámetro no es válido o se produce un error, muestra el motivo y Gradle indica que la ejecución ha fallado.
+Durante la ejecución, la terminal muestra las rondas, las coaliciones formadas, los desplazamientos, las averías y los repartos. El programa termina solo cuando no queda ningún foco activo ni por aparecer. Si un parámetro no es válido o se produce un error, muestra el motivo y Gradle indica que la ejecución ha fallado.
 
 == Resultados
 
@@ -46,7 +47,7 @@ Cada ejecución guarda sus métricas en un fichero CSV del directorio `resultado
 
 #ejemplo[
 ```
-exhaustiva_igualitario_polivalentes_s7_u6_f3_m1000.csv
+exhaustiva_igualitario_polivalentes_s7_u6_f3_m1000_p0.csv
 ```
 ]
 
@@ -69,7 +70,7 @@ Repetir una configuración sustituye su fichero. Tras las columnas de configurac
     [`suma_gini`], [Suma de los índices de Gini, uno por reparto sin pagos negativos.],
     [`repartos_con_pago_negativo`], [Repartos excluidos del índice de Gini.],
     [`suma_error_shapley`], [Suma de los errores del valor de Shapley aproximado, uno por reparto. Vale 0 con los demás criterios.],
-    [`obligaciones_incumplidas`], [Obligaciones de la organización sin cumplir al caducar el foco de su coalición. Sin averías vale 0.],
+    [`obligaciones_incumplidas`], [Obligaciones de la organización sin cumplir al caducar el foco o averiarse una unidad. Sin averías vale 0.],
   ),
   caption: [Columnas de métricas del fichero de resultados.],
 ) <tab-columnas>

@@ -62,7 +62,7 @@
 <text x="102" y="622" font-size="13" text-anchor="middle" font-weight="bold">alt</text>
 <text x="142" y="622" font-size="13" text-anchor="start">[confirman todas las elegidas]</text>
 <path d="M436,636 h34 v20 h-34" fill="none" stroke="#000" marker-end="url(#ar)"/>
-<text x="478" y="651" font-size="14" text-anchor="start">crear_coalicion(T, C); asignar(C)</text>
+<text x="478" y="651" font-size="14" text-anchor="start">crear_coalicion(R, T, C); asignar(C)</text>
 <line x1="80" y1="672" x2="930" y2="672" stroke="#555" stroke-dasharray="6 4"/>
 <text x="92" y="690" font-size="13" text-anchor="start">[alguna renuncia]</text>
 <path d="M436,700 h34 v20 h-34" fill="none" stroke="#000" marker-end="url(#ar)"/>
