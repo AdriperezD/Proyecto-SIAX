@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Organización del sistema de rescate: cada coalición es un grupo que persigue el esquema atender_foco. -->
+<organisational-specification id="rescate" os-version="1.0" xmlns="http://moise.sourceforge.net/os">
+
+    <structural-specification>
+        <role-definitions>
+            <role id="coordinador"/>
+            <role id="lider"/>
+            <!-- Abstracto: ningún grupo lo incluye, así que no se puede adoptar. -->
+            <role id="especialista"/>
+            <!-- Los nombres coinciden con los de rescate.modelo.Especialidad. -->
+            <role id="sanitario"><extends role="especialista"/></role>
+            <role id="bombero"><extends role="especialista"/></role>
+            <role id="canino"><extends role="especialista"/></role>
+            <role id="excarcelacion"><extends role="especialista"/></role>
+            <role id="dron"><extends role="especialista"/></role>
+        </role-definitions>
+
+        <group-specification id="SistemaRescate">
+            <subgroups>
+                <!-- Solo existe en la variante centralizada. -->
+                <group-specification id="GrupoCoordinacion" min="0" max="1">
+                    <roles>
+                        <role id="coordinador" min="1" max="1"/>
+                    </roles>
+                </group-specification>
+
+                <!-- Uno por foco asignado. Quien lo crea fija con setCardinality cuántos miembros tiene cada
+                     especialidad, según la composición de la coalición. -->
+                <group-specification id="Coalicion" min="0">
+                    <roles>
+                        <role id="lider" min="1" max="1"/>
+                        <role id="sanitario" min="0"/>
+                        <role id="bombero" min="0"/>
+                        <role id="canino" min="0"/>
+                        <role id="excarcelacion" min="0"/>
+                        <role id="dron" min="0"/>
+                    </roles>
+                    <links>
+                        <link from="lider" to="especialista" type="authority"/>
+                    </links>
+                    <!-- Las especialidades no son compatibles entre sí: cada unidad adopta solo una (eq-mascara). -->
+                    <formation-constraints>
+                        <compatibility from="lider" to="especialista" bi-dir="true"/>
+                    </formation-constraints>
+                </group-specification>
+            </subgroups>
+        </group-specification>
+    </structural-specification>
+
+    <functional-specification>
+        <scheme id="atender_foco">
+            <goal id="foco_atendido">
+                <plan operator="sequence">
+                    <goal id="desplazarse"/>
+                    <goal id="intervenir"/>
+                    <goal id="informar"/>
+                </plan>
+            </goal>
+            <mission id="m_desplazarse" min="1"><goal id="desplazarse"/></mission>
+            <mission id="m_intervenir" min="1"><goal id="intervenir"/></mission>
+            <mission id="m_informar" min="1" max="1"><goal id="informar"/></mission>
+        </scheme>
+    </functional-specification>
+
+    <normative-specification>
+        <norm id="n_desplazarse" type="obligation" role="especialista" mission="m_desplazarse"/>
+        <norm id="n_intervenir"  type="obligation" role="especialista" mission="m_intervenir"/>
+        <norm id="n_informar"    type="obligation" role="lider"        mission="m_informar"/>
+        <!-- Plazo dl_t en tiempo de simulación, porque el atributo ttf de Moise se mide en tiempo real. Vence
+             cuando quien creó el grupo añade vencido(S) al caducar el foco. Con enabled solo se exige el
+             objetivo en curso, de modo que cada incumplimiento señala a quien no lo ha cumplido. -->
+        <npl-norms>
+            norm plazo:
+                committed(A,M,S) &amp; mission_goal(M,G) &amp; well_formed(S) &amp;
+                enabled(S,G) &amp; not vencido(S) &amp; not done(S,G,A)
+                -> obligation(A,true,done(S,G,A),vencido(S)).
+        </npl-norms>
+    </normative-specification>
+</organisational-specification>
