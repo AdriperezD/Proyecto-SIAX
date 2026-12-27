@@ -1,11 +1,13 @@
 package rescate.csg;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.LongFunction;
+import java.util.function.Supplier;
 
 import jason.JasonException;
 import jason.NoValueException;
@@ -35,7 +37,8 @@ import rescate.modelo.Unidad;
  * una lista de {@code asignacion(Foco, [[Unidad, Rol], ...])}. El resultado no depende del orden de las
  * listas de entrada. {@code Tiempos} se unifica con {@code tiempos(Enumeracion, Busqueda)}, los
  * milisegundos dedicados a enumerar las coaliciones minimales, lo que es común a todas las estrategias, y
- * a la búsqueda de la estrategia. Falla con un error si la estrategia no está implementada.
+ * a la búsqueda de la estrategia, medidos como indica {@link #medir}. Falla con un error si la estrategia no
+ * está implementada.
  */
 public class formar extends DefaultInternalAction {
 
@@ -44,6 +47,38 @@ public class formar extends DefaultInternalAction {
             "exhaustiva", semilla -> new Exhaustiva(),
             "voraz", semilla -> new Voraz(),
             "aleatoria", Aleatoria::new);
+
+    /** Cada cálculo se repite durante NANOS_MEDICION para medirlo, con este mínimo y este máximo de veces. */
+    private static final long NANOS_MEDICION = 100_000_000;
+    private static final int REPETICIONES_MINIMAS = 5;
+    private static final int REPETICIONES_MAXIMAS = 1000;
+    /** Tiempo a partir del cual no se repite más, aunque no se haya alcanzado el mínimo de repeticiones. */
+    private static final long NANOS_MAXIMOS = 1_000_000_000;
+
+    /** Resultado de un cálculo y nanosegundos que tarda. */
+    record Medicion<T>(T resultado, double nanos) {}
+
+    /**
+     * Mide un cálculo repitiéndolo, sin que cambie su resultado. Las primeras ejecuciones son mucho más lentas,
+     * porque Java todavía no ha compilado el código, así que se descarta la primera mitad y se toma la mediana del
+     * resto. Un cálculo que supera él solo {@link #NANOS_MAXIMOS} no se repite: el arranque pesa poco en él.
+     */
+    static <T> Medicion<T> medir(Supplier<T> calculo) {
+        List<Long> nanos = new ArrayList<>();
+        long inicio = System.nanoTime();
+        long transcurrido;
+        T resultado;
+        do {
+            long antes = System.nanoTime();
+            resultado = calculo.get();
+            nanos.add(System.nanoTime() - antes);
+            transcurrido = System.nanoTime() - inicio;
+        } while (transcurrido < NANOS_MAXIMOS && (nanos.size() < REPETICIONES_MINIMAS
+                || (transcurrido < NANOS_MEDICION && nanos.size() < REPETICIONES_MAXIMAS)));
+        List<Long> estables = new ArrayList<>(nanos.subList(nanos.size() / 2, nanos.size()));
+        Collections.sort(estables);
+        return new Medicion<>(resultado, estables.get(estables.size() / 2));
+    }
 
     @Override
     public int getMinArgs() {
@@ -87,22 +122,22 @@ public class formar extends DefaultInternalAction {
 
         // Enumera las coaliciones minimales de cada foco y busca la asignación, midiendo cada fase por separado.
         double tau = numero(args[4]);
-        long inicio = System.nanoTime();
-        Map<Foco, List<Coalicion>> minimales = new LinkedHashMap<>();
-        for (Foco f : focos) {
-            minimales.put(f, Factibilidad.coalicionesMinimales(libres, f, tau));
-        }
-        long enumeradas = System.nanoTime();
-        Map<Foco, Coalicion> asignacion = estrategia.formar(minimales);
-        long fin = System.nanoTime();
+        Medicion<Map<Foco, List<Coalicion>>> enumeracion = medir(() -> {
+            Map<Foco, List<Coalicion>> minimales = new LinkedHashMap<>();
+            for (Foco f : focos) {
+                minimales.put(f, Factibilidad.coalicionesMinimales(libres, f, tau));
+            }
+            return minimales;
+        });
+        Medicion<Map<Foco, Coalicion>> busqueda = medir(() -> estrategia.formar(enumeracion.resultado()));
 
         // Traduce el resultado a términos de Jason y lo unifica con los argumentos de salida, Asignaciones y
         // Tiempos: el valor de retorno solo indica si la acción ha tenido éxito.
         ListTerm asignaciones = new ListTermImpl();
-        asignacion.forEach((f, c) -> asignaciones.add(
+        busqueda.resultado().forEach((f, c) -> asignaciones.add(
                 ASSyntax.createStructure("asignacion", ASSyntax.createAtom(f.id()), miembros(c))));
         Structure tiempos = ASSyntax.createStructure("tiempos",
-                ASSyntax.createNumber((enumeradas - inicio) / 1e6), ASSyntax.createNumber((fin - enumeradas) / 1e6));
+                ASSyntax.createNumber(enumeracion.nanos() / 1e6), ASSyntax.createNumber(busqueda.nanos() / 1e6));
         return un.unifies(args[5], asignaciones) && un.unifies(args[6], tiempos);
     }
 
