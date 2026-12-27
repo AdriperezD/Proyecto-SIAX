@@ -53,6 +53,9 @@ main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, var
        obligaciones: desplazarse → intervenir → informar: el líder invoca atender(Coalicion) en la Tarea
                      del foco (Factibilidad común)
                         ▼
+       al cerrarse el foco, quien creó el grupo lo disuelve. Si ha caducado, antes añade vencido(esquema)
+       y registra en Recolector las obligaciones incumplidas
+                        ▼
        el responsable percibe que se han cerrado todas las tareas asignadas en la ronda
        (el coordinador en la centralizada; el lanzador en la descentralizada)
                         ▼
@@ -64,6 +67,6 @@ main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, var
                         ├──► registrar(estabilidad(...)) y registrar(ronda_cerrada) en Recolector
                         └──► tell pago(Foco, Cantidad) a cada miembro [*]
                         ▼
-       sin focos activos ni por aparecer, y con todas las rondas cerradas ──► lanzador: registrar los focos cerrados y exportar(fichero) en Recolector
+       sin focos activos ni por aparecer, con todas las rondas cerradas y las coaliciones disueltas ──► lanzador: registrar los focos cerrados y exportar(fichero) en Recolector
                                         → resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>.csv → .stopMAS
 ```

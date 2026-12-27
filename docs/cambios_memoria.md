@@ -28,6 +28,8 @@ Organización:
 - [ ] El plazo `dl_t` de las obligaciones se expresa con una norma propia en NPL, `plazo`, que vence cuando se añade `vencido(esquema)`. El atributo `ttf` de Moise se mide en tiempo real, no en tiempo de simulación.
 - [ ] Cada obligación se activa cuando se ha cumplido el objetivo anterior, así que un incumplimiento señala solo a las unidades que no han completado el objetivo en curso.
 - [ ] En la variante descentralizada, el grupo y su esquema los crea el iniciador aunque no forme parte de la coalición.
+- [ ] El plazo lo comunica a Moise quien creó el grupo, cuando percibe que la tarea ha caducado. También registra los incumplimientos y disuelve la coalición: destruye el esquema, espera a que los miembros dejen sus roles y destruye el grupo.
+- [ ] El grupo se disuelve al cerrarse su foco, sin esperar al reparto, que se hace cuando se han cerrado todos los de la ronda.
 
 Variante descentralizada (_Interacciones_):
 
@@ -41,6 +43,7 @@ Variante descentralizada (_Interacciones_):
 Diseño de la evaluación:
 
 - [ ] Añadir a las métricas las rondas en las que existe algún reparto estable.
+- [ ] Añadir a las métricas las obligaciones incumplidas (`obligaciones_incumplidas`). Sin averías siempre es 0, porque toda coalición asignada llega a tiempo.
 - [ ] Concretar la heterogeneidad: las unidades especializadas son las mismas que las polivalentes (posición, velocidad y especialidad principal), con capacidad 0 en el resto.
 
 ## Capítulos 7 y 8: resultados y discusión
