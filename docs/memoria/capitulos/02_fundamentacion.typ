@@ -47,7 +47,7 @@ Una vez resuelto un foco, su valor se reparte entre los miembros de la coalició
 
 $ x in Core quad <==> quad sum_(i in S) x_i >= v(S) quad forall S subset.eq A. $ <eq-core>
 
-Si un subgrupo $S$ incumple la desigualdad, sus miembros tienen *incentivo para desviarse*: abandonando sus coaliciones y formando $S'$ ganarían más. El núcleo puede estar vacío y, cuando un reparto pertenece a él, la estructura de coaliciones asociada es necesariamente óptima @chalkiadakis2011, lo que relaciona la estabilidad con la calidad del CSG.
+Si un subgrupo $S$ incumple la desigualdad, sus miembros tienen *incentivo para desviarse*: abandonando sus coaliciones y formando $S$ ganarían más. El núcleo puede estar vacío y, cuando un reparto pertenece a él, la estructura de coaliciones asociada es necesariamente óptima @chalkiadakis2011, lo que relaciona la estabilidad con la calidad del CSG.
 
 === Valor de Shapley
 
@@ -145,7 +145,7 @@ Diremos que $C$ es *minimal* para $t$ si es factible para $t$ y ningún subconju
 
 *Propiedad 1.* Siempre existe una solución óptima en la que cada coalición con foco asignado es minimal para su foco y el resto de unidades forman coaliciones unitarias sin foco.
 
-#justificacion[Sea $C$ una coalición de una solución óptima asignada a $t$, y sea $C' subset C$ minimal para $t$ (existe, porque $C$ es factible). Al retirar los miembros de $C without C'$, manteniendo los roles del resto, el valor no cambia, porque $v^r (C', t) = w_t = v^r (C, t)$. Las unidades retiradas pasan a coaliciones unitarias sin foco, que no restan valor. Repitiendo el argumento con cada coalición se obtiene una solución del mismo valor con la forma indicada.]
+#justificacion[Sea $C$ una coalición de una solución óptima asignada a $t$, y sea $C' subset.eq C$ minimal para $t$ (existe, porque $C$ es factible). Al retirar los miembros de $C without C'$, manteniendo los roles del resto, el valor no cambia, porque $v^r (C', t) = w_t = v^r (C, t)$. Las unidades retiradas pasan a coaliciones unitarias sin foco, que no restan valor. Repitiendo el argumento con cada coalición se obtiene una solución del mismo valor con la forma indicada.]
 
 En consecuencia, los algoritmos solo necesitan considerar, para cada foco, sus coaliciones minimales factibles. En el ejemplo, ${(u_1, S), (u_2, B)}$ es minimal para el incendio; ${(u_2, B)}$ sola no es factible, por la máscara del rol, y ${u_1, u_2, u_3}$ tampoco lo es, porque $u_3$ llega tarde.
 

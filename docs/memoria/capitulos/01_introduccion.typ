@@ -8,7 +8,7 @@ En las primeras horas tras una catástrofe urbana, el factor que más condiciona
 
 A esta dificultad se suma que los focos no se resuelven con un único tipo de unidad. Un edificio derrumbado necesita perros para localizar a las víctimas, equipos de excarcelación para liberarlas y sanitarios para estabilizarlas; un incendio con heridos necesita bomberos y sanitarios. Las unidades pertenecen además a organismos distintos (servicios sanitarios, bomberos, protección civil, fuerzas de seguridad), cada uno con sus propios intereses y con la necesidad de justificar el uso de sus recursos. Por ello no basta con encontrar una buena agrupación: también hay que reconocer de forma razonable lo que aporta cada unidad, porque una agrupación que un organismo percibe como injusta tiende a no respetarse en la práctica.
 
-Este trabajo estudia cómo automatizar esas decisiones. El interés no es sólo práctico: el problema reúne en un único escenario varias cuestiones centrales de los sistemas multiagente (cómo se agrupan agentes con capacidades complementarias, cómo se reparte el beneficio común y qué se gana o se pierde al decidir de forma centralizada o descentralizada) y permite contrastarlas experimentalmente.
+Este trabajo estudia cómo automatizar esas decisiones. El interés no es solo práctico: el problema reúne en un único escenario varias cuestiones centrales de los sistemas multiagente (cómo se agrupan agentes con capacidades complementarias, cómo se reparte el beneficio común y qué se gana o se pierde al decidir de forma centralizada o descentralizada) y permite contrastarlas experimentalmente.
 
 == Descripción del problema <sec-descripcion>
 

@@ -155,7 +155,7 @@ La @fig-objetivos descompone el objetivo global, maximizar $V(CS)$, en resolver 
   caption: [Vista de interacciones: iniciador y colaboradores de cada protocolo de formación.],
 ) <fig-interacciones>
 
-Por último, la @fig-interacciones recoge las dos interacciones de formación. En la centralizada, el coordinador inicia y los especialistas colaboran. En la descentralizada inicia la unidad libre más cercana al foco que aporta alguna capacidad requerida, y participan las demás unidades libres. El líder se decide después, entre los miembros de la coalición formada.
+Por último, la @fig-interacciones recoge las dos interacciones de formación. En la centralizada, el coordinador dirige la formación y los especialistas colaboran, aunque el primer mensaje lo envía cada unidad libre para comunicar que lo está (@fig-ingenias-formacion). En la descentralizada inicia la unidad libre más cercana al foco que aporta alguna capacidad requerida, y participan las demás unidades libres. El líder se decide después, entre los miembros de la coalición formada.
 
 == Justificación de las decisiones de diseño
 
