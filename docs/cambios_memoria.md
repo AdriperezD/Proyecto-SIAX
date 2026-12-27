@@ -21,6 +21,14 @@ Tabla de artefactos (`tab-artefactos`):
 - [ ] `ZonaCatastrofe`: también publica `coalicion_asignada(r, t, coalicion)`, que la tarea le comunica al asignarse. En la variante descentralizada las unidades deducen de ella, sin mensajes, qué unidades están libres y qué focos siguen pendientes.
 - [ ] `Recolector`: lo usan todos los agentes (mensajes) y `lanzador` (focos cerrados y exportación), no solo el coordinador. Afecta también a `fig-entorno`.
 
+Organización:
+
+- [ ] Los dos tipos de grupo son subgrupos de un grupo raíz, `SistemaRescate`, porque Moise solo admite uno. Coincide con `fig-organizacion`.
+- [ ] Moise no tiene roles abstractos: `especialista` no se puede adoptar porque ningún grupo lo incluye.
+- [ ] El plazo `dl_t` de las obligaciones se expresa con una norma propia en NPL, `plazo`, que vence cuando se añade `vencido(esquema)`. El atributo `ttf` de Moise se mide en tiempo real, no en tiempo de simulación.
+- [ ] Cada obligación se activa cuando se ha cumplido el objetivo anterior, así que un incumplimiento señala solo a las unidades que no han completado el objetivo en curso.
+- [ ] En la variante descentralizada, el grupo y su esquema los crea el iniciador aunque no forme parte de la coalición.
+
 Variante descentralizada (_Interacciones_):
 
 - [ ] Una unidad aceptada para varios focos no confirma el primero que llega, sino el de más valor. Así el resultado es reproducible y la negociación siempre termina. Por eso el protocolo avanza por vueltas, en las que cada paso espera a todas las respuestas.

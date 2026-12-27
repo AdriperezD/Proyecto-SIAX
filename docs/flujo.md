@@ -47,7 +47,11 @@ main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, var
        adoptar_rol(Foco, Rol)   ◄── PUNTO DE CONVERGENCIA 1 (formación → ejecución)
                         │  (a partir de aquí todo es unidad_comun.asl)
                         ▼
-       desplazarse → el líder invoca atender(Coalicion) en la Tarea del foco (Factibilidad común)
+       cada unidad adopta su rol en el grupo coalicion_<foco>, creado antes de asignar el foco, y se
+       compromete con sus misiones del esquema atender_<foco>
+                        ▼
+       obligaciones: desplazarse → intervenir → informar: el líder invoca atender(Coalicion) en la Tarea
+                     del foco (Factibilidad común)
                         ▼
        el responsable percibe que se han cerrado todas las tareas asignadas en la ronda
        (el coordinador en la centralizada; el lanzador en la descentralizada)
