@@ -34,6 +34,8 @@ public final class Metricas {
     public static final String UNIDADES_CON_INCENTIVO = "unidades_con_incentivo";
     public static final String INCENTIVO_MAXIMO = "incentivo_maximo";
 
+    /** Repartos en el núcleo del juego interno de su coalición, de los {@code focos_resueltos} que hay. */
+    public static final String REPARTOS_EN_NUCLEO_INTERNO = "repartos_en_nucleo_interno";
     /** Suma de los índices de Gini de los repartos sin pagos negativos, uno por foco resuelto. */
     public static final String SUMA_GINI = "suma_gini";
     public static final String REPARTOS_CON_PAGO_NEGATIVO = "repartos_con_pago_negativo";
@@ -50,7 +52,7 @@ public final class Metricas {
         for (String metrica : new String[] {
                 VALOR_TOTAL, FOCOS_RESUELTOS, FOCOS_CADUCADOS, MENSAJES, MS_ENUMERACION, MS_BUSQUEDA,
                 RONDAS, RONDAS_CON_REPARTO, RONDAS_EN_NUCLEO, RONDAS_CON_NUCLEO_NO_VACIO, UNIDADES_CON_INCENTIVO,
-                INCENTIVO_MAXIMO, SUMA_GINI, REPARTOS_CON_PAGO_NEGATIVO, SUMA_ERROR_SHAPLEY,
+                INCENTIVO_MAXIMO, REPARTOS_EN_NUCLEO_INTERNO, SUMA_GINI, REPARTOS_CON_PAGO_NEGATIVO, SUMA_ERROR_SHAPLEY,
                 OBLIGACIONES_INCUMPLIDAS}) {
             valores.put(metrica, 0.0);
         }
@@ -67,6 +69,8 @@ public final class Metricas {
      *       {@code caducado}. Solo los resueltos aportan su valor.</li>
      *   <li>{@code estabilidad(EnNucleo, ExisteEstable, Unidades, Incentivo)}: comprobación del núcleo de
      *       una ronda con reparto, como la devuelve {@link CalculadoraShapley}.</li>
+     *   <li>{@code estabilidad_interna(EnNucleo)}: si el reparto de un foco está en el núcleo del juego
+     *       interno de su coalición.</li>
      *   <li>{@code gini(G)}: índice de Gini del reparto de un foco sin pagos negativos.</li>
      *   <li>{@code pago_negativo}: el reparto de un foco tiene algún pago negativo, así que no tiene Gini.</li>
      *   <li>{@code error_shapley(E)}: error del reparto aproximado de un foco frente al exacto.</li>
@@ -108,6 +112,7 @@ public final class Metricas {
                 sumar(UNIDADES_CON_INCENTIVO, unidades);
                 valores.merge(INCENTIVO_MAXIMO, incentivo, Double::max);
             }
+            case "estabilidad_interna/1" -> sumar(REPARTOS_EN_NUCLEO_INTERNO, booleano(evento, 0) ? 1 : 0);
             case "gini/1" -> sumar(SUMA_GINI, numero(evento, 0));
             case "pago_negativo/0" -> sumar(REPARTOS_CON_PAGO_NEGATIVO, 1);
             case "error_shapley/1" -> sumar(SUMA_ERROR_SHAPLEY, numero(evento, 0));
