@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<defs><marker id="ar" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L12,6 L1,11" fill="none" stroke="#000"/></marker><marker id="tri" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L12,6 L1,11 z" fill="#fff" stroke="#000"/></marker><marker id="dia" viewBox="0 0 20 12" refX="20" refY="6" markerWidth="20" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,6 L10,1 L20,6 L10,11 z" fill="#fff" stroke="#000"/></marker></defs>
+<rect x="270" y="82" width="360" height="410" rx="0" fill="#fff" stroke="#b85450" stroke-dasharray="6 4"/>
+<polyline points="450,82 450,61" fill="none" stroke="#000"/>
+<polyline points="170,255 295,130" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<polyline points="730,255 605,130" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<polyline points="170,265 295,230" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<polyline points="730,265 605,230" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<polyline points="170,275 295,330" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<polyline points="730,275 605,330" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<polyline points="170,285 295,430" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<polyline points="730,285 605,430" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<polygon points="322.0,7.0 578.0,7.0 600.0,34 578.0,61.0 322.0,61.0 300.0,34" fill="#f8cecc" stroke="#b85450"/>
+<text x="450" y="30.5" font-size="13" text-anchor="middle">«Interaction»</text>
+<text x="450" y="47.5" font-size="13" text-anchor="middle" font-weight="bold">FormacionCentralizada</text>
+<rect x="10" y="240" width="160" height="60" rx="0" fill="#fff2cc" stroke="#d6b656"/>
+<text x="90" y="266.5" font-size="13" text-anchor="middle">«Role»</text>
+<text x="90" y="283.5" font-size="13" text-anchor="middle" font-weight="bold">coordinador</text>
+<rect x="730" y="240" width="160" height="60" rx="12" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="810" y="266.5" font-size="13" text-anchor="middle">«Agent»</text>
+<text x="810" y="283.5" font-size="13" text-anchor="middle" font-weight="bold">unidad_rescate</text>
+<rect x="295" y="96" width="310" height="68" fill="#f8cecc" stroke="#b85450"/>
+<text x="450" y="118.0" font-size="13" text-anchor="middle">«InteractionUnit»</text>
+<text x="450" y="135.0" font-size="13" text-anchor="middle" font-weight="bold">1. informar_libre</text>
+<text x="450" y="152.0" font-size="13" text-anchor="middle">tell libre(I, R)</text>
+<rect x="206" y="170.5" width="83" height="15" fill="#fff"/>
+<text x="247" y="181.5" font-size="12" text-anchor="middle">UIColaborates</text>
+<rect x="623" y="170.5" width="59" height="15" fill="#fff"/>
+<text x="653" y="181.5" font-size="12" text-anchor="middle">UIInitiates</text>
+<rect x="295" y="196" width="310" height="68" fill="#f8cecc" stroke="#b85450"/>
+<text x="450" y="218.0" font-size="13" text-anchor="middle">«InteractionUnit»</text>
+<text x="450" y="235.0" font-size="13" text-anchor="middle" font-weight="bold">2. nombrar_lider</text>
+<text x="450" y="252.0" font-size="13" text-anchor="middle">tell lider(R, T, C)</text>
+<rect x="217" y="236.3" width="59" height="15" fill="#fff"/>
+<text x="247" y="247.3" font-size="12" text-anchor="middle">UIInitiates</text>
+<rect x="612" y="236.3" width="83" height="15" fill="#fff"/>
+<text x="653" y="247.3" font-size="12" text-anchor="middle">UIColaborates</text>
+<rect x="295" y="296" width="310" height="68" fill="#f8cecc" stroke="#b85450"/>
+<text x="450" y="318.0" font-size="13" text-anchor="middle">«InteractionUnit»</text>
+<text x="450" y="335.0" font-size="13" text-anchor="middle" font-weight="bold">3. asignar_rol</text>
+<text x="450" y="352.0" font-size="13" text-anchor="middle">achieve adoptar_rol(R, T, Rol)</text>
+<rect x="217" y="302.1" width="59" height="15" fill="#fff"/>
+<text x="247" y="313.1" font-size="12" text-anchor="middle">UIInitiates</text>
+<rect x="612" y="302.1" width="83" height="15" fill="#fff"/>
+<text x="653" y="313.1" font-size="12" text-anchor="middle">UIColaborates</text>
+<rect x="295" y="396" width="310" height="68" fill="#f8cecc" stroke="#b85450"/>
+<text x="450" y="418.0" font-size="13" text-anchor="middle">«InteractionUnit»</text>
+<text x="450" y="435.0" font-size="13" text-anchor="middle" font-weight="bold">4. informar_sin_foco</text>
+<text x="450" y="452.0" font-size="13" text-anchor="middle">tell sin_foco(R)</text>
+<rect x="217" y="367.9" width="59" height="15" fill="#fff"/>
+<text x="247" y="378.9" font-size="12" text-anchor="middle">UIInitiates</text>
+<rect x="612" y="367.9" width="83" height="15" fill="#fff"/>
+<text x="653" y="378.9" font-size="12" text-anchor="middle">UIColaborates</text>
+</svg>

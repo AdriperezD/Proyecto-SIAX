@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<defs><marker id="ar" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L12,6 L1,11" fill="none" stroke="#000"/></marker><marker id="tri" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L12,6 L1,11 z" fill="#fff" stroke="#000"/></marker><marker id="dia" viewBox="0 0 20 12" refX="20" refY="6" markerWidth="20" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,6 L10,1 L20,6 L10,11 z" fill="#fff" stroke="#000"/></marker></defs>
+<rect x="200" y="8" width="111.425" height="20" rx="0" fill="#f5f5f5" stroke="#888"/>
+<rect x="200" y="28" width="692" height="520" rx="0" fill="#fcfcfc" stroke="#888"/>
+<polyline points="277.5,190 277.5,158 540,158 540,123" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="417.5,190 417.5,158 540,158 540,123" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="582.5,190 582.5,158 540,158 540,123" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="785.0,190 785.0,158 540,158 540,123" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="582,256 582,340" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<polyline points="785,290 785,340" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<polyline points="173,85 345,85" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<polyline points="90,103 90,300 210,300" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<polyline points="90,103 90,417 210,417" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<polyline points="90,103 90,500 495,500" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="210" y="23" font-size="13" text-anchor="start" font-weight="bold">rescate.reparto</text>
+<rect x="8" y="65" width="165" height="38" rx="0" fill="#fff" stroke="#d6b656"/>
+<rect x="8" y="65" width="165" height="38" rx="0" fill="#fff2cc" stroke="#d6b656"/>
+<text x="90.5" y="80" font-size="12" text-anchor="middle">«artifact»</text>
+<text x="90.5" y="96" font-size="14" text-anchor="middle" font-weight="bold">CalculadoraShapley</text>
+<rect x="345" y="60" width="390" height="63" rx="0" fill="#fff" stroke="#9673a6"/>
+<rect x="345" y="60" width="390" height="38" rx="0" fill="#e1d5e7" stroke="#9673a6"/>
+<text x="540.0" y="75" font-size="12" text-anchor="middle">«interface»</text>
+<text x="540.0" y="91" font-size="14" text-anchor="middle" font-weight="bold">CriterioReparto</text>
+<line x1="345" y1="98" x2="735" y2="98" stroke="#9673a6"/>
+<text x="352" y="115" font-size="13" text-anchor="start">+ repartir(c: Coalicion, t: Foco): Map&lt;String, Double&gt;</text>
+<rect x="215" y="190" width="125" height="24" rx="0" fill="#fff" stroke="#9673a6"/>
+<rect x="215" y="190" width="125" height="24" rx="0" fill="#e1d5e7" stroke="#9673a6"/>
+<text x="277.5" y="207" font-size="14" text-anchor="middle" font-weight="bold">Igualitario</text>
+<rect x="355" y="190" width="125" height="24" rx="0" fill="#fff" stroke="#9673a6"/>
+<rect x="355" y="190" width="125" height="24" rx="0" fill="#e1d5e7" stroke="#9673a6"/>
+<text x="417.5" y="207" font-size="14" text-anchor="middle" font-weight="bold">Proporcional</text>
+<rect x="495" y="190" width="175" height="66" rx="0" fill="#fff" stroke="#9673a6"/>
+<rect x="495" y="190" width="175" height="24" rx="0" fill="#e1d5e7" stroke="#9673a6"/>
+<text x="582.5" y="207" font-size="14" text-anchor="middle" font-weight="bold">ShapleyExacto</text>
+<line x1="495" y1="214" x2="670" y2="214" stroke="#9673a6"/>
+<text x="502" y="231" font-size="13" text-anchor="start">- focos: List&lt;Foco&gt;</text>
+<text x="502" y="248" font-size="13" text-anchor="start">- tau: double</text>
+<rect x="690" y="190" width="190" height="100" rx="0" fill="#fff" stroke="#9673a6"/>
+<rect x="690" y="190" width="190" height="24" rx="0" fill="#e1d5e7" stroke="#9673a6"/>
+<text x="785.0" y="207" font-size="14" text-anchor="middle" font-weight="bold">ShapleyAproximado</text>
+<line x1="690" y1="214" x2="880" y2="214" stroke="#9673a6"/>
+<text x="697" y="231" font-size="13" text-anchor="start">- focos: List&lt;Foco&gt;</text>
+<text x="697" y="248" font-size="13" text-anchor="start">- tau: double</text>
+<text x="697" y="265" font-size="13" text-anchor="start">- m: int</text>
+<text x="697" y="282" font-size="13" text-anchor="start">- semilla: long</text>
+<rect x="495" y="340" width="385" height="83" rx="0" fill="#fff" stroke="#9673a6"/>
+<rect x="495" y="340" width="385" height="24" rx="0" fill="#e1d5e7" stroke="#9673a6"/>
+<text x="687.5" y="357" font-size="14" text-anchor="middle" font-weight="bold">JuegoInterno</text>
+<line x1="495" y1="364" x2="880" y2="364" stroke="#9673a6"/>
+<text x="502" y="381" font-size="13" text-anchor="start">+ jugadores(): int</text>
+<text x="502" y="398" font-size="13" text-anchor="start">+ valor(s: int): double</text>
+<text x="502" y="415" font-size="13" text-anchor="start">+ pagos(x: double[]): Map&lt;String, Double&gt;</text>
+<text x="588" y="310" font-size="12" text-anchor="start">«create»</text>
+<text x="791" y="320" font-size="12" text-anchor="start">«create»</text>
+<rect x="210" y="250" width="272" height="122" rx="0" fill="#fff" stroke="#9673a6"/>
+<rect x="210" y="250" width="272" height="38" rx="0" fill="#e1d5e7" stroke="#9673a6"/>
+<text x="346.0" y="265" font-size="12" text-anchor="middle">«record»</text>
+<text x="346.0" y="281" font-size="14" text-anchor="middle" font-weight="bold">Estabilidad</text>
+<line x1="210" y1="288" x2="482" y2="288" stroke="#9673a6"/>
+<text x="217" y="305" font-size="13" text-anchor="start">enNucleo: boolean</text>
+<text x="217" y="322" font-size="13" text-anchor="start">unidadesConIncentivo: int</text>
+<text x="217" y="339" font-size="13" text-anchor="start">incentivoMaximo: double</text>
+<line x1="210" y1="347" x2="482" y2="347" stroke="#9673a6"/>
+<text x="217" y="364" font-size="13" text-anchor="start" text-decoration="underline">+ comprobar(minimales, pagos): Estabilidad</text>
+<rect x="210" y="386" width="272" height="63" rx="0" fill="#fff" stroke="#9673a6"/>
+<rect x="210" y="386" width="272" height="38" rx="0" fill="#e1d5e7" stroke="#9673a6"/>
+<text x="346.0" y="401" font-size="12" text-anchor="middle">«utility»</text>
+<text x="346.0" y="417" font-size="14" text-anchor="middle" font-weight="bold">RepartoEstable</text>
+<line x1="210" y1="424" x2="482" y2="424" stroke="#9673a6"/>
+<text x="217" y="441" font-size="13" text-anchor="start" text-decoration="underline">+ minimoPagoTotal(minimales): double</text>
+<rect x="495" y="455" width="385" height="80" rx="0" fill="#fff" stroke="#9673a6"/>
+<rect x="495" y="455" width="385" height="38" rx="0" fill="#e1d5e7" stroke="#9673a6"/>
+<text x="687.5" y="470" font-size="12" text-anchor="middle">«utility»</text>
+<text x="687.5" y="486" font-size="14" text-anchor="middle" font-weight="bold">Medidas</text>
+<line x1="495" y1="493" x2="880" y2="493" stroke="#9673a6"/>
+<text x="502" y="510" font-size="13" text-anchor="start" text-decoration="underline">+ gini(pagos): double</text>
+<text x="502" y="527" font-size="13" text-anchor="start" text-decoration="underline">+ errorRelativo(aproximado, exacto, w): double</text>
+<text x="259" y="79" font-size="12" text-anchor="middle">«create»</text>
+<text x="96" y="200" font-size="12" text-anchor="start">«use»</text>
+</svg>
