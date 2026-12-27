@@ -60,7 +60,7 @@ Repetir una configuración sustituye su fichero. Tras las columnas de configurac
     [`valor_total`], [Suma de los valores $w_t$ de los focos resueltos.],
     [`focos_resueltos`, `focos_caducados`], [Focos resueltos en plazo y focos cuyo plazo venció.],
     [`mensajes`], [Mensajes enviados entre agentes.],
-    [`ms_enumeracion`, `ms_busqueda`], [Milisegundos dedicados a enumerar las coaliciones minimales y a elegir entre ellas.],
+    [`ms_enumeracion`, `ms_busqueda`], [Milisegundos dedicados a enumerar las coaliciones minimales y a elegir entre ellas, sin el arranque de Java.],
     [`rondas`, `rondas_con_reparto`], [Rondas abiertas y rondas con algún foco resuelto.],
     [`rondas_en_nucleo`], [Rondas cuyo reparto pertenece al núcleo.],
     [`rondas_con_nucleo_no_vacio`], [Rondas en las que existe algún reparto estable.],

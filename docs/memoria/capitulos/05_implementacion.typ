@@ -94,7 +94,7 @@ El tiempo es discreto y lo gobierna la zona. Cada unidad invoca `avanzarTiempo` 
 
 Al pasar de $tau$ a $tau + 1$, la zona cierra primero los focos cuyo plazo ha vencido, después publica las unidades que se averían y disuelve sus coaliciones, mueve las demás unidades en camino y por último publica el nuevo instante. La posición de una unidad que salió en el instante $s$ se obtiene avanzando $floor(vel_i dot (tau - s))$ casillas desde su origen. Como los plazos son enteros, observar la llegada en el primer instante entero posterior no altera si se cumple la @eq-llegada.
 
-La avería se sortea al salir, con la probabilidad `fallos`. Si toca, se elige también al azar en cuál de los instantes del viaje ocurre, y la unidad se queda donde estaba en el instante anterior, sin llegar nunca a su destino. Cada sorteo usa un generador propio, creado a partir de la semilla, la unidad y su número de viaje, por lo que no depende del orden en que salen las unidades.
+La avería se sortea al salir, con la probabilidad `fallos`. Si toca, se elige también al azar en cuál de los instantes del viaje ocurre, y la unidad se queda donde estaba en el instante anterior, sin llegar nunca a su destino. Cada sorteo usa un generador propio, creado a partir de la semilla, la unidad y su número de viaje. La semilla se mezcla antes de combinarla con los otros dos datos, para que semillas consecutivas den sorteos independientes. Así, el resultado no depende del orden en que salen las unidades.
 
 == Modelo de agentes
 
@@ -332,13 +332,13 @@ public interface EstrategiaCSG {
 ```
 ]
 
-Con esta interfaz, ninguna estrategia puede usar otra noción de factibilidad ni otra lista de coaliciones. El tiempo de enumeración, común a todas, y el de búsqueda se miden por separado.
+Con esta interfaz, ninguna estrategia puede usar otra noción de factibilidad ni otra lista de coaliciones. El tiempo de enumeración, común a todas, y el de búsqueda se miden por separado. Las primeras ejecuciones de un código en Java son mucho más lentas que las siguientes, porque todavía no se ha compilado, y en instancias pequeñas ese arranque ocultaría la diferencia entre algoritmos. Por eso cada cálculo se repite durante 100 ms, entre 5 y 1000 veces, se descarta la primera mitad de las medidas y se registra la mediana del resto. Si se alcanza un segundo no se repite más.
 
 *Enumeración de coaliciones minimales.* Se descartan primero las unidades que no llegan a tiempo por sí solas. Es suficiente, porque la coalición llega con su último miembro (@eq-llegada). Con las restantes se cubren una a una las especialidades requeridas, añadiendo unidades hasta alcanzar cada requisito. Un grupo es minimal si, en cada especialidad, retirar al miembro que menos aporta deja el requisito sin cubrir.
 
 *Estrategias.* A partir de esa lista, cada estrategia elige como mucho una coalición por foco sin repetir unidades:
 
-- *Exhaustiva*: recorre en profundidad todas las combinaciones, incluida la opción de dejar un foco sin atender, y conserva la de mayor valor. No usa cotas, porque es la referencia sin optimizar de la comparación. Los conjuntos de unidades se representan con mapas de bits para que comprobar si dos coaliciones son disjuntas sea inmediato.
+- *Exhaustiva*: recorre en profundidad todas las combinaciones, incluida la opción de dejar un foco sin atender, y conserva la de mayor valor. A igualdad de valor prefiere la que ocupa menos unidades y, después, la de menor suma de tiempos de llegada. Este desempate no cambia el óptimo de la ronda, pero deja más unidades libres para las siguientes. No usa cotas, porque es la referencia sin optimizar de la comparación. Los conjuntos de unidades se representan con mapas de bits para que comprobar si dos coaliciones son disjuntas sea inmediato.
 - *Voraz*: recorre los focos de mayor a menor valor y asigna a cada uno la coalición disponible con menos miembros y, a igualdad, la que antes llega.
 - *Aleatoria*: recorre los focos en orden aleatorio y elige una coalición disponible al azar. Cada ronda usa una semilla distinta, derivada de la de la ejecución.
 - *Contract Net*: cada iniciador invoca la estrategia voraz con un solo foco y las unidades que le han hecho una propuesta.
