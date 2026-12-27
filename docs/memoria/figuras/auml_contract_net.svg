@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1010" height="800" viewBox="0 0 1010 800" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#000" stroke-width="1.3"/></marker></defs>
+<line x1="430" y1="62" x2="430" y2="786" stroke="#000" stroke-dasharray="5 4"/>
+<line x1="820" y1="62" x2="820" y2="786" stroke="#000" stroke-dasharray="5 4"/>
+<rect x="424" y="112" width="12" height="654" fill="#fff" stroke="#000"/>
+<rect x="814" y="112" width="12" height="654" fill="#fff" stroke="#000"/>
+<rect x="305" y="18" width="250" height="44" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="430" y="45" font-size="14" text-anchor="middle" font-weight="bold">Iniciador : unidad_rescate</text>
+<rect x="695" y="18" width="250" height="44" fill="#d5e8d4" stroke="#82b366"/>
+<text x="820" y="45" font-size="14" text-anchor="middle" font-weight="bold">Participante : unidad_rescate</text>
+<rect x="20" y="82" width="970" height="688" fill="none" stroke="#555"/>
+<path d="M20,82 h52 v14 l-8,8 h-44 z" fill="#eee" stroke="#555"/>
+<text x="42" y="98" font-size="13" text-anchor="middle" font-weight="bold">loop</text>
+<text x="82" y="98" font-size="13" text-anchor="start">[vuelta K, hasta asignar T o quedar desierto]</text>
+<line x1="436" y1="140" x2="814" y2="140" stroke="#000" marker-end="url(#ar)"/>
+<text x="625.0" y="133" font-size="14" text-anchor="middle">cfp(R, K, Foco)</text>
+<text x="834" y="145" font-size="13" text-anchor="start" font-style="italic">n</text>
+<rect x="50" y="160" width="910" height="102" fill="none" stroke="#555"/>
+<path d="M50,160 h52 v14 l-8,8 h-44 z" fill="#eee" stroke="#555"/>
+<text x="72" y="176" font-size="13" text-anchor="middle" font-weight="bold">alt</text>
+<text x="112" y="176" font-size="13" text-anchor="start">[aporta algún rol y no está comprometida]</text>
+<line x1="814" y1="206" x2="436" y2="206" stroke="#000" marker-end="url(#ar)"/>
+<text x="625.0" y="199" font-size="14" text-anchor="middle">propuesta(R, K, T, Unidad)</text>
+<text x="834" y="211" font-size="13" text-anchor="start" font-style="italic">j ≤ n</text>
+<line x1="50" y1="220" x2="960" y2="220" stroke="#555" stroke-dasharray="6 4"/>
+<text x="62" y="238" font-size="13" text-anchor="start">[si no]</text>
+<line x1="814" y1="252" x2="436" y2="252" stroke="#000" marker-end="url(#ar)"/>
+<text x="625.0" y="245" font-size="14" text-anchor="middle">sin_propuesta(R, K, T, I)</text>
+<text x="834" y="257" font-size="13" text-anchor="start" font-style="italic">n − j</text>
+<path d="M436,276 h34 v20 h-34" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<text x="478" y="291" font-size="14" text-anchor="start">elige una coalición minimal factible</text>
+<rect x="50" y="316" width="910" height="438" fill="none" stroke="#555"/>
+<path d="M50,316 h52 v14 l-8,8 h-44 z" fill="#eee" stroke="#555"/>
+<text x="72" y="332" font-size="13" text-anchor="middle" font-weight="bold">alt</text>
+<text x="112" y="332" font-size="13" text-anchor="start">[ninguna coalición factible]</text>
+<line x1="436" y1="368" x2="814" y2="368" stroke="#000" marker-end="url(#ar)"/>
+<text x="625.0" y="361" font-size="14" text-anchor="middle">desierto(R, K, T)</text>
+<text x="834" y="373" font-size="13" text-anchor="start" font-style="italic">n</text>
+<line x1="50" y1="386" x2="960" y2="386" stroke="#555" stroke-dasharray="6 4"/>
+<text x="62" y="404" font-size="13" text-anchor="start">[elige una coalición]</text>
+<line x1="436" y1="432" x2="814" y2="432" stroke="#000" marker-end="url(#ar)"/>
+<text x="625.0" y="425" font-size="14" text-anchor="middle">aceptada(R, K, T, Rol)</text>
+<text x="834" y="437" font-size="13" text-anchor="start" font-style="italic">k ≤ j</text>
+<line x1="436" y1="468" x2="814" y2="468" stroke="#000" marker-end="url(#ar)"/>
+<text x="625.0" y="461" font-size="14" text-anchor="middle">rechazada(R, K, T)</text>
+<text x="834" y="473" font-size="13" text-anchor="start" font-style="italic">j − k</text>
+<rect x="80" y="486" width="850" height="104" fill="none" stroke="#555"/>
+<path d="M80,486 h52 v14 l-8,8 h-44 z" fill="#eee" stroke="#555"/>
+<text x="102" y="502" font-size="13" text-anchor="middle" font-weight="bold">alt</text>
+<text x="142" y="502" font-size="13" text-anchor="start">[T es el foco de más valor que la acepta]</text>
+<line x1="814" y1="534" x2="436" y2="534" stroke="#000" marker-end="url(#ar)"/>
+<text x="625.0" y="527" font-size="14" text-anchor="middle">confirma(R, K, T, I)</text>
+<text x="834" y="539" font-size="13" text-anchor="start" font-style="italic">c ≤ k</text>
+<line x1="80" y1="548" x2="930" y2="548" stroke="#555" stroke-dasharray="6 4"/>
+<text x="92" y="566" font-size="13" text-anchor="start">[si no]</text>
+<line x1="814" y1="580" x2="436" y2="580" stroke="#000" marker-end="url(#ar)"/>
+<text x="625.0" y="573" font-size="14" text-anchor="middle">renuncia(R, K, T, I)</text>
+<text x="834" y="585" font-size="13" text-anchor="start" font-style="italic">k − c</text>
+<rect x="80" y="606" width="850" height="132" fill="none" stroke="#555"/>
+<path d="M80,606 h52 v14 l-8,8 h-44 z" fill="#eee" stroke="#555"/>
+<text x="102" y="622" font-size="13" text-anchor="middle" font-weight="bold">alt</text>
+<text x="142" y="622" font-size="13" text-anchor="start">[confirman todas las elegidas]</text>
+<path d="M436,636 h34 v20 h-34" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<text x="478" y="651" font-size="14" text-anchor="start">crear_coalicion(T, C); asignar(C)</text>
+<line x1="80" y1="672" x2="930" y2="672" stroke="#555" stroke-dasharray="6 4"/>
+<text x="92" y="690" font-size="13" text-anchor="start">[alguna renuncia]</text>
+<path d="M436,700 h34 v20 h-34" fill="none" stroke="#000" marker-end="url(#ar)"/>
+<text x="478" y="715" font-size="14" text-anchor="start">vuelve a anunciar T en la vuelta K + 1</text>
+</svg>

@@ -112,7 +112,7 @@ Las unidades *cooperan*, porque todas comparten el objetivo de maximizar el valo
 
 El iniciador puede no formar parte de la coalición que elige. Si forma parte de ella adopta el rol de líder; si no, lo adopta su primer miembro.
 
-Cada paso espera a todas las respuestas del anterior, y por eso responden también las unidades que no hacen propuesta. Así el resultado no depende del orden en que llegan los mensajes y las ejecuciones son reproducibles. Por el mismo motivo una unidad no confirma el primer foco que la acepta, sino el de más valor. Esta regla garantiza además que la negociación termina: en cada vuelta con algún foco elegido, el de más valor consigue a todos sus miembros, así que al menos un foco queda asignado.
+Cada paso espera a todas las respuestas del anterior, y por eso responden también las unidades que no hacen propuesta. Así el resultado no depende del orden en que llegan los mensajes y las ejecuciones son reproducibles. Por el mismo motivo una unidad no confirma el primer foco que la acepta, sino el de más valor. Esta regla garantiza además que la negociación termina: en cada vuelta con algún foco elegido, el de más valor consigue a todos sus miembros, así que al menos un foco queda asignado. La @fig-auml-contract-net recoge el protocolo completo.
 
 El iniciador usa la misma comprobación de factibilidad y el mismo criterio de elección que la estrategia voraz. La diferencia es la información disponible: cada iniciador decide sobre su foco sin conocer lo que eligen los demás. El protocolo no garantiza el óptimo, pero no depende de un nodo central. Su coste se mide en número de mensajes, y su tiempo de cómputo es la suma del que dedican todos los iniciadores a elegir, sin contar la espera de los mensajes.
 
