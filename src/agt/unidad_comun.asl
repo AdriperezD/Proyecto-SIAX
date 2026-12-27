@@ -71,8 +71,9 @@ han_llegado([[I, _] | Resto], X, Y) :- unidad(I, _, X, Y, _) & han_llegado(Resto
        ?instante(Tau);
        .print("Atendido ", T, " en el instante ", Tau, ": ", E).
 
-// En el instante 0 la unidad termina al entrar en la zona, no aquí.
-+instante(Tau) : Tau > 0
+// En el instante 0 la unidad termina al entrar en la zona, no aquí. Sin focos activos ni por aparecer deja de
+// terminar los instantes, para que el tiempo se detenga mientras se hacen los últimos repartos.
++instante(Tau) : Tau > 0 & (foco_activo(_) | (focos_por_aparecer(N) & N > 0))
     <- !avanzar_en_foco;
        !terminar_instante.
 
