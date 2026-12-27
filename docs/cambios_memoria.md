@@ -21,7 +21,8 @@ Tabla de artefactos (`tab-artefactos`):
 - [x] `Tarea.atender`: falla si algún miembro no ha llegado a la casilla del foco.
 - [x] `CalculadoraShapley`: añadir `abrirRonda(r, unidades, focos, tau)`, que guarda la situación al abrirse la ronda `r`; las demás operaciones que dependen de esa situación también reciben `r`, porque las rondas pueden solaparse. `comprobarNucleo` se llama una vez por ronda con los pagos de todas las coaliciones. Añadir también `calcularGini(pagos)` y `calcularErrorShapley(r, coalicion, foco, pagos)`.
 - [x] `ZonaCatastrofe`: también publica `coalicion_asignada(r, t, coalicion)`, que la tarea le comunica al asignarse. En la variante descentralizada las unidades deducen de ella, sin mensajes, qué unidades están libres y qué focos siguen pendientes.
-- [x] `Recolector`: lo usan todos los agentes (mensajes) y `lanzador` (focos cerrados y exportación), no solo el coordinador. Falta actualizar la imagen de `fig-entorno` (`ingenias_entorno.png`); el texto ya lo recoge.
+- [x] `Recolector`: lo usan todos los agentes (mensajes) y `lanzador` (focos cerrados y exportación), no solo el coordinador. Afecta también a `fig-entorno`.
+- [ ] `fig-arquitectura`: quitar `tiempoViaje` y la señal `nuevoFoco` (se publica `foco_activo`) y añadir `lanzador`.
 
 Organización:
 

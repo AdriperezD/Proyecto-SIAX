@@ -119,7 +119,7 @@ El iniciador usa la misma comprobación de factibilidad y el mismo criterio de e
 Los siguientes diagramas describen el sistema con las cinco vistas de la metodología INGENIAS, que relacionan los elementos de las secciones anteriores.
 
 #figure(
-  image("../figuras/ingenias_organizacion.png", width: 100%),
+  image("../figuras/ingenias_organizacion.svg", width: 100%),
   caption: [Vista de organización: grupos, roles con su herencia y cardinalidad, y esquema social perseguido por cada coalición.],
 ) <fig-organizacion>
 
@@ -133,25 +133,25 @@ La @fig-organizacion representa la organización `SistemaRescate` con sus dos ti
 La @fig-agentes muestra que cada unidad persigue resolver los focos que se le asignan y es responsable de desplazarse, atender el foco y, en la variante descentralizada, negociar la coalición. El coordinador persigue maximizar $V(CS)$ y es responsable de ejecutar el CSG, crear los grupos y solicitar el reparto.
 
 #figure(
-  image("../figuras/ingenias_entorno.png", width: 86%),
+  image("../figuras/ingenias_entorno.svg", width: 86%),
   caption: [Vista de entorno: artefactos percibidos y utilizados por cada agente.],
 ) <fig-entorno>
 
-En la @fig-entorno, ambos agentes perciben la zona y los focos. Las unidades usan `atender` sobre la tarea. La calculadora la usa el coordinador en la variante centralizada; en la descentralizada, una de las unidades libres registra en ella la situación de la ronda y `lanzador` solicita el reparto. El recolector lo usan todos los agentes.
+En la @fig-entorno, todos los agentes perciben la zona y los focos. El coordinador, o el iniciador en la variante descentralizada, reserva cada tarea para su coalición con `asignar`. Las unidades usan `atender` sobre la tarea. La calculadora la usa el coordinador en la variante centralizada; en la descentralizada, una de las unidades libres registra en ella la situación de la ronda y `lanzador` solicita el reparto. El recolector lo usan todos los agentes.
 
 #figure(
-  image("../figuras/ingenias_objetivos.png", width: 80%),
+  image("../figuras/ingenias_objetivos.svg", width: 80%),
   caption: [Vista de objetivos y tareas: descomposición del objetivo global y tareas que satisfacen cada subobjetivo.],
 ) <fig-objetivos>
 
 La @fig-objetivos descompone el objetivo global, maximizar $V(CS)$, en resolver cada foco y repartir su valor de forma estable. Resolver un foco requiere formar la coalición, cubrir los requisitos y llegar a tiempo, lo que corresponde a las condiciones (1) y (2) de factibilidad. Repartir de forma estable corresponde a que la imputación pertenezca al núcleo.
 
 #figure(
-  image("../figuras/ingenias_interacciones.png", width: 82%),
+  image("../figuras/ingenias_interacciones.svg", width: 82%),
   caption: [Vista de interacciones: iniciador y colaboradores de cada protocolo de formación.],
 ) <fig-interacciones>
 
-Por último, la @fig-interacciones recoge las dos interacciones de formación. En la centralizada, el coordinador inicia y los especialistas colaboran. En la descentralizada, el líder (iniciador del Contract Net) inicia y los especialistas participan.
+Por último, la @fig-interacciones recoge las dos interacciones de formación. En la centralizada, el coordinador inicia y los especialistas colaboran. En la descentralizada inicia la unidad libre más cercana al foco que aporta alguna capacidad requerida, y participan las demás unidades libres. El líder se decide después, entre los miembros de la coalición formada.
 
 == Justificación de las decisiones de diseño
 

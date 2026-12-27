@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="680" viewBox="0 0 960 680" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#000" stroke-width="1.3"/></marker><marker id="tri" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="13" markerHeight="13" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#fff" stroke="#000"/></marker></defs>
+<line x1="450.0" y1="91.2" x2="358.9" y2="153.9" stroke="#000" marker-end="url(#ar)"/>
+<line x1="588.2" y1="88.4" x2="713.9" y2="150.1" stroke="#000" marker-end="url(#ar)"/>
+<line x1="264.3" y1="221.6" x2="151.6" y2="305.8" stroke="#000" marker-end="url(#ar)"/>
+<line x1="310.0" y1="225.0" x2="310.0" y2="300.0" stroke="#000" marker-end="url(#ar)"/>
+<line x1="356.1" y1="221.5" x2="470.1" y2="305.7" stroke="#000" marker-end="url(#ar)"/>
+<line x1="102.5" y1="460.0" x2="102.5" y2="385.0" stroke="#000" marker-end="url(#ar)"/>
+<line x1="310.0" y1="460.0" x2="310.0" y2="385.0" stroke="#000" marker-end="url(#ar)"/>
+<line x1="520.0" y1="460.0" x2="520.0" y2="385.0" stroke="#000" marker-end="url(#ar)"/>
+<line x1="790.0" y1="460.0" x2="790.0" y2="230.0" stroke="#000" marker-end="url(#ar)"/>
+<line x1="310.0" y1="545.0" x2="310.0" y2="615.0" stroke="#000" marker-end="url(#ar)"/>
+<line x1="790.0" y1="545.0" x2="790.0" y2="615.0" stroke="#000" marker-end="url(#ar)"/>
+<rect x="360.9" y="114.1" width="87.1" height="16.9" fill="#fff"/><text x="404.4" y="127.1" font-size="13" text-anchor="middle">GTDecomposes</text>
+<rect x="607.5" y="110.8" width="87.1" height="16.9" fill="#fff"/><text x="651.0" y="123.8" font-size="13" text-anchor="middle">GTDecomposes</text>
+<rect x="164.4" y="255.3" width="87.1" height="16.9" fill="#fff"/><text x="208.0" y="268.3" font-size="13" text-anchor="middle">GTDecomposes</text>
+<rect x="266.4" y="254.1" width="87.1" height="16.9" fill="#fff"/><text x="310.0" y="267.1" font-size="13" text-anchor="middle">GTDecomposes</text>
+<rect x="369.6" y="255.2" width="87.1" height="16.9" fill="#fff"/><text x="413.1" y="268.2" font-size="13" text-anchor="middle">GTDecomposes</text>
+<rect x="62.3" y="414.1" width="80.4" height="16.9" fill="#fff"/><text x="102.5" y="427.1" font-size="13" text-anchor="middle">GTSatisfies</text>
+<rect x="269.8" y="414.1" width="80.4" height="16.9" fill="#fff"/><text x="310.0" y="427.1" font-size="13" text-anchor="middle">GTSatisfies</text>
+<rect x="479.8" y="414.1" width="80.4" height="16.9" fill="#fff"/><text x="520.0" y="427.1" font-size="13" text-anchor="middle">GTSatisfies</text>
+<rect x="749.8" y="336.6" width="80.4" height="16.9" fill="#fff"/><text x="790.0" y="349.6" font-size="13" text-anchor="middle">GTSatisfies</text>
+<rect x="273.2" y="571.5" width="73.6" height="16.9" fill="#fff"/><text x="310.0" y="584.5" font-size="13" text-anchor="middle">WFProduces</text>
+<rect x="753.2" y="571.5" width="73.6" height="16.9" fill="#fff"/><text x="790.0" y="584.5" font-size="13" text-anchor="middle">WFProduces</text>
+<ellipse cx="510.0" cy="50.0" rx="150.0" ry="45.0" fill="#d5e8d4" stroke="#82b366"/>
+<text x="510.0" y="36.5" font-size="15" text-anchor="middle">«Goal»</text>
+<text x="510.0" y="55.2" font-size="15" text-anchor="middle" font-weight="bold">Maximizar V(CS)</text>
+<text x="510.0" y="74.0" font-size="15" text-anchor="middle">(valor total de focos resueltos)</text>
+<ellipse cx="310.0" cy="187.5" rx="110.0" ry="37.5" fill="#d5e8d4" stroke="#82b366"/>
+<text x="310.0" y="183.4" font-size="15" text-anchor="middle">«Goal»</text>
+<text x="310.0" y="202.1" font-size="15" text-anchor="middle" font-weight="bold">Resolver foco t</text>
+<ellipse cx="790.0" cy="187.5" rx="160.0" ry="42.5" fill="#d5e8d4" stroke="#82b366"/>
+<text x="790.0" y="174.0" font-size="15" text-anchor="middle">«Goal»</text>
+<text x="790.0" y="192.8" font-size="15" text-anchor="middle" font-weight="bold">Repartir el valor de forma estable</text>
+<text x="790.0" y="211.5" font-size="15" text-anchor="middle">(reparto en el núcleo)</text>
+<ellipse cx="102.5" cy="342.5" rx="97.5" ry="42.5" fill="#d5e8d4" stroke="#82b366"/>
+<text x="102.5" y="338.4" font-size="15" text-anchor="middle">«Goal»</text>
+<text x="102.5" y="357.1" font-size="15" text-anchor="middle">Formar coalición C</text>
+<ellipse cx="310.0" cy="342.5" rx="100.0" ry="42.5" fill="#d5e8d4" stroke="#82b366"/>
+<text x="310.0" y="329.0" font-size="15" text-anchor="middle">«Goal»</text>
+<text x="310.0" y="347.8" font-size="15" text-anchor="middle">Cubrir req_t</text>
+<text x="310.0" y="366.5" font-size="15" text-anchor="middle">(Σ cap_i^e ≥ req_t)</text>
+<ellipse cx="520.0" cy="342.5" rx="100.0" ry="42.5" fill="#d5e8d4" stroke="#82b366"/>
+<text x="520.0" y="329.0" font-size="15" text-anchor="middle">«Goal»</text>
+<text x="520.0" y="347.8" font-size="15" text-anchor="middle">Llegar a tiempo</text>
+<text x="520.0" y="366.5" font-size="15" text-anchor="middle">(lleg(C, t) ≤ dl_t)</text>
+<ellipse cx="102.5" cy="502.5" rx="97.5" ry="42.5" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="102.5" y="489.0" font-size="15" text-anchor="middle">«Task»</text>
+<text x="102.5" y="507.8" font-size="15" text-anchor="middle">ejecutar_CSG /</text>
+<text x="102.5" y="526.5" font-size="15" text-anchor="middle">negociar_coalicion</text>
+<ellipse cx="310.0" cy="502.5" rx="100.0" ry="42.5" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="310.0" y="498.4" font-size="15" text-anchor="middle">«Task»</text>
+<text x="310.0" y="517.1" font-size="15" text-anchor="middle">atender_foco</text>
+<ellipse cx="520.0" cy="502.5" rx="100.0" ry="42.5" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="520.0" y="498.4" font-size="15" text-anchor="middle">«Task»</text>
+<text x="520.0" y="517.1" font-size="15" text-anchor="middle">desplazarse_a_foco</text>
+<ellipse cx="790.0" cy="502.5" rx="100.0" ry="42.5" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="790.0" y="498.4" font-size="15" text-anchor="middle">«Task»</text>
+<text x="790.0" y="517.1" font-size="15" text-anchor="middle">calcular_reparto</text>
+<rect x="225" y="615" width="170" height="55" rx="0" fill="#ffffff" stroke="#000000" stroke-dasharray="6 4"/>
+<text x="310.0" y="638.4" font-size="15" text-anchor="middle">«Fact»</text>
+<text x="310.0" y="657.1" font-size="15" text-anchor="middle">FocoResuelto(t)</text>
+<rect x="705" y="615" width="170" height="55" rx="0" fill="#ffffff" stroke="#000000" stroke-dasharray="6 4"/>
+<text x="790.0" y="638.4" font-size="15" text-anchor="middle">«Fact»</text>
+<text x="790.0" y="657.1" font-size="15" text-anchor="middle">Reparto(x)</text>
+</svg>

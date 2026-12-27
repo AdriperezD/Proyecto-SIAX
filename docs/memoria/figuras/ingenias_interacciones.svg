@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="250" viewBox="0 0 1100 250" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#000" stroke-width="1.3"/></marker><marker id="tri" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="13" markerHeight="13" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#fff" stroke="#000"/></marker></defs>
+<line x1="144.1" y1="165.0" x2="222.3" y2="90.0" stroke="#000" marker-end="url(#ar)"/>
+<line x1="374.6" y1="165.0" x2="303.7" y2="90.0" stroke="#000" marker-end="url(#ar)"/>
+<line x1="729.2" y1="165.0" x2="797.6" y2="90.0" stroke="#000" marker-end="url(#ar)"/>
+<line x1="937.0" y1="165.0" x2="871.1" y2="90.0" stroke="#000" marker-end="url(#ar)"/>
+<rect x="146.4" y="119.0" width="73.6" height="16.9" fill="#fff"/><text x="183.2" y="132.1" font-size="13" text-anchor="middle">IInitiates</text>
+<rect x="295.6" y="119.0" width="87.1" height="16.9" fill="#fff"/><text x="339.2" y="132.1" font-size="13" text-anchor="middle">IColaborates</text>
+<rect x="726.6" y="119.0" width="73.6" height="16.9" fill="#fff"/><text x="763.4" y="132.1" font-size="13" text-anchor="middle">IInitiates</text>
+<rect x="860.5" y="119.0" width="87.1" height="16.9" fill="#fff"/><text x="904.0" y="132.1" font-size="13" text-anchor="middle">IColaborates</text>
+<polygon points="160,8 370,8 400,49.0 370,90 160,90 130,49.0" fill="#f8cecc" stroke="#b85450"/>
+<text x="265.0" y="44.9" font-size="15" text-anchor="middle">«Interaction»</text>
+<text x="265.0" y="63.6" font-size="15" text-anchor="middle" font-weight="bold">FormacionCentralizada</text>
+<rect x="10" y="165" width="190" height="75" rx="0" fill="#fff2cc" stroke="#d6b656"/>
+<text x="105.0" y="198.4" font-size="15" text-anchor="middle">«Role»</text>
+<text x="105.0" y="217.1" font-size="15" text-anchor="middle">coordinador</text>
+<rect x="300" y="165" width="220" height="75" rx="0" fill="#fff2cc" stroke="#d6b656"/>
+<text x="410.0" y="189.0" font-size="15" text-anchor="middle">«Role»</text>
+<text x="410.0" y="207.8" font-size="15" text-anchor="middle">especialista</text>
+<text x="410.0" y="226.5" font-size="15" text-anchor="middle" font-style="italic">(sanitario, bombero, …)</text>
+<polygon points="720,8 950,8 980,49.0 950,90 720,90 690,49.0" fill="#f8cecc" stroke="#b85450"/>
+<text x="835.0" y="35.5" font-size="15" text-anchor="middle">«Interaction»</text>
+<text x="835.0" y="54.2" font-size="15" text-anchor="middle" font-weight="bold">FormacionDescentralizada</text>
+<text x="835.0" y="73.0" font-size="15" text-anchor="middle">(Contract Net)</text>
+<rect x="575" y="165" width="240" height="75" rx="12" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="695.0" y="189.0" font-size="15" text-anchor="middle">«Agent»</text>
+<text x="695.0" y="207.8" font-size="15" text-anchor="middle" font-weight="bold">unidad_rescate</text>
+<text x="695.0" y="226.5" font-size="15" text-anchor="middle" font-style="italic">iniciador: la más cercana</text>
+<rect x="850" y="165" width="240" height="75" rx="12" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="970.0" y="189.0" font-size="15" text-anchor="middle">«Agent»</text>
+<text x="970.0" y="207.8" font-size="15" text-anchor="middle" font-weight="bold">unidad_rescate</text>
+<text x="970.0" y="226.5" font-size="15" text-anchor="middle" font-style="italic">participante: las demás libres</text>
+</svg>
