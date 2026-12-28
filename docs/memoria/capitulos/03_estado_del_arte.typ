@@ -37,14 +37,7 @@ Se consideraron, y se descartaron, dos líneas que tratan el problema de forma d
 
 == Soluciones existentes
 
-La @tab-comparativa resume la revisión. Cada fila es un trabajo o familia de trabajos y cada columna uno de los aspectos que el problema exige tratar a la vez:
-
-- *Asignación de tareas:* si el valor de una coalición depende de la tarea que se le asigna.
-- *Requisitos por capacidades:* si las tareas exigen un vector de capacidades que la coalición debe cubrir.
-- *Restricciones espaciales y temporales:* si se modelan los desplazamientos y los plazos.
-- *Reparto del valor:* si se estudia cómo repartir lo obtenido y su estabilidad.
-
-La última columna indica el enfoque de resolución empleado. «Parcial» significa que el aspecto se trata de forma simplificada.
+La @tab-comparativa resume la revisión. Cada fila es un trabajo o familia de trabajos y cada columna, uno de los aspectos que el problema exige tratar a la vez. «Requisitos por capacidades» indica si las tareas exigen un vector de capacidades que la coalición debe cubrir, y «Parcial», que el aspecto se trata de forma simplificada.
 
 #figure(
   table(
@@ -66,13 +59,13 @@ La última columna indica el enfoque de resolución empleado. «Parcial» signif
   caption: [Aspectos del problema tratados por cada trabajo revisado.],
 ) <tab-comparativa>
 
-Los trabajos de la tabla se han agrupado según los aspectos del problema que tratan, y no por orden cronológico. Los problemas CSG resuelven bien la partición, pero sin tareas; SCSGA añade la asignación de tareas y, en el caso de @biswas2025, los requisitos por capacidades, pero sin espacio ni tiempo; CFSTP añade el espacio y el tiempo, pero no analiza el reparto; y los trabajos sobre reparto lo estudian de forma aislada. Ninguna fila anterior a la de este trabajo recoge los cuatro aspectos descritos en la tabla.
+Ningún trabajo anterior trata los cuatro aspectos a la vez: los de CSG resuelven la partición, pero sin tareas; los de SCSGA añaden las tareas, pero no el espacio ni el tiempo; CFSTP los añade, pero no analiza el reparto; y los trabajos sobre reparto no consideran tareas con requisitos.
 
 == Huecos de investigación identificados
 
 A partir de la tabla y de las líneas de trabajo futuro que señalan los propios autores, se identifican cuatro problemas abiertos. Para cada uno se indica en qué medida lo aborda este trabajo.
 
-+ *Estabilidad de las coaliciones formadas con restricciones espaciales y temporales.* Es lo que se deduce de la columna de reparto de la @tab-comparativa: los trabajos que modelan desplazamientos y plazos @ramchurn2010 @gosrich2025 no analizan el reparto, y los que se centran en el reparto @shapley1953 @chalkiadakis2011 @rozemberczki2022 no modelan esas restricciones. La excepción es Cipolina-Kun @cipolina2025, que trata ambos aspectos en el transporte compartido, pero sin requisitos por capacidades. _Lo aborda este trabajo_, que mide la pertenencia al núcleo de los tres criterios de reparto sobre coaliciones formadas en CFSTP, apoyándose en la Propiedad 2 para que la comprobación sea tratable.
++ *Estabilidad de las coaliciones formadas con restricciones espaciales y temporales.* Los trabajos que modelan desplazamientos y plazos @ramchurn2010 @gosrich2025 no analizan el reparto, y los que se centran en el reparto @shapley1953 @chalkiadakis2011 @rozemberczki2022 no modelan esas restricciones. La excepción es Cipolina-Kun @cipolina2025, que trata ambos aspectos en el transporte compartido, pero sin requisitos por capacidades. _Lo aborda este trabajo_, que mide la pertenencia al núcleo de los tres criterios de reparto sobre coaliciones formadas en CFSTP, apoyándose en la Propiedad 2 para que la comprobación sea tratable.
 + *Soluciones descentralizadas para escenarios dinámicos.* Los autores de CFSTP lo señalan como trabajo futuro @ramchurn2010, y @diehl2025 muestra que existen composiciones de colectivos para las que ningún algoritmo evaluado resulta viable. _Lo aborda parcialmente este trabajo_, que compara la variante centralizada con una descentralizada basada en Contract Net en calidad, plazos y número de mensajes, en un escenario en el que los focos aparecen a lo largo del tiempo.
 + *Fiabilidad del valor de Shapley aproximado.* Según @rozemberczki2022, el principal problema abierto es que las propiedades que justifican el uso del valor de Shapley dejan de cumplirse al aproximarlo. _Lo aborda parcialmente este trabajo._ Gracias a la Propiedad 1, las coaliciones que se reparten un foco son minimales y pequeñas (de 2 a 9 miembros en las instancias previstas, porque cada foco requiere 2 o 3 especialidades y cada requisito se cubre con 3 unidades como máximo), de modo que el valor exacto es calculable. Esto permite medir el error de la aproximación por muestreo en función del número de permutaciones y comprobar si ese error cambia la conclusión sobre la estabilidad. No se pretende resolver el problema en general, que afecta a juegos con muchos jugadores.
 + *Tareas que no pueden satisfacerse.* @biswas2025 plantea como línea futura qué hacer con las tareas que quedan sin cubrir cuando no hay recursos suficientes. En este trabajo esas tareas se modelan (la asignación $sigma$ puede dejar focos sin coalición y se mide el porcentaje de focos resueltos), pero no se propone ninguna estrategia específica para ellas, como la atención parcial o la priorización dinámica. _Queda fuera del alcance._
