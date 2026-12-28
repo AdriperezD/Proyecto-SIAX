@@ -12,8 +12,8 @@ import jason.asSyntax.parser.ParseException;
 
 /**
  * Recolector de las métricas de una ejecución. Publica cada una como una propiedad observable con su
- * nombre, por ejemplo {@code valor_total(V)}, y al terminar exporta un CSV con los totales y otro con lo que ha aportado
- * cada evento.
+ * nombre, por ejemplo {@code valor_total(V)}, y al terminar exporta un CSV con los totales, otro con lo que ha aportado
+ * cada evento y otro con el perfil <em>anytime</em> de cada formación de coaliciones.
  */
 public class Recolector extends Artifact {
 
@@ -58,8 +58,8 @@ public class Recolector extends Artifact {
 
     /**
      * Escribe en {@code fichero} el CSV con los totales de la ejecución ({@link Metricas#exportar}) y, con el mismo
-     * nombre, el de sus eventos ({@link Metricas#exportarEventos}) en el subdirectorio {@code eventos}. El nombre sin
-     * extensión identifica la ejecución. Falla si no se pueden escribir.
+     * nombre, el de sus eventos ({@link Metricas#exportarEventos}) en el subdirectorio {@code eventos} y el de sus
+     * perfiles ({@link Metricas#exportarPerfiles}) en {@code perfiles}. El nombre sin extensión identifica la ejecución. Falla si no se pueden escribir.
      */
     @OPERATION
     void exportar(String fichero) {
@@ -67,8 +67,9 @@ public class Recolector extends Artifact {
             Path totales = Path.of(fichero);
             String nombre = totales.getFileName().toString();
             metricas.exportar(totales, configuracion);
-            metricas.exportarEventos(totales.resolveSibling("eventos").resolve(nombre), nombre.replaceFirst("\\.csv$", ""),
-                    configuracion);
+            String ejecucion = nombre.replaceFirst("\\.csv$", "");
+            metricas.exportarEventos(totales.resolveSibling("eventos").resolve(nombre), ejecucion, configuracion);
+            metricas.exportarPerfiles(totales.resolveSibling("perfiles").resolve(nombre), ejecucion, configuracion);
         } catch (IOException e) {
             failed("no se ha podido escribir " + fichero + ": " + e);
         }

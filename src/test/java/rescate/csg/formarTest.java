@@ -3,6 +3,7 @@ package rescate.csg;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
@@ -39,19 +40,26 @@ class formarTest {
         });
         assertEquals(1, m.resultado());
         assertTrue(m.nanos() >= 1000e6, "ns: " + m.nanos());
-        assertEquals(m.nanos(), m.nanosPrimera(), "sin aviso, la primera solución es la final");
+        assertEquals(List.of(), m.soluciones());
     }
 
     @Test
-    void laPrimeraSolucionSeMideHastaElAviso() {
-        formar.Medicion<Integer> m = formar.medir(primeraSolucion -> {
+    void cadaSolucionSeMideCuandoMejoraElValor() {
+        formar.Medicion<Integer> m = formar.medir(progreso -> {
             esperar(5);
-            primeraSolucion.run();
+            progreso.mejora(3, 9);
+            esperar(5);
+            progreso.mejora(3, 8);
+            progreso.mejora(7, 8);
             esperar(50);
             return 1;
         });
-        assertTrue(m.nanosPrimera() >= 5e6, "ns: " + m.nanosPrimera());
-        assertTrue(m.nanos() - m.nanosPrimera() >= 50e6, "ns: " + m.nanos() + " y " + m.nanosPrimera());
+        assertEquals(List.of(3.0, 7.0), m.soluciones().stream().map(formar.Solucion::valor).toList());
+        assertEquals(List.of(9.0, 8.0), m.soluciones().stream().map(formar.Solucion::cota).toList());
+        double primera = m.soluciones().get(0).nanos();
+        double segunda = m.soluciones().get(1).nanos();
+        assertTrue(primera >= 5e6 && segunda - primera >= 4e6, "ns: " + m);
+        assertTrue(m.nanos() - segunda >= 50e6, "ns: " + m);
     }
 
     @Test

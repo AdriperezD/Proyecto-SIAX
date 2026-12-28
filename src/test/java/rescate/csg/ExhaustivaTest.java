@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 
@@ -143,13 +142,13 @@ class ExhaustivaTest {
     }
 
     @Test
-    void avisaUnaVezDeLaPrimeraSolucion() {
-        AtomicInteger avisos = new AtomicInteger();
-        // La primera solución asigna t1, así que después se mejora: el aviso no se debe repetir.
+    void avisaDeCadaMejora() {
+        List<Double> valores = new ArrayList<>();
+        // La primera solución asigna t1 y después encuentra la que asigna t2 y t3.
         Map<Foco, List<Coalicion>> minimales = minimales(List.of(sanitario("u1"), sanitario("u2")),
                 List.of(foco("t1", 2, 5), foco("t2", 1, 4), foco("t3", 1, 4)));
-        assertEquals(8, valor(new Exhaustiva().formar(minimales, avisos::incrementAndGet)));
-        assertEquals(1, avisos.get());
+        assertEquals(8, valor(new Exhaustiva().formar(minimales, (valor, cota) -> valores.add(valor))));
+        assertEquals(List.of(5.0, 8.0), valores);
     }
 
     @Test
@@ -162,7 +161,7 @@ class ExhaustivaTest {
         }
         // Hay 1 441 729 soluciones: con un solo objeto de 16 bytes en cada una se superarían los 20 MB.
         Map<Foco, List<Coalicion>> minimales = minimales(libres, focos);
-        double bytes = formar.medir(aviso -> new Exhaustiva().formar(minimales, aviso)).bytes();
+        double bytes = formar.medir(progreso -> new Exhaustiva().formar(minimales, progreso)).bytes();
         assertTrue(bytes < 100_000, "bytes: " + bytes);
     }
 }

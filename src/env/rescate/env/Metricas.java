@@ -13,8 +13,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import jason.NoValueException;
+import jason.asSyntax.ListTerm;
 import jason.asSyntax.Literal;
 import jason.asSyntax.NumberTerm;
+import jason.asSyntax.Term;
 
 /**
  * Métricas acumuladas de una ejecución. Todas empiezan en 0 y cada evento registrado se suma a las que
@@ -70,9 +72,16 @@ public final class Metricas {
     /** Lo que aporta a una métrica el evento que registra un agente en un instante de la simulación. */
     private record Aportacion(double tau, String agente, String evento, String metrica, double valor) {}
 
+    /** Solución intermedia de una búsqueda: cuándo se encuentra, su valor y la cota del óptimo en ese momento. */
+    private record Solucion(double ms, double valor, double cota) {}
+
+    /** Perfil <em>anytime</em> y duración de la búsqueda con la que un agente forma coaliciones en un instante. */
+    private record Formacion(double tau, String agente, double msBusqueda, List<Solucion> perfil) {}
+
     /** Valor de cada métrica, en el orden de las columnas del CSV. */
     private final Map<String, Double> valores = new LinkedHashMap<>();
     private final List<Aportacion> aportaciones = new ArrayList<>();
+    private final List<Formacion> formaciones = new ArrayList<>();
 
     public Metricas() {
         for (String metrica : new String[] {
@@ -90,10 +99,10 @@ public final class Metricas {
      * Acumula un evento que registra {@code agente} y que corresponde al instante {@code tau}:
      * <ul>
      *   <li>{@code mensaje(Bytes)}: un agente envía a otro un mensaje cuyo contenido ocupa {@code Bytes}.</li>
-     *   <li>{@code computo(Enumeracion, PrimeraSolucion, Busqueda, Bytes)}: cómputo de una formación de
-     *       coaliciones. Son los milisegundos de la enumeración de coaliciones minimales, común a todas las
-     *       estrategias; los de la búsqueda propia de cada una, hasta la primera solución y en total, y los
-     *       bytes que reserva la búsqueda.</li>
+     *   <li>{@code computo(Enumeracion, Perfil, Busqueda, Bytes)}: cómputo de una formación de coaliciones. Son los
+     *       milisegundos de la enumeración de coaliciones minimales, común a todas las estrategias; las soluciones
+     *       que va encontrando la búsqueda propia de cada una, como lista no vacía de {@code solucion(Ms, Valor,
+     *       Cota)}; los milisegundos que dura, y los bytes que reserva.</li>
      *   <li>{@code foco_cerrado(Estado, W)}: un foco de valor w_t termina {@code resuelto} o
      *       {@code caducado}. Solo los resueltos aportan su valor al total obtenido.</li>
      *   <li>{@code estabilidad(EnNucleo, ExisteEstable, Unidades, Incentivo)}: comprobación del núcleo de
@@ -118,6 +127,9 @@ public final class Metricas {
             valores.merge(metrica, valor, MAXIMOS.contains(metrica) ? Double::max : Double::sum);
             aportaciones.add(new Aportacion(tau, agente, evento.getFunctor(), metrica, valor));
         });
+        if (evento.getFunctor().equals("computo")) {
+            formaciones.add(new Formacion(tau, agente, numero(evento, 2), perfil(evento)));
+        }
     }
 
     /** Valor que aporta un evento a cada una de las métricas que le corresponden. */
@@ -131,7 +143,7 @@ public final class Metricas {
             }
             case "computo/4" -> {
                 double enumeracion = numero(evento, 0);
-                double primeraSolucion = numero(evento, 1);
+                double primeraSolucion = perfil(evento).get(0).ms();
                 double busqueda = numero(evento, 2);
                 double bytes = numero(evento, 3);
                 aporta.put(MS_ENUMERACION, enumeracion);
@@ -218,10 +230,47 @@ public final class Metricas {
         escribir(fichero, csv.toString());
     }
 
+    /**
+     * Escribe en {@code fichero} el perfil <em>anytime</em> de cada formación, con una fila por solución, en orden de
+     * instante. {@code formacion} numera las de la ejecución y {@code ms_busqueda} es lo que dura la búsqueda completa.
+     */
+    public void exportarPerfiles(Path fichero, String ejecucion, Map<String, ?> configuracion) throws IOException {
+        StringBuilder csv = new StringBuilder(
+                "ejecucion_id,semilla,estrategia,tiempo_ciclo,agente,formacion,ms,valor,cota,ms_busqueda\n");
+        List<Formacion> ordenadas = formaciones.stream().sorted(Comparator.comparingDouble(Formacion::tau)).toList();
+        for (int i = 0; i < ordenadas.size(); i++) {
+            Formacion f = ordenadas.get(i);
+            for (Solucion s : f.perfil()) {
+                csv.append(ejecucion).append(',').append(configuracion.get("semilla")).append(',')
+                        .append(configuracion.get("estrategia")).append(',').append(f.tau()).append(',')
+                        .append(f.agente()).append(',').append(i + 1).append(',').append(s.ms()).append(',')
+                        .append(s.valor()).append(',').append(s.cota()).append(',').append(f.msBusqueda()).append('\n');
+            }
+        }
+        escribir(fichero, csv.toString());
+    }
+
     private static void escribir(Path fichero, String csv) throws IOException {
         Path ruta = fichero.toAbsolutePath();
         Files.createDirectories(ruta.getParent());
         Files.writeString(ruta, csv);
+    }
+
+    /** Perfil de un evento {@code computo}. */
+    private static List<Solucion> perfil(Literal evento) {
+        List<Solucion> perfil = new ArrayList<>();
+        if (evento.getTerm(1) instanceof ListTerm lista) {
+            for (Term t : lista) {
+                if (!(t instanceof Literal s && s.getFunctor().equals("solucion") && s.getArity() == 3)) {
+                    throw new IllegalArgumentException("se esperaba solucion(Ms, Valor, Cota): " + t);
+                }
+                perfil.add(new Solucion(numero(s, 0), numero(s, 1), numero(s, 2)));
+            }
+        }
+        if (perfil.isEmpty()) {
+            throw new IllegalArgumentException("se esperaba una lista de soluciones no vacía: " + evento);
+        }
+        return perfil;
     }
 
     private static boolean booleano(Literal evento, int i) {

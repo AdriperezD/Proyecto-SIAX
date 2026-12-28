@@ -20,11 +20,22 @@ public interface EstrategiaCSG {
     Map<Foco, Coalicion> formar(Map<Foco, List<Coalicion>> minimales);
 
     /**
-     * Igual que {@link #formar(Map)}, pero ejecuta {@code primeraSolucion} una vez, en cuanto dispone de una solución
-     * completa que podría devolver si se interrumpiera. Las estrategias que no tienen ninguna hasta terminar no la
-     * ejecutan, que es lo que hace esta implementación.
+     * Igual que {@link #formar(Map)}, pero avisa a {@code progreso} de cada solución intermedia. Las estrategias que no
+     * tienen ninguna hasta terminar no avisan, que es lo que hace esta implementación.
      */
-    default Map<Foco, Coalicion> formar(Map<Foco, List<Coalicion>> minimales, Runnable primeraSolucion) {
+    default Map<Foco, Coalicion> formar(Map<Foco, List<Coalicion>> minimales, Progreso progreso) {
         return formar(minimales);
+    }
+
+    /** Recibe las soluciones completas que una estrategia va encontrando y que podría devolver si se interrumpiera. */
+    @FunctionalInterface
+    interface Progreso {
+
+        /**
+         * @param valor suma de los valores de los focos atendidos, nunca menor que la de la solución anterior
+         * @param cota  valor que ninguna solución puede superar, según lo explorado hasta ahora, o infinito si la
+         *              estrategia no calcula ninguno
+         */
+        void mejora(double valor, double cota);
     }
 }

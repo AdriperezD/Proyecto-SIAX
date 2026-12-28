@@ -23,12 +23,12 @@ public final class Exhaustiva implements EstrategiaCSG {
 
     @Override
     public Map<Foco, Coalicion> formar(Map<Foco, List<Coalicion>> minimales) {
-        return formar(minimales, () -> { });
+        return formar(minimales, (valor, cota) -> { });
     }
 
     @Override
-    public Map<Foco, Coalicion> formar(Map<Foco, List<Coalicion>> minimales, Runnable primeraSolucion) {
-        return new Busqueda(minimales, primeraSolucion).resolver();
+    public Map<Foco, Coalicion> formar(Map<Foco, List<Coalicion>> minimales, Progreso progreso) {
+        return new Busqueda(minimales, progreso).resolver();
     }
 
     /**
@@ -40,7 +40,7 @@ public final class Exhaustiva implements EstrategiaCSG {
     /** Búsqueda en profundidad con un nivel por foco. */
     private static final class Busqueda {
         private final List<Foco> focos;
-        private final Runnable primeraSolucion;
+        private final Progreso progreso;
         private final List<List<Opcion>> opciones = new ArrayList<>();
         private final BitSet ocupadas = new BitSet();
         /** Coalición asignada a cada foco en la asignación parcial, o null si queda sin atender. */
@@ -50,8 +50,8 @@ public final class Exhaustiva implements EstrategiaCSG {
         private int mejorUnidades;
         private double mejorLlegada;
 
-        Busqueda(Map<Foco, List<Coalicion>> minimales, Runnable primeraSolucion) {
-            this.primeraSolucion = primeraSolucion;
+        Busqueda(Map<Foco, List<Coalicion>> minimales, Progreso progreso) {
+            this.progreso = progreso;
             focos = List.copyOf(minimales.keySet());
             parcial = new Coalicion[focos.size()];
             Map<String, Integer> indices = new HashMap<>();
@@ -87,14 +87,11 @@ public final class Exhaustiva implements EstrategiaCSG {
         private void asignarDesde(int k, double valor, double llegada) {
             if (k == focos.size()) {
                 if (mejora(valor, llegada)) {
-                    boolean primera = mejor == null;
                     mejorValor = valor;
                     mejorUnidades = ocupadas.cardinality();
                     mejorLlegada = llegada;
                     mejor = parcial.clone();
-                    if (primera) {
-                        primeraSolucion.run();
-                    }
+                    progreso.mejora(valor, Double.POSITIVE_INFINITY);
                 }
                 return;
             }

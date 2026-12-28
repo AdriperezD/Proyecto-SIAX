@@ -38,13 +38,27 @@ class MetricasTest {
 
     @Test
     void acumulaMensajesYTiemposYConservaLaMayorMemoria() throws ParseException {
-        registrar("mensaje(12)", "computo(10, 0.25, 0.5, 800)", "mensaje(30)", "computo(5, 0.125, 0.25, 300)");
+        registrar("mensaje(12)", "computo(10, [solucion(0.25, 4, 4)], 0.5, 800)", "mensaje(30)", "computo(5, [solucion(0.125, 4, 4)], 0.25, 300)");
         assertEquals(2, metricas.valores().get(Metricas.MENSAJES));
         assertEquals(42, metricas.valores().get(Metricas.BYTES_MENSAJES));
         assertEquals(15, metricas.valores().get(Metricas.MS_ENUMERACION));
         assertEquals(0.375, metricas.valores().get(Metricas.MS_PRIMERA_SOLUCION));
         assertEquals(0.75, metricas.valores().get(Metricas.MS_BUSQUEDA));
         assertEquals(800, metricas.valores().get(Metricas.BYTES_BUSQUEDA_MAXIMO));
+    }
+
+    @Test
+    void elCsvDePerfilesLlevaUnaFilaPorSolucion(@TempDir Path dir) throws IOException, ParseException {
+        Path fichero = dir.resolve("perfiles/prueba.csv");
+        metricas.registrar(ASSyntax.parseLiteral("computo(1, [solucion(0.5, 6, 6)], 0.5, 0)"), "centro", 5);
+        metricas.registrar(ASSyntax.parseLiteral("computo(1, [solucion(0.25, 5, 12), solucion(2, 10, 11)], 4, 0)"), "centro", 0);
+        metricas.exportarPerfiles(fichero, "prueba", Map.of("estrategia", "ip_anytime", "semilla", 7));
+        assertEquals("""
+                ejecucion_id,semilla,estrategia,tiempo_ciclo,agente,formacion,ms,valor,cota,ms_busqueda
+                prueba,7,ip_anytime,0.0,centro,1,0.25,5.0,12.0,4.0
+                prueba,7,ip_anytime,0.0,centro,1,2.0,10.0,11.0,4.0
+                prueba,7,ip_anytime,5.0,centro,2,0.5,6.0,6.0,0.5
+                """, Files.readString(fichero));
     }
 
     @Test
@@ -79,7 +93,8 @@ class MetricasTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"otro", "mensaje", "mensaje(x)", "optimo_ronda(6, 5)", "optimo_ronda(-1, 5)",
-            "foco_cerrado(pendiente, 3)", "foco_cerrado(resuelto, x)", "computo(1, 1, 1, x)", "estabilidad(true, quizas, 1, 1)", "estabilidad_interna(1)"})
+            "foco_cerrado(pendiente, 3)", "foco_cerrado(resuelto, x)", "computo(1, [solucion(1, 1, 1)], 1, x)", "computo(1, 1, 1, 1)", "computo(1, [], 1, 1)",
+            "computo(1, [solucion(1, 1)], 1, 1)", "estabilidad(true, quizas, 1, 1)", "estabilidad_interna(1)"})
     void unEventoNoValidoSeRechazaSinCambiarLasMetricas(String evento) {
         assertThrows(IllegalArgumentException.class, () -> registrar(evento));
         assertEquals(new Metricas().valores(), metricas.valores());
@@ -91,7 +106,7 @@ class MetricasTest {
         configuracion.put("estrategia", "voraz");
         configuracion.put("semilla", 7);
         Path fichero = dir.resolve("resultados/ejecucion.csv");
-        registrar("mensaje(20)", "computo(12.5, 0.25, 0.5, 640)", "foco_cerrado(resuelto, 6)", "obligacion_incumplida");
+        registrar("mensaje(20)", "computo(12.5, [solucion(0.25, 6, 6)], 0.5, 640)", "foco_cerrado(resuelto, 6)", "obligacion_incumplida");
         metricas.exportar(fichero, configuracion);
         assertEquals("""
                 estrategia,semilla,valor_total,valor_focos,focos_resueltos,focos_caducados,mensajes,bytes_mensajes,ms_enumeracion,\
