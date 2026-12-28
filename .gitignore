@@ -3,6 +3,7 @@
 build/
 bin/
 *.class
+__pycache__/
 
 # Logs de ejecución de JaCaMo
 log/

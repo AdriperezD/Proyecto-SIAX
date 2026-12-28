@@ -83,6 +83,29 @@ Sin parámetros lanza una tanda pequeña: `voraz`, `aleatoria` y `contract_net` 
 
 Si alguna falla o supera el límite, el resto continúa, pero la tarea termina con error e indica cuáles han sido. Esas no aparecen en el CSV y su salida queda en `resultados/fallos/`. Cada tanda sustituye a `experimentos.csv`; copia el fichero si quieres conservarlo.
 
+## Análisis
+
+`experimentos/analizar.py` calcula a partir de esos CSV las estadísticas y las figuras de la memoria. Necesita [uv](https://docs.astral.sh/uv/), que descarga Python y las librerías, con versiones fijas, sin instalarlas en el sistema:
+
+```bash
+uv run experimentos/analizar.py resultados/experimentos.csv
+uv run experimentos/analizar.py h3.csv --comparar reparto --eje heterogeneidad --salida resultados/analisis_h3
+```
+
+Admite varios CSV a la vez y compara las estrategias, o el parámetro que se indique con `--comparar`, en cada configuración de los demás. En `resultados/analisis/` deja:
+
+- `resumen.csv`: número de ejecuciones, media, intervalo de confianza al 95 % (t de Student), desviación típica y mediana de cada métrica.
+- `comparaciones.csv`: cada par de estrategias con las semillas que comparten, porque se enfrentan al mismo escenario. Incluye la prueba de Wilcoxon, su valor p corregido con Holm entre los pares de la misma métrica y configuración, y el tamaño del efecto (correlación biserial por rangos: de -1 a 1, positivo si la primera obtiene valores mayores).
+- Una figura SVG por métrica, con la media y su intervalo. `--eje` elige el parámetro del eje horizontal.
+
+Avisa si alguna configuración tiene menos de 20 ejecuciones, el mínimo que exige el enunciado, o si a alguna estrategia le faltan semillas que tienen las demás. Sin `uv`, se puede usar con Docker:
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/app" -w /app ghcr.io/astral-sh/uv:python3.12-bookworm-slim uv run experimentos/analizar.py resultados/experimentos.csv
+```
+
+Las pruebas del script se lanzan con `uv run experimentos/test_analizar.py`.
+
 ## Rondas
 
 Los focos aparecen en grupos de 1 a 3, separados entre 1 y 5 instantes. Este calendario se sortea con la semilla y no depende de la estrategia ni del número de unidades.
