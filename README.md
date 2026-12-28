@@ -33,9 +33,12 @@ La ejecución termina sola cuando no queda ningún foco activo ni por aparecer. 
 
 - **Ratio respecto al óptimo:** `suma_ratio_optimo / rondas_con_optimo`. En cada ronda compara el valor de los focos asignados con el máximo que se podía asignar con las unidades libres y los focos pendientes de ese momento. No se cuentan las rondas en las que ningún foco era atendible, ni las de `rondas_sin_optimo`, cuyo óptimo exige demasiado cómputo.
 - **Tamaño de los mensajes:** `bytes_mensajes / mensajes`. Se cuentan los bytes del contenido, sin la performativa, el emisor ni el receptor.
+- **Tiempo hasta la primera solución:** `ms_primera_solucion / rondas`. Es la parte de `ms_busqueda` que pasa hasta que la estrategia tiene una solución completa que podría devolver; para contar desde el inicio de la ronda hay que sumarle `ms_enumeracion`. Solo `exhaustiva` tiene soluciones antes de terminar; en las demás coincide con `ms_busqueda`.
 - **Gini:** `suma_gini / (focos_resueltos - repartos_con_pago_negativo)`, porque el índice no está definido con pagos negativos.
 - **Estabilidad interna:** `repartos_en_nucleo_interno / focos_resueltos`, la proporción de repartos en los que ningún subgrupo de la coalición ganaría más por su cuenta.
 - **Error de Shapley:** `suma_error_shapley / focos_resueltos`. Solo tiene sentido con `shapley_aproximado`; con los demás criterios vale 0.
+
+`bytes_busqueda_maximo` no es una suma, sino la memoria de la búsqueda que más ha reservado en toda la ejecución. No incluye la enumeración, que es común a todas las estrategias. Cuenta también lo que se libera antes de terminar, así que es una cota superior de la memoria ocupada a la vez.
 
 El ratio mide cada ronda por separado: alcanzar el óptimo en todas no garantiza el mayor `valor_total`. Tampoco depende de las averías, porque cuenta las coaliciones formadas aunque después se disuelvan.
 

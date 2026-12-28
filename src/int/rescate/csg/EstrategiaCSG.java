@@ -18,4 +18,13 @@ public interface EstrategiaCSG {
      *         las unidades ausentes forman coaliciones unitarias sin foco
      */
     Map<Foco, Coalicion> formar(Map<Foco, List<Coalicion>> minimales);
+
+    /**
+     * Igual que {@link #formar(Map)}, pero ejecuta {@code primeraSolucion} una vez, en cuanto dispone de una solución
+     * completa que podría devolver si se interrumpiera. Las estrategias que no tienen ninguna hasta terminar no la
+     * ejecutan, que es lo que hace esta implementación.
+     */
+    default Map<Foco, Coalicion> formar(Map<Foco, List<Coalicion>> minimales, Runnable primeraSolucion) {
+        return formar(minimales);
+    }
 }

@@ -52,8 +52,8 @@ han_respondido(_, Tau) :- instante(Ahora) & Ahora > Tau.
        abrirRonda(R, DatosUnidades, DatosFocos, Tau);
        // Una semilla por ronda, para que la estrategia aleatoria no repita su secuencia. Al sumar múltiplos
        // de 2^32 ninguna coincide con la de otra ronda ni con la de otra ejecución.
-       rescate.csg.formar(Estrategia, Semilla + (R - 1) * 4294967296, Unidades, Focos, Tau, Asignaciones, Tiempos);
-       registrar(Tiempos);
+       rescate.csg.formar(Estrategia, Semilla + (R - 1) * 4294967296, Unidades, Focos, Tau, Asignaciones, Computo);
+       registrar(Computo);
        for (.member(asignacion(T, C), Asignaciones)) {
            !comunicar(R, T, C);
        };

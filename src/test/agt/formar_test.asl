@@ -7,11 +7,11 @@
     <- U1 = unidad(u1, [2, 0, 0, 0, 0], 0, 1, 1);
        U2 = unidad(u2, [1, 3, 0, 0, 0], 2, 1, 1);
        F = foco(t1, [1, 2, 0, 0, 0], 1, 1, 3, 6);
-       rescate.csg.formar(voraz, 1, [U1, U2], [F], 0, A, tiempos(Enumeracion, Busqueda));
+       rescate.csg.formar(voraz, 1, [U1, U2], [F], 0, A, computo(Enumeracion, Primera, Busqueda, Bytes));
        !assert_equals([asignacion(t1, [[u1, sanitario], [u2, bombero]])], A);
        rescate.csg.formar(voraz, 1, [U2, U1], [F], 0, B, _);
        !assert_equals(A, B);
-       !assert_true(Enumeracion > 0 & Busqueda > 0).
+       !assert_true(Enumeracion > 0 & Primera > 0 & Primera <= Busqueda & Bytes > 0).
 
 // Dos focos compiten por dos unidades intercambiables: hay varias asignaciones posibles por semilla.
 @[test]

@@ -1,13 +1,17 @@
 package rescate.csg;
 
+import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.function.LongFunction;
 import java.util.function.Supplier;
+
+import com.sun.management.ThreadMXBean;
 
 import jason.JasonException;
 import jason.NoValueException;
@@ -29,16 +33,17 @@ import rescate.modelo.Unidad;
 
 /**
  * Acción interna {@code rescate.csg.formar(Estrategia, Semilla, Unidades, Focos, Tau, Asignaciones,
- * Tiempos)}: forma las coaliciones de una ronda con la estrategia indicada. {@code Semilla} es un entero
+ * Computo)}: forma las coaliciones de una ronda con la estrategia indicada. {@code Semilla} es un entero
  * que solo influye en las estrategias con azar.
  *
  * <p>{@code Unidades} es una lista de {@code unidad(Id, Cap, X, Y, Vel)} y {@code Focos}, de
  * {@code foco(Id, Req, X, Y, Dl, W)}, como los publica el entorno. {@code Asignaciones} se unifica con
  * una lista de {@code asignacion(Foco, [[Unidad, Rol], ...])}. El resultado no depende del orden de las
- * listas de entrada. {@code Tiempos} se unifica con {@code tiempos(Enumeracion, Busqueda)}, los
- * milisegundos dedicados a enumerar las coaliciones minimales, lo que es común a todas las estrategias, y
- * a la búsqueda de la estrategia, medidos como indica {@link #medir}. Falla con un error si la estrategia no
- * está implementada.
+ * listas de entrada. {@code Computo} se unifica con {@code computo(Enumeracion, PrimeraSolucion, Busqueda,
+ * Bytes)}: los milisegundos dedicados a enumerar las coaliciones minimales, lo que es común a todas las
+ * estrategias; los que tarda la búsqueda de la estrategia en tener la primera solución y en terminar, sin contar la
+ * enumeración, y los bytes que reserva la búsqueda. Se miden como indica {@link #medir(Function)}. Falla con un error
+ * si la estrategia no está implementada.
  */
 public class formar extends DefaultInternalAction {
 
@@ -55,29 +60,64 @@ public class formar extends DefaultInternalAction {
     /** Tiempo a partir del cual no se repite más, aunque no se haya alcanzado el mínimo de repeticiones. */
     private static final long NANOS_MAXIMOS = 1_000_000_000;
 
-    /** Resultado de un cálculo y nanosegundos que tarda. */
-    record Medicion<T>(T resultado, double nanos) {}
+    /** Cuenta la memoria que reserva cada hilo. */
+    private static final ThreadMXBean HILOS = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+
+    /**
+     * Resultado de un cálculo, nanosegundos que tarda en tener la primera solución y en terminar, y bytes que
+     * reserva.
+     */
+    record Medicion<T>(T resultado, double nanosPrimera, double nanos, double bytes) {}
+
+    /** Mide un cálculo que no tiene ninguna solución hasta que termina. */
+    static <T> Medicion<T> medir(Supplier<T> calculo) {
+        return medir(primeraSolucion -> calculo.get());
+    }
 
     /**
      * Mide un cálculo repitiéndolo, sin que cambie su resultado. Las primeras ejecuciones son mucho más lentas,
      * porque Java todavía no ha compilado el código, así que se descarta la primera mitad y se toma la mediana del
      * resto. Un cálculo que supera él solo {@link #NANOS_MAXIMOS} no se repite: el arranque pesa poco en él.
+     *
+     * <p>El cálculo recibe el aviso que debe ejecutar al tener la primera solución; si no lo ejecuta, la primera es la
+     * final. Los bytes son todos los que reserva este hilo, aunque los libere antes de terminar: son una cota superior
+     * de la memoria que ocupa a la vez y, a diferencia del uso del montículo, no dependen del recolector de basura ni
+     * de los demás agentes. El cálculo no debe repartir su trabajo entre otros hilos, porque no se contarían.
      */
-    static <T> Medicion<T> medir(Supplier<T> calculo) {
+    static <T> Medicion<T> medir(Function<Runnable, T> calculo) {
+        List<Long> nanosPrimera = new ArrayList<>();
         List<Long> nanos = new ArrayList<>();
+        List<Long> bytes = new ArrayList<>();
+        // Instantes en que empieza la ejecución en curso y en que tiene la primera solución.
+        long[] instantes = new long[2];
+        boolean[] avisado = new boolean[1];
+        Runnable primeraSolucion = () -> {
+            instantes[1] = System.nanoTime();
+            avisado[0] = true;
+        };
         long inicio = System.nanoTime();
         long transcurrido;
         T resultado;
         do {
-            long antes = System.nanoTime();
-            resultado = calculo.get();
-            nanos.add(System.nanoTime() - antes);
+            avisado[0] = false;
+            long bytesAntes = HILOS.getCurrentThreadAllocatedBytes();
+            instantes[0] = System.nanoTime();
+            resultado = calculo.apply(primeraSolucion);
+            long fin = System.nanoTime();
+            bytes.add(HILOS.getCurrentThreadAllocatedBytes() - bytesAntes);
+            nanos.add(fin - instantes[0]);
+            nanosPrimera.add((avisado[0] ? instantes[1] : fin) - instantes[0]);
             transcurrido = System.nanoTime() - inicio;
         } while (transcurrido < NANOS_MAXIMOS && (nanos.size() < REPETICIONES_MINIMAS
                 || (transcurrido < NANOS_MEDICION && nanos.size() < REPETICIONES_MAXIMAS)));
-        List<Long> estables = new ArrayList<>(nanos.subList(nanos.size() / 2, nanos.size()));
+        return new Medicion<>(resultado, mediana(nanosPrimera), mediana(nanos), mediana(bytes));
+    }
+
+    /** Mediana de la segunda mitad de las medidas. */
+    private static long mediana(List<Long> medidas) {
+        List<Long> estables = new ArrayList<>(medidas.subList(medidas.size() / 2, medidas.size()));
         Collections.sort(estables);
-        return new Medicion<>(resultado, estables.get(estables.size() / 2));
+        return estables.get(estables.size() / 2);
     }
 
     @Override
@@ -129,16 +169,18 @@ public class formar extends DefaultInternalAction {
             }
             return minimales;
         });
-        Medicion<Map<Foco, Coalicion>> busqueda = medir(() -> estrategia.formar(enumeracion.resultado()));
+        Medicion<Map<Foco, Coalicion>> busqueda = medir(
+                primeraSolucion -> estrategia.formar(enumeracion.resultado(), primeraSolucion));
 
         // Traduce el resultado a términos de Jason y lo unifica con los argumentos de salida, Asignaciones y
-        // Tiempos: el valor de retorno solo indica si la acción ha tenido éxito.
+        // Computo: el valor de retorno solo indica si la acción ha tenido éxito.
         ListTerm asignaciones = new ListTermImpl();
         busqueda.resultado().forEach((f, c) -> asignaciones.add(
                 ASSyntax.createStructure("asignacion", ASSyntax.createAtom(f.id()), miembros(c))));
-        Structure tiempos = ASSyntax.createStructure("tiempos",
-                ASSyntax.createNumber(enumeracion.nanos() / 1e6), ASSyntax.createNumber(busqueda.nanos() / 1e6));
-        return un.unifies(args[5], asignaciones) && un.unifies(args[6], tiempos);
+        Structure computo = ASSyntax.createStructure("computo",
+                ASSyntax.createNumber(enumeracion.nanos() / 1e6), ASSyntax.createNumber(busqueda.nanosPrimera() / 1e6),
+                ASSyntax.createNumber(busqueda.nanos() / 1e6), ASSyntax.createNumber(busqueda.bytes()));
+        return un.unifies(args[5], asignaciones) && un.unifies(args[6], computo);
     }
 
     private static ListTerm miembros(Coalicion c) {

@@ -39,5 +39,24 @@ class formarTest {
         });
         assertEquals(1, m.resultado());
         assertTrue(m.nanos() >= 1000e6, "ns: " + m.nanos());
+        assertEquals(m.nanos(), m.nanosPrimera(), "sin aviso, la primera solución es la final");
+    }
+
+    @Test
+    void laPrimeraSolucionSeMideHastaElAviso() {
+        formar.Medicion<Integer> m = formar.medir(primeraSolucion -> {
+            esperar(5);
+            primeraSolucion.run();
+            esperar(50);
+            return 1;
+        });
+        assertTrue(m.nanosPrimera() >= 5e6, "ns: " + m.nanosPrimera());
+        assertTrue(m.nanos() - m.nanosPrimera() >= 50e6, "ns: " + m.nanos() + " y " + m.nanosPrimera());
+    }
+
+    @Test
+    void laMemoriaCuentaLoQueReservaCadaEjecucion() {
+        formar.Medicion<byte[]> m = formar.medir(() -> new byte[1_000_000]);
+        assertTrue(m.bytes() >= 1e6 && m.bytes() < 1.1e6, "bytes: " + m.bytes());
     }
 }

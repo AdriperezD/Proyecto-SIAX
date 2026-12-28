@@ -94,8 +94,8 @@ concluido(R, K, Foco) :- cfp(R, K + 1, Foco).
     <- .length(Otras, N);
        .wait(han_contestado(R, K, T, N + 1));
        .findall(U, propuesta(R, K, T, U), Unidades);
-       rescate.csg.formar(voraz, 0, Unidades, [foco(T, Req, X, Y, Dl, W)], Tau, Asignaciones, Tiempos);
-       registrar(Tiempos);
+       rescate.csg.formar(voraz, 0, Unidades, [foco(T, Req, X, Y, Dl, W)], Tau, Asignaciones, Computo);
+       registrar(Computo);
        !comunicar_seleccion(R, K, T, Asignaciones, Otras).
 
 // Sin coalición factible, tampoco la habrá en las vueltas siguientes, con menos unidades. Se avisa a todas,

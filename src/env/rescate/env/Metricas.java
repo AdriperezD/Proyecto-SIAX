@@ -14,7 +14,7 @@ import jason.asSyntax.NumberTerm;
 
 /**
  * Métricas acumuladas de una ejecución. Todas empiezan en 0 y cada evento registrado se suma a las que
- * le corresponden, salvo el incentivo máximo, que conserva el mayor de los registrados.
+ * le corresponden, salvo las que son un máximo, que conservan el mayor valor registrado.
  */
 public final class Metricas {
 
@@ -25,7 +25,11 @@ public final class Metricas {
     /** Suma de los tamaños de los mensajes: los bytes de su contenido, sin performativa, emisor ni receptor. */
     public static final String BYTES_MENSAJES = "bytes_mensajes";
     public static final String MS_ENUMERACION = "ms_enumeracion";
+    /** Parte de {@code ms_busqueda} hasta tener una primera solución, sumada en todas las formaciones. */
+    public static final String MS_PRIMERA_SOLUCION = "ms_primera_solucion";
     public static final String MS_BUSQUEDA = "ms_busqueda";
+    /** Bytes que reserva la búsqueda que más memoria necesita. No se suman, porque cada una libera los suyos. */
+    public static final String BYTES_BUSQUEDA_MAXIMO = "bytes_busqueda_maximo";
 
     public static final String RONDAS = "rondas";
     /** Rondas de óptimo conocido y mayor que 0: solo en ellas está definido el ratio de calidad. */
@@ -58,7 +62,8 @@ public final class Metricas {
 
     public Metricas() {
         for (String metrica : new String[] {
-                VALOR_TOTAL, FOCOS_RESUELTOS, FOCOS_CADUCADOS, MENSAJES, BYTES_MENSAJES, MS_ENUMERACION, MS_BUSQUEDA,
+                VALOR_TOTAL, FOCOS_RESUELTOS, FOCOS_CADUCADOS, MENSAJES, BYTES_MENSAJES, MS_ENUMERACION,
+                MS_PRIMERA_SOLUCION, MS_BUSQUEDA, BYTES_BUSQUEDA_MAXIMO,
                 RONDAS, RONDAS_CON_OPTIMO, RONDAS_SIN_OPTIMO, SUMA_RATIO_OPTIMO,
                 RONDAS_CON_REPARTO, RONDAS_EN_NUCLEO, RONDAS_CON_NUCLEO_NO_VACIO, UNIDADES_CON_INCENTIVO,
                 INCENTIVO_MAXIMO, REPARTOS_EN_NUCLEO_INTERNO, SUMA_GINI, REPARTOS_CON_PAGO_NEGATIVO, SUMA_ERROR_SHAPLEY,
@@ -71,9 +76,10 @@ public final class Metricas {
      * Acumula un evento:
      * <ul>
      *   <li>{@code mensaje(Bytes)}: un agente envía a otro un mensaje cuyo contenido ocupa {@code Bytes}.</li>
-     *   <li>{@code tiempos(Enumeracion, Busqueda)}: milisegundos de cómputo de una formación de
-     *       coaliciones, separando la enumeración de coaliciones minimales, común a todas las
-     *       estrategias, de la búsqueda propia de cada una.</li>
+     *   <li>{@code computo(Enumeracion, PrimeraSolucion, Busqueda, Bytes)}: cómputo de una formación de
+     *       coaliciones. Son los milisegundos de la enumeración de coaliciones minimales, común a todas las
+     *       estrategias; los de la búsqueda propia de cada una, hasta la primera solución y en total, y los
+     *       bytes que reserva la búsqueda.</li>
      *   <li>{@code foco_cerrado(Estado, W)}: un foco de valor w_t termina {@code resuelto} o
      *       {@code caducado}. Solo los resueltos aportan su valor.</li>
      *   <li>{@code estabilidad(EnNucleo, ExisteEstable, Unidades, Incentivo)}: comprobación del núcleo de
@@ -100,11 +106,15 @@ public final class Metricas {
                 sumar(MENSAJES, 1);
                 sumar(BYTES_MENSAJES, bytes);
             }
-            case "tiempos/2" -> {
+            case "computo/4" -> {
                 double enumeracion = numero(evento, 0);
-                double busqueda = numero(evento, 1);
+                double primeraSolucion = numero(evento, 1);
+                double busqueda = numero(evento, 2);
+                double bytes = numero(evento, 3);
                 sumar(MS_ENUMERACION, enumeracion);
+                sumar(MS_PRIMERA_SOLUCION, primeraSolucion);
                 sumar(MS_BUSQUEDA, busqueda);
+                valores.merge(BYTES_BUSQUEDA_MAXIMO, bytes, Double::max);
             }
             case "foco_cerrado/2" -> {
                 double w = numero(evento, 1);
