@@ -12,9 +12,9 @@
 <polyline points="30,500 18,500 18,90 30,90" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
 <rect x="8" y="612" width="90.46859375" height="20" rx="0" fill="#f5f5f5" stroke="#888"/>
 <rect x="8" y="632" width="884" height="228" rx="0" fill="#fcfcfc" stroke="#888"/>
-<polyline points="460.0,790 460.0,755 632,755 632,713" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
-<polyline points="632.5,790 632.5,755 632,755 632,713" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
-<polyline points="805.0,790 805.0,755 632,755 632,713" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="460.0,790 460.0,755 632,755 632,730" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="632.5,790 632.5,755 632,755 632,730" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="805.0,790 805.0,755 632,755 632,730" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
 <polyline points="245,695 395,695" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
 <polyline points="137,665 137,579" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#ar)"/>
 <text x="18" y="23" font-size="13" text-anchor="start" font-weight="bold">rescate.modelo</text>
@@ -86,6 +86,12 @@
 <text x="37" y="537" font-size="13" text-anchor="start" text-decoration="underline">+ llegada(c: Coalicion, t: Foco, tau: double): double</text>
 <text x="37" y="554" font-size="13" text-anchor="start" text-decoration="underline">+ esFactible(c: Coalicion, t: Foco, tau: double): boolean</text>
 <text x="37" y="571" font-size="13" text-anchor="start" text-decoration="underline">+ coalicionesMinimales(libres: List&lt;Unidad&gt;, t: Foco, tau: double): List&lt;Coalicion&gt;</text>
+<rect x="640" y="465" width="235" height="63" rx="0" fill="#fff" stroke="#6c8ebf"/>
+<rect x="640" y="465" width="235" height="38" rx="0" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="757.5" y="480" font-size="12" text-anchor="middle">«utility»</text>
+<text x="757.5" y="496" font-size="14" text-anchor="middle" font-weight="bold">Optimo</text>
+<line x1="640" y1="503" x2="875" y2="503" stroke="#6c8ebf"/>
+<text x="647" y="520" font-size="13" text-anchor="start" text-decoration="underline">+ valor(minimales): OptionalDouble</text>
 <text x="345" y="103" font-size="13" text-anchor="end">1..*</text>
 <text x="300" y="76" font-size="13" text-anchor="middle">miembros</text>
 <text x="590" y="78" font-size="13" text-anchor="middle">unidad</text>
@@ -104,12 +110,13 @@
 <text x="137.5" y="696" font-size="14" text-anchor="middle" font-weight="bold">formar</text>
 <line x1="30" y1="703" x2="245" y2="703" stroke="#82b366"/>
 <text x="37" y="720" font-size="13" text-anchor="start">+ execute(ts, un, args): Object</text>
-<rect x="395" y="650" width="475" height="63" rx="0" fill="#fff" stroke="#82b366"/>
+<rect x="395" y="650" width="475" height="80" rx="0" fill="#fff" stroke="#82b366"/>
 <rect x="395" y="650" width="475" height="38" rx="0" fill="#d5e8d4" stroke="#82b366"/>
 <text x="632.5" y="665" font-size="12" text-anchor="middle">«interface»</text>
 <text x="632.5" y="681" font-size="14" text-anchor="middle" font-weight="bold">EstrategiaCSG</text>
 <line x1="395" y1="688" x2="870" y2="688" stroke="#82b366"/>
 <text x="402" y="705" font-size="13" text-anchor="start">+ formar(minimales: Map&lt;Foco, List&lt;Coalicion&gt;&gt;): Map&lt;Foco, Coalicion&gt;</text>
+<text x="402" y="722" font-size="13" text-anchor="start">+ formar(minimales, primeraSolucion: Runnable): Map&lt;Foco, Coalicion&gt;</text>
 <rect x="395" y="790" width="130" height="24" rx="0" fill="#fff" stroke="#82b366"/>
 <rect x="395" y="790" width="130" height="24" rx="0" fill="#d5e8d4" stroke="#82b366"/>
 <text x="460.0" y="807" font-size="14" text-anchor="middle" font-weight="bold">Voraz</text>

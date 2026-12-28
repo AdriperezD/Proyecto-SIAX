@@ -60,9 +60,13 @@ Repetir una configuración sustituye su fichero. Tras las columnas de configurac
     table.header[Columna][Significado],
     [`valor_total`], [Suma de los valores $w_t$ de los focos resueltos.],
     [`focos_resueltos`, `focos_caducados`], [Focos resueltos en plazo y focos cuyo plazo venció.],
-    [`mensajes`], [Mensajes enviados entre agentes.],
+    [`mensajes`, `bytes_mensajes`], [Mensajes enviados entre agentes y bytes que suma su contenido.],
     [`ms_enumeracion`, `ms_busqueda`], [Milisegundos dedicados a enumerar las coaliciones minimales y a elegir entre ellas, sin el arranque de Java.],
+    [`ms_primera_solucion`], [Parte de `ms_busqueda` hasta tener una primera solución completa.],
+    [`bytes_busqueda_maximo`], [Memoria que reserva la búsqueda que más necesita. Es un máximo, no una suma.],
     [`rondas`, `rondas_con_reparto`], [Rondas abiertas y rondas con algún foco resuelto.],
+    [`rondas_con_optimo`, `rondas_sin_optimo`], [Rondas con un óptimo conocido y mayor que 0, y rondas en las que calcularlo exige demasiado cómputo.],
+    [`suma_ratio_optimo`], [Suma de los ratios respecto al óptimo, uno por ronda con óptimo.],
     [`rondas_en_nucleo`], [Rondas cuyo reparto pertenece al núcleo.],
     [`rondas_con_nucleo_no_vacio`], [Rondas en las que existe algún reparto estable.],
     [`unidades_con_incentivo`], [Unidades con incentivo para desviarse, sumadas en todas las rondas.],
@@ -76,7 +80,7 @@ Repetir una configuración sustituye su fichero. Tras las columnas de configurac
   caption: [Columnas de métricas del fichero de resultados.],
 ) <tab-columnas>
 
-Las columnas que empiezan por `suma` acumulan un valor por reparto. El índice de Gini medio se obtiene dividiendo `suma_gini` entre `focos_resueltos - repartos_con_pago_negativo`, y el error medio, dividiendo `suma_error_shapley` entre `focos_resueltos`.
+Las columnas que empiezan por `suma` acumulan un valor por reparto o por ronda. El ratio medio respecto al óptimo se obtiene dividiendo `suma_ratio_optimo` entre `rondas_con_optimo`; el tamaño medio de los mensajes, dividiendo `bytes_mensajes` entre `mensajes`; el índice de Gini medio se obtiene dividiendo `suma_gini` entre `focos_resueltos - repartos_con_pago_negativo`; y el error medio, dividiendo `suma_error_shapley` entre `focos_resueltos`.
 
 == Repetir los experimentos
 

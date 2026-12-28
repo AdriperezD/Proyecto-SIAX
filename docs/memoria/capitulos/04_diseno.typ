@@ -70,7 +70,7 @@ Además de los agentes del modelo hay un agente auxiliar, `lanzador`, que no par
 
     [`CalculadoraShapley` \ (uno)],
     [—],
-    [`abrirRonda(r, unidades, focos, tau)`: guarda las unidades libres y los focos pendientes al abrirse la ronda $r$. \ `repartir(r, coalicion, foco, criterio, m)`: calcula el reparto igualitario, proporcional, Shapley exacto o Shapley con $m$ permutaciones. \ `comprobarNucleo(r, pagos)`: aplica la Propiedad 2 a los pagos de todas las coaliciones de la ronda e indica si existe algún reparto estable. \ `comprobarNucleoInterno(r, coalicion, foco, pagos)`: comprueba la estabilidad interna de una coalición. \ `calcularGini(pagos)` y `calcularErrorShapley(r, coalicion, foco, pagos)`: miden el reparto de una coalición.],
+    [`abrirRonda(r, unidades, focos, tau)`: guarda las unidades libres y los focos pendientes al abrirse la ronda $r$. \ `repartir(r, coalicion, foco, criterio, m)`: calcula el reparto igualitario, proporcional, Shapley exacto o Shapley con $m$ permutaciones. \ `comprobarNucleo(r, pagos)`: aplica la Propiedad 2 a los pagos de todas las coaliciones de la ronda e indica si existe algún reparto estable. \ `comprobarNucleoInterno(r, coalicion, foco, pagos)`: comprueba la estabilidad interna de una coalición. \ `calcularGini(pagos)` y `calcularErrorShapley(r, coalicion, foco, pagos)`: miden el reparto de una coalición. \ `calcularOptimo(r)`: devuelve el valor óptimo de la ronda $r$. La usa `lanzador` al final de la ejecución, para no interferir en los tiempos medidos.],
 
     [`Recolector` \ (uno)],
     [Métricas acumuladas de la ejecución.],
@@ -81,7 +81,7 @@ Además de los agentes del modelo hay un agente auxiliar, `lanzador`, que no par
 
 El entorno también es un medio de comunicación indirecta. Los focos se publican como propiedades observables, de modo que todas las unidades los perciben sin necesidad de mensajes. El estado de cada foco es visible para todos y evita que dos coaliciones lo atiendan a la vez. También lo son las coaliciones asignadas, las que se han disuelto por una avería y las unidades averiadas, de las que las unidades deducen, en la variante descentralizada, cuáles siguen libres y qué focos quedan pendientes.
 
-La calculadora guarda la situación de cada ronda porque tanto el valor de Shapley como el núcleo dependen de lo que cada grupo podía conseguir al abrirse, y cuando se reparte el valor las unidades ya se han desplazado. La identifica por su número porque las rondas pueden solaparse. El recolector lo usan todos los agentes: cada uno registra los mensajes que envía, quien forma las coaliciones registra su tiempo de cómputo, quien solicita el reparto registra su estabilidad, quien ha creado un grupo registra sus obligaciones incumplidas y `lanzador` registra los focos cerrados y exporta el fichero.
+La calculadora guarda la situación de cada ronda porque tanto el valor de Shapley como el núcleo dependen de lo que cada grupo podía conseguir al abrirse, y cuando se reparte el valor las unidades ya se han desplazado. La identifica por su número porque las rondas pueden solaparse. El recolector lo usan todos los agentes: cada uno registra los mensajes que envía, quien forma las coaliciones registra su tiempo de cómputo y su memoria, quien solicita el reparto registra su estabilidad, quien ha creado un grupo registra sus obligaciones incumplidas y `lanzador` registra los focos cerrados y la calidad de cada ronda y exporta el fichero.
 
 == Organización
 
@@ -165,7 +165,7 @@ Las técnicas que se comparan vienen fijadas por el enunciado, por lo que lo que
   table(
     columns: (1fr, 1.15fr, 1.3fr, 1.3fr, 0.65fr),
     table.header[Técnica][Base teórica][Papel en la comparación][Limitación conocida][Hipótesis],
-    [Enumeración exhaustiva], [CSG, método exacto], [Óptimo de referencia para el ratio de calidad ($n = 8$ y $n = 15$).], [El número de combinaciones crece exponencialmente con las unidades y los focos.], [H1],
+    [Enumeración exhaustiva], [CSG, método exacto], [Óptimo de cada ronda por fuerza bruta, como referencia de tiempo.], [El número de combinaciones crece exponencialmente con las unidades y los focos.], [H1],
     [IDP], [CSG, programación dinámica], [Óptimo con muchas menos operaciones.], [Memoria exponencial; no da solución hasta terminar.], [H1],
     [IP _anytime_], [CSG, búsqueda con cotas], [Buena solución pronto, con cota de su distancia al óptimo.], [Peor caso exponencial.], [H2],
     [Voraz], [Heurística], [Respuesta inmediata en instancias grandes.], [Sin garantía; puede bloquear combinaciones mejores.], [—],
@@ -188,7 +188,7 @@ El modelo de programación entera de CFSTP @ramchurn2010 se mantiene solo como r
 
 Los experimentos combinan las siguientes variables independientes:
 
-- número de unidades $n in {8, 15, 25}$ (con 8 y 15 el óptimo de cada ronda es calculable con la enumeración exhaustiva; con 25 no siempre, porque el tiempo de búsqueda se dispara en algunas instancias);
+- número de unidades $n in {8, 15, 25}$ (la enumeración exhaustiva solo termina siempre en un tiempo razonable con 8; con 15 su tiempo de búsqueda ya se dispara en muchas rondas);
 - número de focos ${5, 15, 30}$;
 - heterogeneidad de las capacidades, entre unidades especializadas (un único rol posible) y unidades polivalentes (varios roles posibles). Con la misma semilla, las especializadas son las mismas que las polivalentes, con igual posición, velocidad y especialidad principal, pero con capacidad 0 en el resto;
 - presión temporal, mediante la _holgura_: un factor, 1 por defecto, que multiplica el margen entre la aparición de cada foco y su plazo, sorteado entre 5 y 20 instantes. El resultado se redondea a un entero de al menos 1. Con la misma semilla solo cambian los plazos, de modo que las ejecuciones se pueden comparar por pares;
@@ -199,10 +199,19 @@ El número de focos es el total de la simulación. Aparecen de forma escalonada,
 
 El sorteo de las averías depende solo de la semilla, de la unidad y del número de viaje de esa unidad. Con la misma semilla, el primer viaje de una unidad tiene la misma suerte con todas las estrategias, y quien se avería con una tasa también lo hace con cualquiera mayor. Ninguna estrategia añade miembros de reserva, así que la robustez que se mide es la capacidad de formar otra coalición con las unidades y el plazo que quedan.
 
-Cada configuración se repite con varias semillas aleatorias. Para cada ejecución se registran el valor total obtenido, el ratio respecto al óptimo, el porcentaje de focos resueltos en plazo, el tiempo de cómputo y la memoria, el tiempo hasta la primera solución válida, el perfil _anytime_ (calidad frente a tiempo), el número de mensajes, la pertenencia al núcleo, la existencia de algún reparto estable, la estabilidad interna de cada coalición, el número de unidades con incentivo para desviarse, el incentivo máximo, el índice de Gini del reparto, las obligaciones incumplidas y el error del valor de Shapley aproximado frente al exacto.
+Cada configuración se repite con varias semillas aleatorias. Para cada ejecución se registran el valor total obtenido, el ratio respecto al óptimo, el porcentaje de focos resueltos en plazo, el tiempo de cómputo y la memoria, el tiempo hasta la primera solución válida, el perfil _anytime_ (calidad frente a tiempo), el número de mensajes y su tamaño, la pertenencia al núcleo, la existencia de algún reparto estable, la estabilidad interna de cada coalición, el número de unidades con incentivo para desviarse, el incentivo máximo, el índice de Gini del reparto, las obligaciones incumplidas y el error del valor de Shapley aproximado frente al exacto.
+
+Cuatro de estas medidas necesitan una definición precisa:
+
+- *Ratio respecto al óptimo.* Se mide en cada ronda: es el valor de los focos asignados dividido entre el máximo que se podía asignar con las unidades libres y los focos pendientes de ese momento. Cuentan los focos asignados aunque después se averíe una unidad, porque se evalúa la decisión y no la suerte posterior. Se excluyen las rondas en las que ningún foco era atendible. Alcanzar el óptimo en todas las rondas no garantiza el mayor valor total, porque ninguna estrategia conoce los focos futuros. El óptimo no se obtiene con la enumeración exhaustiva, que no termina en muchas rondas de 15 unidades, sino con una búsqueda exacta con poda que solo calcula el valor. No es una de las estrategias comparadas. Si supera un número fijo de estados, la ronda queda sin óptimo y se cuenta aparte.
+- *Tiempo hasta la primera solución.* Es el tiempo de búsqueda, sin la enumeración de coaliciones, hasta que la estrategia dispone de una solución completa que podría devolver si se interrumpiera. No dice nada de su calidad. La exhaustiva la tiene en cuanto completa la primera combinación, aunque no puede saber si es la mejor hasta terminar. La voraz y la aleatoria construyen una única solución, así que en ellas coincide con el tiempo total.
+- *Memoria.* Son los bytes que reserva el hilo que ejecuta la búsqueda, también sin la enumeración. Incluye lo que se libera antes de terminar, por lo que es una cota superior de la memoria ocupada a la vez. A cambio, no depende del recolector de basura de Java ni de los demás agentes. De cada ejecución se guarda la búsqueda que más reserva. En Contract Net es la de un solo iniciador.
+- *Tamaño de los mensajes.* Son los bytes del contenido, sin la performativa, el emisor ni el receptor.
+
+#pendiente[Perfil _anytime_: está definido, pero no se registra todavía, porque depende de la implementación de IP.]
 
 Las hipótesis se contrastan así:
 
-- *H1:* con los tiempos y la memoria de IDP frente a la enumeración exhaustiva en las instancias de 8 y 15 unidades.
+- *H1:* con los tiempos y la memoria de IDP frente a la enumeración exhaustiva en las instancias de 8 y 15 unidades. Con 15, solo en las que la enumeración termina dentro del límite de tiempo.
 - *H2:* con el instante en que el perfil _anytime_ supera el 90 % del óptimo.
 - *H3:* con la proporción de rondas cuyo reparto está en el núcleo y con el número de unidades con incentivo para desviarse, según el criterio de reparto. La proporción se da también respecto a las rondas en las que existe algún reparto estable, porque en las demás ningún criterio puede estar en el núcleo. Se mide sin averías: los miembros de una coalición que falla no cobran, y la inestabilidad que eso provoca no se debe al criterio.

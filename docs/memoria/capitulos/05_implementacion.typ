@@ -63,7 +63,7 @@ El `lanzador` no exporta las métricas hasta que se han disuelto todas las coali
 
 El agente `unidad_rescate` del diseño se implementa con un fichero por variante, `unidad_centralizada.asl` y `unidad_descentralizada.asl`. Ambos incluyen `unidad_comun.asl`, que contiene todo lo que no depende de cómo se forman las coaliciones: entrar en la zona, desplazarse, atender el foco y sincronizarse con el tiempo. Cada variante define únicamente el objetivo `ofrecerse(R)`, es decir, qué hace una unidad libre al abrirse una ronda. De este modo, las diferencias entre variantes quedan aisladas en ese plan.
 
-Otros cinco ficheros agrupan planes compartidos: `contract_net.asl` contiene la negociación, `organizacion.asl` la creación de los grupos y la adopción de roles, `reparto.asl` el reparto del valor de una ronda, que usan `centro_coordinacion` y `lanzador`, `coaliciones.asl` las reglas que indican qué coaliciones siguen vigentes y qué unidades no están disponibles, y `mensajeria.asl` el envío de mensajes. Todos los mensajes pasan por el plan `enviar`, que los registra antes de enviarlos, por lo que el recuento no depende de que cada plan se acuerde de hacerlo.
+Otros cinco ficheros agrupan planes compartidos: `contract_net.asl` contiene la negociación, `organizacion.asl` la creación de los grupos y la adopción de roles, `reparto.asl` el reparto del valor de una ronda, que usan `centro_coordinacion` y `lanzador`, `coaliciones.asl` las reglas que indican qué coaliciones siguen vigentes y qué unidades no están disponibles, y `mensajeria.asl` el envío de mensajes. Todos los mensajes pasan por el plan `enviar`, que registra cada uno, con el tamaño de su contenido, antes de enviarlo, por lo que el recuento no depende de que cada plan se acuerde de hacerlo.
 
 === Artefactos CArtAgO
 
@@ -322,17 +322,28 @@ El orden en que se publican forma parte del diseño. La zona retira `foco_activo
 
 == Algoritmos de formación de coaliciones
 
-Los algoritmos se invocan desde los planes con la acción interna `rescate.csg.formar`, que recibe el nombre de la estrategia, la semilla, las unidades libres, los focos pendientes y el instante. La acción enumera primero las coaliciones minimales factibles de cada foco y después entrega esa lista a la estrategia, que implementa una interfaz con un único método:
+Los algoritmos se invocan desde los planes con la acción interna `rescate.csg.formar`, que recibe el nombre de la estrategia, la semilla, las unidades libres, los focos pendientes y el instante. La acción enumera primero las coaliciones minimales factibles de cada foco y después entrega esa lista a la estrategia, que implementa una interfaz común:
 
 #ejemplo[
 ```java
 public interface EstrategiaCSG {
     Map<Foco, Coalicion> formar(Map<Foco, List<Coalicion>> minimales);
+
+    default Map<Foco, Coalicion> formar(Map<Foco, List<Coalicion>> minimales,
+                                        Runnable primeraSolucion) {
+        return formar(minimales);
+    }
 }
 ```
 ]
 
-Con esta interfaz, ninguna estrategia puede usar otra noción de factibilidad ni otra lista de coaliciones. El tiempo de enumeración, común a todas, y el de búsqueda se miden por separado. Las primeras ejecuciones de un código en Java son mucho más lentas que las siguientes, porque todavía no se ha compilado, y en instancias pequeñas ese arranque ocultaría la diferencia entre algoritmos. Por eso cada cálculo se repite durante 100 ms, entre 5 y 1000 veces, se descarta la primera mitad de las medidas y se registra la mediana del resto. Si se alcanza un segundo no se repite más.
+El segundo método permite medir el tiempo hasta la primera solución. Una estrategia que dispone de alguna antes de terminar, como la exhaustiva, lo redefine y ejecuta el aviso `primeraSolucion` cuando la tiene. Las demás no hacen nada, y su primera solución es la final.
+
+Con esta interfaz, ninguna estrategia puede usar otra noción de factibilidad ni otra lista de coaliciones. El tiempo de enumeración, común a todas, y el de búsqueda se miden por separado. Las primeras ejecuciones de un código en Java son mucho más lentas que las siguientes, porque todavía no se ha compilado, y en instancias pequeñas ese arranque ocultaría la diferencia entre algoritmos. Por eso cada cálculo se repite durante 100 ms, entre 5 y 1000 veces, se descarta la primera mitad de las medidas y se registra la mediana del resto. Si se alcanza un segundo no se repite más. El tiempo hasta la primera solución y la memoria se toman en las mismas repeticiones y con la misma mediana.
+
+La memoria se obtiene con el contador de bytes reservados que Java mantiene para cada hilo. Como también cuenta los objetos temporales, la exhaustiva recorre las opciones con índices y no con iteradores: un iterador por paso haría que su memoria pareciera crecer con el número de combinaciones, cuando en realidad solo guarda la combinación en curso y la mejor.
+
+La acción devuelve la asignación y el término `computo(Enumeracion, PrimeraSolucion, Busqueda, Bytes)`, que el agente registra en el recolector.
 
 *Enumeración de coaliciones minimales.* Se descartan primero las unidades que no llegan a tiempo por sí solas. Es suficiente, porque la coalición llega con su último miembro (@eq-llegada). Con las restantes se cubren una a una las especialidades requeridas, añadiendo unidades hasta alcanzar cada requisito. Un grupo es minimal si, en cada especialidad, retirar al miembro que menos aporta deja el requisito sin cubrir.
 
@@ -343,7 +354,9 @@ Con esta interfaz, ninguna estrategia puede usar otra noción de factibilidad ni
 - *Aleatoria*: recorre los focos en orden aleatorio y elige una coalición disponible al azar. Cada ronda usa una semilla distinta, derivada de la de la ejecución.
 - *Contract Net*: cada iniciador invoca la estrategia voraz con un solo foco y las unidades que le han hecho una propuesta.
 
-#pendiente[Implementación de IDP y de IP _anytime_.]
+#pendiente[Implementación de IDP y de IP _anytime_, según lo que responda el profesor sobre su adaptación a valores $v(C, t)$.]
+
+*Óptimo de referencia.* La clase `Optimo` calcula el valor máximo de una ronda para medir la calidad de todas las estrategias. Recorre los focos de mayor a menor valor y poda de dos formas: abandona una combinación si ni atendiendo todos los focos restantes superaría a la mejor, y no repite un foco con las mismas unidades ocupadas si ya llegó a él con igual o más valor. Solo devuelve el valor, no las coaliciones, y no se mide su tiempo, por lo que no compite con las estrategias. Renuncia tras explorar 2 millones de estados. Es un número y no un tiempo para que las rondas sin óptimo sean siempre las mismas en cualquier máquina. Las pruebas comprueban que coincide con la exhaustiva.
 
 == Reparto y estabilidad
 
@@ -359,7 +372,7 @@ La estabilidad interna (@eq-nucleo-interno) se comprueba en cada foco resuelto, 
 
 La implementación se comprueba en dos niveles:
 
-- *Pruebas unitarias* (JUnit 5) de la lógica Java: factibilidad y enumeración, estrategias, repartos y estabilidad, generación del escenario, sorteo de averías, ciclo de vida de los focos, configuración y métricas. Varias usan como caso el ejemplo del Capítulo I, cuya solución se conoce.
+- *Pruebas unitarias* (JUnit 5) de la lógica Java: factibilidad y enumeración, estrategias, óptimo de referencia, medición del cómputo, repartos y estabilidad, generación del escenario, sorteo de averías, ciclo de vida de los focos, configuración y métricas. Varias usan como caso el ejemplo del Capítulo I, cuya solución se conoce.
 - *Pruebas de agentes* (JaCaMo), que ejecutan los artefactos y las acciones internas desde agentes Jason: la elección de los participantes y del iniciador en Contract Net, la apertura de rondas, las reglas de la organización, la disolución de las coaliciones, las averías, la asignación y atención de focos, el reparto y la exportación de métricas.
 
 == Correspondencia entre el modelo y el código
@@ -376,7 +389,7 @@ La @tab-trazabilidad resume dónde se implementa cada elemento del modelo formal
     [Factibilidad], [@eq-cobertura, @eq-llegada], [`Factibilidad`, operación `atender`],
     [Coaliciones minimales], [Propiedad 1], [`coalicionesMinimales`, de `Factibilidad`],
     [Un foco por coalición], [@eq-asignacion], [`EstrategiaCSG`, operación `asignar`],
-    [Valor de la ronda], [@eq-objetivo], [`Exhaustiva`; las demás lo aproximan],
+    [Valor de la ronda], [@eq-objetivo], [`Exhaustiva` y `Optimo`; las demás estrategias lo aproximan],
     [Valor de un subgrupo], [@eq-caracteristica], [`JuegoInterno`],
     [Reparto proporcional], [@eq-proporcional], [`Proporcional`],
     [Valor de Shapley], [@eq-shapley], [`ShapleyExacto`, `ShapleyAproximado`],

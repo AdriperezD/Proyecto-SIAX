@@ -47,7 +47,7 @@
 <line x1="372" y1="284" x2="618" y2="284" stroke="#d6b656"/>
 <text x="379" y="301" font-size="13" text-anchor="start" text-decoration="underline">+ trasAtender(c, t, tau): Estado</text>
 <text x="379" y="318" font-size="13" text-anchor="start" text-decoration="underline">+ debeCaducar(estado, t, tau): boolean</text>
-<rect x="665" y="120" width="285" height="148" rx="0" fill="#fff" stroke="#d6b656"/>
+<rect x="665" y="120" width="285" height="165" rx="0" fill="#fff" stroke="#d6b656"/>
 <rect x="665" y="120" width="285" height="38" rx="0" fill="#fff2cc" stroke="#d6b656"/>
 <text x="807.5" y="135" font-size="12" text-anchor="middle">«artifact»</text>
 <text x="807.5" y="151" font-size="14" text-anchor="middle" font-weight="bold">CalculadoraShapley</text>
@@ -58,6 +58,7 @@
 <text x="672" y="226" font-size="13" text-anchor="start">op calcularErrorShapley(r, c, foco, ...)</text>
 <text x="672" y="243" font-size="13" text-anchor="start">op comprobarNucleo(r, pagos, ...)</text>
 <text x="672" y="260" font-size="13" text-anchor="start">op comprobarNucleoInterno(r, c, foco, ...)</text>
+<text x="672" y="277" font-size="13" text-anchor="start">op calcularOptimo(r, calculado, optimo)</text>
 <rect x="12" y="475" width="290" height="139" rx="0" fill="#fff" stroke="#d6b656"/>
 <rect x="12" y="475" width="290" height="38" rx="0" fill="#fff2cc" stroke="#d6b656"/>
 <text x="157.0" y="490" font-size="12" text-anchor="middle">«artifact»</text>
