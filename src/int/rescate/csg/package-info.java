@@ -14,6 +14,8 @@
  *       fases y traduce el resultado a términos de Jason.</li>
  *   <li>{@link rescate.csg.EstrategiaCSG}: interfaz común de los algoritmos. Cada uno la implementa en
  *       su propia clase.</li>
+ *   <li>{@link rescate.csg.JuegoConjunto}: expresa la ronda como un juego con un solo valor por coalición,
+ *       el que suponen IDP e IP <em>anytime</em>.</li>
  * </ul>
  */
 package rescate.csg;
