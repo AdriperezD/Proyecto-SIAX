@@ -14,11 +14,11 @@ Las otras dos decisiones del problema enlazan con temáticas auxiliares del áre
 
 == Conceptos fundamentales
 
-Esta sección presenta los conceptos de teoría de juegos cooperativos en los que se apoya el trabajo. Cada uno se introduce a partir de la pregunta del problema a la que responde y se ilustra con el ejemplo de la @sec-descripcion.
+Cada concepto se introduce a partir de la pregunta del problema a la que responde y se ilustra con el ejemplo de la @sec-descripcion.
 
 === Juego cooperativo con función característica
 
-Cuando un grupo de agentes debe colaborar para obtener un beneficio que luego reparte, la teoría de juegos cooperativos permite separar dos preguntas: cuánto puede conseguir cada grupo y cómo se reparte. Formalmente, un *juego cooperativo con función característica* es un par $Gamma = (A, v)$, donde $A$ es el conjunto de jugadores y $v : 2^A -> RR$ asigna a cada coalición $C subset.eq A$ el valor que sus miembros pueden garantizarse actuando juntos @chalkiadakis2011. En este trabajo los jugadores son las unidades de rescate y el valor de una coalición es el valor del mejor foco que puede resolver a tiempo (@sec-funcion-valor). En el ejemplo, $v({u_1, u_2}) = 6$, porque esas dos unidades pueden resolver el incendio, y $v({u_1}) = 0$, porque un sanitario solo no resuelve ningún foco.
+Formalmente, un *juego cooperativo con función característica* es un par $Gamma = (A, v)$, donde $A$ es el conjunto de jugadores y $v : 2^A -> RR$ asigna a cada coalición $C subset.eq A$ el valor que sus miembros pueden garantizarse actuando juntos @chalkiadakis2011. En este trabajo los jugadores son las unidades de rescate y el valor de una coalición es el valor del mejor foco que puede resolver a tiempo (@sec-funcion-valor). En el ejemplo, $v({u_1, u_2}) = 6$, porque esas dos unidades pueden resolver el incendio, y $v({u_1}) = 0$, porque un sanitario solo no resuelve ningún foco.
 
 === Estructuras de coaliciones y el problema CSG
 
@@ -91,17 +91,15 @@ Esto es, los requisitos mínimos en cada especialidad, la ubicación, el instant
 
 === Rondas y factibilidad
 
-Las decisiones se toman por rondas. La ronda $r$ se abre en un instante $tau^r$ en el que aparecen focos nuevos, o en el que se libera alguna unidad y quedan focos pendientes, y en ella intervienen las unidades libres $A^r subset.eq A$ y los focos pendientes $T^r subset.eq T$ (sin coalición asignada y con $dl_t > tau^r$). Una *coalición* es un conjunto no vacío de agentes con rol disponibles en el que cada unidad aparece una sola vez, es decir, con un único rol:
+La ronda $r$ se abre en un instante $tau^r$, y en ella intervienen las unidades libres $A^r subset.eq A$ y los focos pendientes $T^r subset.eq T$ (sin coalición asignada y con $dl_t > tau^r$). Una *coalición* es un conjunto no vacío de agentes con rol disponibles en el que cada unidad aparece una sola vez, es decir, con un único rol:
 
 $ C subset.eq Rol(A^r), quad C != emptyset, quad (i, e), (i, e') in C ==> e = e'. $ <eq-coalicion>
 
-Cada coalición se materializa como un grupo de la organización Moise en el que cada miembro adopta su rol. Con un ligero abuso de notación, se escribe $i in C$ si la unidad $i$ forma parte de $C$ con algún rol, y $rho_C (i)$ para ese rol. Una coalición $C$ puede atender un foco $t in T^r$ si se cumplen dos condiciones.
+Con un ligero abuso de notación, se escribe $i in C$ si la unidad $i$ forma parte de $C$ con algún rol, y $rho_C (i)$ para ese rol. Una coalición $C$ puede atender un foco $t in T^r$ si se cumplen dos condiciones.
 
 *(1) Cobertura.* La suma de las aportaciones enmascaradas (@eq-mascara) cubre los requisitos componente a componente:
 
 $ sum_((i, e') in C) cap_i^(e') >= req_t quad <==> quad sum_(i in C : rho_C (i) = e) cap_(i,e) >= req_(t,e) quad forall e in E. $ <eq-cobertura>
-
-Es decir, cada requisito solo lo pueden cubrir las unidades que desempeñan el rol correspondiente.
 
 *(2) Llegada en plazo.* El foco no puede empezar a atenderse hasta que estén presentes todas las capacidades, así que la coalición llega cuando llega su último miembro. Siendo $d$ la distancia de Manhattan,
 
@@ -113,7 +111,7 @@ Un foco que queda sin coalición en una ronda sigue pendiente y vuelve a conside
 
 === Función de valor <sec-funcion-valor>
 
-El valor de una coalición depende del foco al que se envía, porque los requisitos y las ubicaciones cambian de un foco a otro: en el ejemplo, ${u_1, u_2}$ resuelve el incendio pero es inútil ante el derrumbe. Por eso el elemento básico del modelo es el valor de asignar $C$ a $t$:
+Como el valor de una coalición depende del foco al que se envía, el elemento básico del modelo es el valor de asignar $C$ a $t$:
 
 $ v^r (C, t) = cases(w_t & "si" F^r (C, t), 0 & "en otro caso.") $ <eq-valor>
 
@@ -167,7 +165,7 @@ Es importante definir el juego interno de esta forma. Si los subgrupos solo se v
 
 *Ejemplo.* Supongamos que, además, hay un foco $t_3$ de búsqueda bajo escombros junto a $u_4$ y $u_5$, que requiere $(0, 0, 1, 1, 0)$ y vale 7. La solución óptima sigue enviando ${u_3, u_4, u_5}$ al derrumbe $t_2$ (valor 8), pero ahora ${u_4, u_5}$ tiene una alternativa de valor 7. El reparto igualitario da $8\/3$ a cada uno, de modo que ${u_4, u_5}$ recibe 5,33 $< 7$ y tiene incentivo para desviarse. El valor de Shapley del juego interno da $x = (1\/3, 23\/6, 23\/6)$, de modo que ${u_4, u_5}$ recibe 7,67 $>= 7$ y el reparto es estable. En cambio, si $t_3$ valiese 9, esa misma coalición tendría un reparto de Shapley con $x_(u_3) = -1\/3$.
 
-=== Medida de la estabilidad
+=== Medida de la estabilidad <sec-estabilidad>
 
 Comprobar la @eq-core exige en principio recorrer los $2^n$ subconjuntos de agentes, pero en este modelo basta con mucho menos.
 
