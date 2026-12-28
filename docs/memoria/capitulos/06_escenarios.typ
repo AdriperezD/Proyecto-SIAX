@@ -2,7 +2,7 @@
 
 = Escenarios experimentales <cap-escenarios>
 
-Este capítulo define los experimentos con los que se evalúa el sistema: el equipo y las versiones utilizadas y, para cada escenario, qué se quiere comprobar, qué se varía y qué se mide. Los comandos para repetirlos están en el Anexo C.
+Este capítulo define los experimentos con los que se evalúa el sistema. Los comandos para repetirlos están en el Anexo C.
 
 == Configuración
 
@@ -12,21 +12,27 @@ Todas las medidas de tiempo se han tomado en un mismo portátil, con procesador 
 
 === Software y versiones
 
-#figure(
-  table(
-    columns: (1fr, 1fr),
-    table.header[Componente][Versión],
-    [Sistema operativo], [Omarchy (Arch Linux), núcleo Linux 7.3.11],
-    [Java], [OpenJDK 21.0.13.1],
-    [Gradle (_wrapper_)], [9.7.1],
-    [JaCaMo], [1.3.1],
-    [Jason], [3.3.2],
-    [CArtAgO], [3.1],
-    [Moise], [1.1],
-    [NPL], [0.6.1],
-  ),
-  caption: [Versiones del software utilizado.],
-) <tab-versiones>
+Omarchy (Arch Linux) con núcleo Linux 7.3.11, OpenJDK 21.0.13.1, Gradle 9.7.1 (_wrapper_) y JaCaMo 1.3.1, que incluye Jason 3.3.2, CArtAgO 3.1, Moise 1.1 y NPL 0.6.1.
+
+=== Variables <sec-variables>
+
+Los escenarios varían el número de unidades y de focos, la estrategia, el criterio de reparto y tres condiciones. Los datos se generan con los rangos de la @tab-generacion, de forma que las ejecuciones con la misma semilla se puedan comparar por pares:
+
+- *Número de focos:* es el total de la simulación. El número de rondas, en cambio, es un resultado, porque depende de cuándo se liberan las unidades.
+- *Heterogeneidad:* las unidades son polivalentes (varios roles posibles) o especializadas (uno solo). Las especializadas son las mismas que las polivalentes, con igual posición, velocidad y especialidad principal, pero con capacidad 0 en el resto.
+- *Holgura:* factor, 1 por defecto, que multiplica el margen entre la aparición de cada foco y su plazo. El resultado se redondea a un entero de al menos 1. Solo cambian los plazos.
+- *Tasa de fallo:* probabilidad de que una unidad se averíe en cada viaje. El primer viaje de una unidad tiene la misma suerte con todas las estrategias, y quien se avería con una tasa también lo hace con cualquiera mayor. Ninguna estrategia añade miembros de reserva, así que se mide la capacidad de formar otra coalición con las unidades y el plazo que quedan.
+
+=== Métricas <sec-metricas>
+
+Las métricas de estabilidad, la equidad y el error del valor de Shapley aproximado se definen en la @sec-estabilidad. De las demás, cuatro necesitan una definición precisa:
+
+- *Ratio respecto al óptimo.* Es el valor de los focos asignados en una ronda dividido entre el máximo que se podía asignar con sus unidades libres y sus focos pendientes. Cuentan los focos asignados aunque después se averíe una unidad, porque se evalúa la decisión y no la suerte posterior. Se excluyen las rondas en las que ningún foco era atendible. El máximo se obtiene con una búsqueda exacta con poda que no es una de las estrategias comparadas; si supera un número fijo de estados, la ronda queda sin óptimo y se cuenta aparte.
+- *Tiempo hasta la primera solución.* Es el tiempo de búsqueda, sin la enumeración de coaliciones, hasta que la estrategia dispone de una solución completa que podría devolver si se interrumpiera. No dice nada de su calidad. En la voraz y la aleatoria, que construyen una única solución, coincide con el tiempo total.
+- *Memoria.* Son los bytes que reserva el hilo que ejecuta la búsqueda, también sin la enumeración. Incluye lo que se libera antes de terminar, por lo que es una cota superior de la memoria ocupada a la vez. A cambio, no depende del recolector de basura de Java ni de los demás agentes. De cada ejecución se guarda la búsqueda que más reserva. En Contract Net es la de un solo iniciador.
+- *Tamaño de los mensajes.* Son los bytes del contenido, sin la performativa, el emisor ni el receptor.
+
+#pendiente[Perfil _anytime_ (calidad frente a tiempo): no se registra todavía, porque depende de la implementación de IP.]
 
 === Análisis estadístico <sec-analisis-estadistico>
 
@@ -42,23 +48,25 @@ Todos estos cálculos y las figuras se obtienen de los CSV con `experimentos/ana
 
 Este escenario compara la calidad y el coste de las estrategias, y es el que debe contrastar H1 y H2. Con las cuatro estrategias disponibles se comprueban tres expectativas del diseño (@tab-tecnicas): que la exhaustiva deja de ser viable al crecer la instancia, que la voraz se acerca al óptimo con un coste mucho menor y que Contract Net prescinde del centro a cambio de más mensajes.
 
-#pendiente[Contraste de H1 y H2. Faltan IDP e IP _anytime_, que hay que añadir a este escenario con las mismas semillas.]
+H1 se contrasta con los tiempos y la memoria de IDP frente a los de la exhaustiva con 8, 15 y 25 unidades; con 25, solo en las semillas en las que la exhaustiva termina. H2, con el instante en que el perfil _anytime_ supera el 90 % del óptimo.
+
+#pendiente[Faltan IDP e IP _anytime_, que hay que añadir a este escenario con las mismas semillas.]
 
 === Variables
 
 - *Estrategia* (variable que se compara): exhaustiva, voraz, Contract Net y aleatoria.
-- *Número de unidades*: 8, 15 y 25. La exhaustiva se ejecuta con 8 y con 15. Con 25 se ejecuta solo con 15 focos. Con 15 y con 25 tiene un límite de 120 segundos por ejecución, incluido el arranque, para medir en cuántas termina.
+- *Número de unidades*: 8, 15 y 25. La exhaustiva se ejecuta con 8 y con 15. Con 25 su tiempo se dispara en muchas rondas, por lo que se ejecuta solo con 15 focos. Con 15 y con 25 tiene un límite de 120 segundos por ejecución, incluido el arranque, para medir en cuántas termina.
 - *Número de focos*: 5, 15 y 30.
 - *Valores fijos*: unidades polivalentes, reparto igualitario, holgura 1 y ninguna avería.
-- *Repeticiones*: 20 semillas por configuración, de la 1 a la 20.
+- *Repeticiones*: semillas de la 1 a la 20.
 
-Los tiempos y la memoria se miden aparte, con 15 focos y una sola ejecución a la vez, para que las ejecuciones no compitan por el procesador: con 8 unidades y las cuatro estrategias, y con 25 unidades, en ambos casos con las mismas 20 semillas. La exhaustiva con 15 unidades también se ejecuta así. Los tiempos y la memoria se resumen con la mediana y el máximo, porque unas pocas ejecuciones concentran la mayor parte y la media no representa a ninguna.
+Los tiempos y la memoria se miden aparte, con 15 focos y una sola ejecución a la vez, para que las ejecuciones no compitan por el procesador: con 8 unidades y las cuatro estrategias, y con 25 unidades. La exhaustiva con 15 unidades también se ejecuta así. Se resumen con la mediana y el máximo, porque unas pocas ejecuciones concentran la mayor parte y la media no representa a ninguna.
 
 Las ejecuciones que superan el límite no tienen métricas. Como suelen ser las de los escenarios más difíciles, la media de las que terminan no es comparable con la de las demás estrategias. Por eso se indica cuántas han terminado, y las comparaciones usan solo las semillas que ambas estrategias han completado.
 
 === Métricas
 
-Porcentaje del valor total de los focos que se consigue, porcentaje de focos resueltos en plazo, ratio respecto al óptimo de cada ronda, tiempo de enumeración y de búsqueda, tiempo hasta la primera solución, memoria de la búsqueda, y número y tamaño de los mensajes. Se definen en el Capítulo IV.
+Porcentaje del valor total que se consigue, porcentaje de focos resueltos en plazo y las cuatro métricas de la @sec-metricas, además del tiempo de enumeración y de búsqueda y del número de mensajes.
 
 == Escenario 2: condiciones adversas <sec-escenario-adversas>
 
@@ -74,7 +82,7 @@ Se parte de una configuración base de 8 unidades polivalentes, 15 focos, holgur
 - *Probabilidad de avería en cada viaje*: 0,1 y 0,3.
 - *Heterogeneidad*: unidades especializadas.
 
-Se comparan las cuatro estrategias con las mismas 20 semillas. Cambiar un factor no altera los demás datos del escenario, por lo que cada ejecución se puede comparar con la de su misma semilla en la configuración base.
+Se comparan las cuatro estrategias con las mismas 20 semillas.
 
 === Métricas
 
@@ -84,19 +92,19 @@ Porcentaje del valor total que se consigue, porcentaje de focos resueltos en pla
 
 === Hipótesis
 
-Este escenario contrasta H3: el reparto según el valor de Shapley pertenece al núcleo con más frecuencia que el igualitario y reduce el número de unidades con incentivo para desviarse.
+Este escenario contrasta H3, es decir, si el valor de Shapley es más estable que el reparto igualitario.
 
 === Variables
 
 - *Criterio de reparto* (variable que se compara): igualitario, proporcional y Shapley exacto.
 - *Heterogeneidad*: unidades polivalentes y especializadas.
-- *Valores fijos*: 8 unidades, 15 focos, estrategia exhaustiva y ninguna avería. Se usa la estrategia exhaustiva porque un reparto solo puede estar en el núcleo si la estructura de coaliciones es óptima. Así, la inestabilidad no se debe a haber formado coaliciones peores.
+- *Valores fijos*: 8 unidades, 15 focos, estrategia exhaustiva y ninguna avería. Se usa la estrategia exhaustiva porque un reparto solo puede estar en el núcleo si la estructura de coaliciones es óptima. Así, la inestabilidad no se debe a haber formado coaliciones peores. Tampoco hay averías, porque los miembros de una coalición que falla no cobran y eso provocaría una inestabilidad ajena al criterio.
 - *Repeticiones*: 30 semillas por configuración, 180 ejecuciones en total.
 
-El criterio de reparto no influye en qué coaliciones se forman. Por eso, con la misma semilla, los tres criterios se aplican exactamente a las mismas coaliciones y se pueden comparar por pares. El Anexo C repite el experimento con 15 unidades y la estrategia voraz, y mide aparte el error del valor de Shapley aproximado.
+El criterio de reparto no influye en qué coaliciones se forman, así que, con la misma semilla, los tres se aplican a las mismas. El Anexo C repite el experimento con 15 unidades y la estrategia voraz, y mide aparte el error del valor de Shapley aproximado.
 
 === Métricas
 
-Se usan las definidas en el Capítulo II: rondas cuyo reparto está en el núcleo, rondas en las que existe algún reparto estable, unidades con incentivo para desviarse, incentivo máximo, estabilidad interna e índice de Gini. Solo cuentan las rondas con algún foco resuelto, porque en las demás no hay nada que repartir.
+Se usan las cinco de la @sec-estabilidad y el índice de Gini. Solo cuentan las rondas con algún foco resuelto, porque en las demás no hay nada que repartir. La pertenencia al núcleo se da también respecto a las rondas en las que existe algún reparto estable, porque en las demás ningún criterio puede lograrla.
 
-La estabilidad interna no formaba parte del diseño inicial. Se añadió después de ver que las primeras mediciones no apoyaban H3, para averiguar la causa. Sirve, por tanto, para explicar el resultado, no para contrastar la hipótesis.
+La estabilidad interna se añadió después de ver que las primeras mediciones no apoyaban H3. Sirve para explicar el resultado, no para contrastar la hipótesis.

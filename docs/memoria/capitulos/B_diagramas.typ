@@ -38,7 +38,35 @@ Por último, la @fig-uml-estados representa el ciclo de vida de un foco, que ges
 
 == Diagramas INGENIAS
 
-Las cinco vistas del sistema están en el Capítulo IV: organización (@fig-organizacion), agentes (@fig-agentes), entorno (@fig-entorno), objetivos y tareas (@fig-objetivos) e interacciones (@fig-interacciones). Aquí se detallan dos de ellas.
+La vista de organización está en el Capítulo IV (@fig-organizacion). Aquí se recogen las otras cuatro y se detallan dos de ellas.
+
+#figure(
+  image("../figuras/ingenias_agentes.png", width: 100%),
+  caption: [Vista de agentes: objetivos, roles, estado mental y tareas de cada tipo de agente.],
+) <fig-agentes>
+
+En la @fig-agentes, cada unidad persigue resolver los focos que se le asignan y es responsable de desplazarse, atender el foco y, en la variante descentralizada, negociar la coalición. El coordinador persigue maximizar $V(CS)$ y es responsable de ejecutar el CSG, crear los grupos y solicitar el reparto.
+
+#figure(
+  image("../figuras/ingenias_entorno.svg", width: 86%),
+  caption: [Vista de entorno: artefactos percibidos y utilizados por cada agente.],
+) <fig-entorno>
+
+En la @fig-entorno, todos los agentes perciben la zona y los focos. El coordinador, o el iniciador en la variante descentralizada, reserva cada tarea para su coalición con `asignar`. Las unidades usan `atender` sobre la tarea. La calculadora la usa el coordinador en la variante centralizada; en la descentralizada, una de las unidades libres registra en ella la situación de la ronda y `lanzador` solicita el reparto. El recolector lo usan todos los agentes.
+
+#figure(
+  image("../figuras/ingenias_objetivos.svg", width: 80%),
+  caption: [Vista de objetivos y tareas: descomposición del objetivo global y tareas que satisfacen cada subobjetivo.],
+) <fig-objetivos>
+
+La @fig-objetivos descompone el objetivo global, maximizar $V(CS)$, en resolver cada foco y repartir su valor de forma estable. Resolver un foco requiere formar la coalición, cubrir los requisitos y llegar a tiempo, lo que corresponde a las condiciones (1) y (2) de factibilidad. Repartir de forma estable corresponde a que la imputación pertenezca al núcleo.
+
+#figure(
+  image("../figuras/ingenias_interacciones.svg", width: 82%),
+  caption: [Vista de interacciones: iniciador y colaboradores de cada protocolo de formación.],
+) <fig-interacciones>
+
+La @fig-interacciones recoge las dos interacciones de formación. En la centralizada, el coordinador dirige la formación y los especialistas colaboran, aunque el primer mensaje lo envía cada unidad libre para comunicar que lo está (@fig-ingenias-formacion). En la descentralizada inicia la unidad libre más cercana al foco que aporta alguna capacidad requerida, y participan las demás unidades libres. El líder se decide después, entre los miembros de la coalición formada.
 
 La @fig-ingenias-tareas amplía la vista de objetivos y tareas con el flujo de una ronda en la variante centralizada: qué consume y produce cada tarea, qué agente es responsable y qué artefacto usa. En la descentralizada, `negociar_coalicion` sustituye a las dos primeras tareas y es responsabilidad de las unidades, mientras que del reparto se encarga `lanzador`. Se omite el `Recolector`, que usan todos los agentes.
 
