@@ -10,7 +10,9 @@ La memoria se actualiza de una vez al final del proyecto. Aquí se anota cada di
 - [x] **Existencia de un reparto estable** (_Medida de la estabilidad_). Añadir la métrica y cómo se calcula: el núcleo de una solución de valor `V` no está vacío si y solo si el mínimo pago total que satisface a todas las coaliciones minimales es `V`.
 - [x] **Índice de Gini** (_Medida de la estabilidad_). Precisar que se calcula dentro de cada coalición y que se excluyen, contándolas aparte, las que tienen algún pago negativo.
 - [x] **Error de Shapley aproximado** (_Medida de la estabilidad_). Definirlo: media de `|x_i - phi_i|` entre los miembros de la coalición, dividida entre `w_t`.
-- [ ] **IDP e IP** (_Superaditividad_). Dice que siguen siendo válidos, pero suponen un valor fijo `v(C)` y aquí depende del foco, `v(C, t)`. Pendiente de la respuesta del profesor; puede afectar también a H1, H2 y los capítulos 3 y 4.
+- [ ] **IDP e IP** (_Superaditividad_). Dice que siguen siendo válidos, pero suponen un valor fijo `v(C)` y aquí depende del foco, `v(C, t)`. Implementado, a falta de que lo confirme el profesor: los focos son jugadores del juego, junto con las unidades, y solo vale más que 0 la unión de un foco con una de sus coaliciones minimales. Así `v(C)` es fijo, los algoritmos no se modifican y se alcanza el óptimo de la ronda. Consecuencias:
+  - **H1 y H2:** se pueden contrastar con 8 y 15 unidades. Faltan los experimentos.
+  - **25 unidades:** IDP e IP casi nunca son viables, porque su coste es exponencial en unidades más focos y se admiten 26 en total.
 
 ## Capítulo 4: diseño
 
@@ -61,9 +63,9 @@ Diseño de la evaluación:
 - [ ] **Ratio respecto al óptimo** (_Diseño de la evaluación_). Se mide por ronda: valor de los focos asignados entre el óptimo de esa ronda, aunque la coalición se disuelva después. Se excluyen las rondas con óptimo 0.
 - [ ] **Óptimo de referencia** (`tab-tecnicas` y número de unidades). La memoria dice que lo da la enumeración exhaustiva, pero no termina en un tiempo razonable en muchas rondas de 25 unidades. Lo calcula `Optimo`, una búsqueda exacta con poda que solo devuelve el valor y no es una estrategia. Los tests comprueban que coincide con la exhaustiva. Si supera un número fijo de estados, la ronda se cuenta en `rondas_sin_optimo`.
 - [ ] **Tamaño de los mensajes** (métricas). Añadirlo: bytes del contenido del mensaje, sin performativa, emisor ni receptor.
-- [ ] **Tiempo hasta la primera solución** (métricas). Definirlo: tiempo de búsqueda, sin la enumeración, hasta tener una solución completa que se podría devolver. Solo la exhaustiva tiene alguna antes de terminar; en las demás coincide con el tiempo de búsqueda.
+- [ ] **Tiempo hasta la primera solución** (métricas). Definirlo: tiempo de búsqueda, sin la enumeración, hasta tener una solución completa que se podría devolver. Solo la exhaustiva e IP tienen alguna antes de terminar; en las demás coincide con el tiempo de búsqueda.
 - [ ] **Memoria** (métricas). Definirla: bytes que reserva el hilo durante la búsqueda, sin la enumeración. Es una cota superior de la memoria ocupada a la vez, porque incluye lo que se libera antes de terminar. De cada ejecución se guarda el máximo entre sus búsquedas. En Contract Net es la de un solo iniciador, no la suma.
-- [ ] **Perfil _anytime_** (métricas). Sin implementar: depende de IP.
+- [ ] **Perfil _anytime_** (métricas). Implementado. `formar` devuelve una lista de `solucion(Ms, Valor, Cota)` y `exportar` la escribe en `perfiles/<nombre>.csv`. H2 se obtiene de ese fichero: en IP, el último valor de cada formación es el óptimo de la ronda. Falta precisar si el 5 % se mide en cada ronda o sobre el tiempo total de la ejecución, porque una sola ronda muy larga domina el total.
 - [ ] `CalculadoraShapley` (`tab-artefactos`): añadir `calcularOptimo(r)`, que usa `lanzador` al final de la ejecución para no interferir en los tiempos medidos.
 
 - [ ] **CSV por evento** (`tab-artefactos`). Lo exige el anexo A.3 del enunciado. `registrar(evento, tau)` recibe también el instante, y `exportar(fichero)` escribe, además de los totales, `eventos/<nombre>.csv`, con una fila por evento y métrica. `ZonaCatastrofe` publica `cierre(t, tau)`, el instante en que se cierra cada foco (su plazo, si caduca).
@@ -74,9 +76,10 @@ Redactado según el código. Quedan huecos marcados con `#pendiente` en el propi
 
 - [x] Organización en Moise.
 - [x] Averías de unidades.
-- [ ] IDP e IP _anytime_, según lo que responda el profesor.
+- [ ] IDP e IP _anytime_ (`Idp`, `IpAnytime` y `JuegoConjunto`). Desempatan como la exhaustiva, restando a cada valor una cantidad que en total no llega a 1, así que exigen valores `w_t` enteros. IP recibe además como cota global la suma del valor máximo de cada foco.
 
-- [ ] La acción interna `formar` devuelve `computo(Enumeracion, PrimeraSolucion, Busqueda, Bytes)` en lugar de `tiempos(Enumeracion, Busqueda)`, y `EstrategiaCSG` tiene un segundo método que avisa de la primera solución. La medición por repeticiones también se aplica a la primera solución y a la memoria.
+- [ ] La acción interna `formar` devuelve `computo(Enumeracion, Perfil, Busqueda, Bytes)` en lugar de `tiempos(Enumeracion, Busqueda)`, y `EstrategiaCSG` tiene un segundo método que avisa de cada solución intermedia, no solo de la primera. La medición por repeticiones también se aplica al perfil y a la memoria.
+- [ ] **Empates completos.** Las estrategias exactas pueden elegir soluciones distintas con el mismo valor, unidades y suma de llegadas. Eso cambia las unidades libres en las rondas siguientes, así que su `valor_total` puede diferir aunque todas alcancen el óptimo en cada ronda.
 - [ ] Añadir `Optimo` y el registro del tamaño en el plan `enviar`. En `tab-generacion`, el margen de 5 a 20 instantes se multiplica por `holgura`.
 
 ## Anexo D: manual
