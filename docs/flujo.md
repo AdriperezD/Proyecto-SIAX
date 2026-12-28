@@ -8,6 +8,7 @@
 ./gradlew run -Pestrategia=contract_net -Psemilla=7 -Punidades=12 -Pfocos=4
 ./gradlew run -Pestrategia=contract_net -Psemilla=7 -Punidades=12 -Pfocos=4 -Preparto=shapley
 ./gradlew run -Pestrategia=voraz        -Psemilla=7 -Pfocos=5 -Pfallos=0.3   # con averías
+./gradlew run -Pestrategia=voraz        -Psemilla=7 -Pfocos=5 -Pholgura=0.5  # con plazos más ajustados
 ```
 
 La variante se deduce de la estrategia introducida en los parámetros. Una estrategia desconocida, o reconocida pero sin implementar (`-Pestrategia=idp`), detiene el SMA con un error.
@@ -19,7 +20,7 @@ La variante se deduce de la estrategia introducida en los parámetros. Una estra
                         │
 main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, variante, semilla, reparto...
                 └─► agente lanzador
-                        │ crea ZonaCatastrofe(semilla, fallos), Recolector y CalculadoraShapley(semilla)
+                        │ crea ZonaCatastrofe(semilla, fallos, holgura), Recolector y CalculadoraShapley(semilla)
                         │ crea agentes SEGÚN LA VARIANTE:
                         │   centralizada    → coordinador + unidades con unidad_centralizada.asl
                         │   descentralizada →               unidades con unidad_descentralizada.asl
@@ -70,5 +71,5 @@ main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, var
                         └──► registrar(estabilidad(...)) y registrar(ronda_cerrada) en Recolector
                         ▼
        sin focos activos ni por aparecer, con todas las rondas cerradas y las coaliciones disueltas ──► lanzador: registrar los focos cerrados y exportar(fichero) en Recolector
-                                        → resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>_p<fallos>.csv → .stopMAS
+                                        → resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>_p<fallos>_h<holgura>.csv → .stopMAS
 ```

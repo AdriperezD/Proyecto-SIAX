@@ -57,6 +57,8 @@ Diseño de la evaluación:
 - [x] Tasa de fallo de unidades: probabilidad de que una unidad se averíe en cada viaje. La avería es permanente y su instante es uniforme entre la salida y la llegada. El sorteo depende de la semilla, la unidad y el número de viaje.
 - [x] Como las coaliciones son minimales, perder a cualquier miembro impide siempre resolver el foco en ese intento. Ninguna estrategia añade miembros de reserva, así que la robustez depende de que quede plazo y unidades para formar otra coalición.
 
+- [ ] **Holgura de los plazos** (_Diseño de la evaluación_). Concretar la presión temporal: es un factor (`holgura`, por defecto 1) que multiplica el margen sorteado entre 5 y 20 instantes, redondeado a un entero de al menos 1. Con la misma semilla solo cambian los plazos.
+
 ## Capítulo 5: implementación
 
 Redactado según el código. Quedan huecos marcados con `#pendiente` en el propio capítulo y en el anexo D (estrategias IDP e IP). Al completarlos todos hay que retirar también la función `pendiente` de `plantilla.typ`:
@@ -64,6 +66,12 @@ Redactado según el código. Quedan huecos marcados con `#pendiente` en el propi
 - [x] Organización en Moise.
 - [x] Averías de unidades.
 - [ ] IDP e IP _anytime_, según lo que responda el profesor.
+
+- [ ] En `tab-generacion`, el margen de 5 a 20 instantes se multiplica por `holgura`.
+
+## Anexo D: manual
+
+- [ ] Añadir el parámetro `holgura` y el sufijo `_h<holgura>` del nombre del CSV.
 
 ## Capítulos 7 y 8: resultados y discusión
 

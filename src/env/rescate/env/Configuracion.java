@@ -35,7 +35,7 @@ public class Configuracion extends Artifact {
 
     /** Configuración validada de una ejecución. */
     public record Parametros(String estrategia, String variante, String reparto, int permutaciones,
-            String heterogeneidad, int semilla, int unidades, int focos, double fallos) {}
+            String heterogeneidad, int semilla, int unidades, int focos, double fallos, double holgura) {}
 
     void init() {
         try {
@@ -49,6 +49,7 @@ public class Configuracion extends Artifact {
             defineObsProperty("unidades", p.unidades());
             defineObsProperty("focos", p.focos());
             defineObsProperty("fallos", p.fallos());
+            defineObsProperty("holgura", p.holgura());
         } catch (IllegalArgumentException e) {
             defineObsProperty("error_config", e.getMessage());
         }
@@ -73,9 +74,16 @@ public class Configuracion extends Artifact {
         int semilla = leerEntero(propiedades, "semilla", 1, Integer.MIN_VALUE);
         int unidades = leerEntero(propiedades, "unidades", 8, 1);
         int focos = leerEntero(propiedades, "focos", 3, 1);
-        double fallos = leerProbabilidad(propiedades, "fallos");
+        double fallos = leerNumero(propiedades, "fallos", "0");
+        if (!(fallos >= 0 && fallos <= 1)) {
+            throw new IllegalArgumentException("fallos debe estar entre 0 y 1: " + fallos);
+        }
+        double holgura = leerNumero(propiedades, "holgura", "1");
+        if (!(holgura > 0 && Double.isFinite(holgura))) {
+            throw new IllegalArgumentException("holgura debe ser un número mayor que 0: " + holgura);
+        }
         return new Parametros(estrategia, variante, reparto, permutaciones, heterogeneidad, semilla, unidades, focos,
-                fallos);
+                fallos, holgura);
     }
 
     /** Lee una de las opciones {@code validas}; la primera es el valor por defecto. */
@@ -87,19 +95,13 @@ public class Configuracion extends Artifact {
         return valor;
     }
 
-    /** Lee un número entre 0 y 1; por defecto, 0. */
-    private static double leerProbabilidad(Properties propiedades, String nombre) {
-        String texto = propiedades.getProperty("rescate." + nombre, "0");
-        double valor;
+    private static double leerNumero(Properties propiedades, String nombre, String porDefecto) {
+        String texto = propiedades.getProperty("rescate." + nombre, porDefecto);
         try {
-            valor = Double.parseDouble(texto.trim());
+            return Double.parseDouble(texto.trim());
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(nombre + " no es un número: " + texto);
         }
-        if (!(valor >= 0 && valor <= 1)) {
-            throw new IllegalArgumentException(nombre + " debe estar entre 0 y 1: " + texto);
-        }
-        return valor;
     }
 
     private static int leerEntero(Properties propiedades, String nombre, int porDefecto, int minimo) {

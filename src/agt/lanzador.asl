@@ -18,14 +18,14 @@
        .stopMAS(0, 1).
 
 +!leer_configuracion
-    :  variante(V) & estrategia(E) & reparto(R) & permutaciones(M) & heterogeneidad(H) & semilla(S) & unidades(U) & focos(F) & fallos(P)
-    <- .print("Variante: ", V, ", estrategia: ", E, ", reparto: ", R, ", heterogeneidad: ", H, ", semilla: ", S, ", unidades: ", U, ", focos: ", F, ", fallos: ", P);
-       makeArtifact(recolector, "rescate.env.Recolector", [E, R, M, H, S, U, F, P], Recolector);
+    :  variante(V) & estrategia(E) & reparto(R) & permutaciones(M) & heterogeneidad(H) & semilla(S) & unidades(U) & focos(F) & fallos(P) & holgura(G)
+    <- .print("Variante: ", V, ", estrategia: ", E, ", reparto: ", R, ", heterogeneidad: ", H, ", semilla: ", S, ", unidades: ", U, ", focos: ", F, ", fallos: ", P, ", holgura: ", G);
+       makeArtifact(recolector, "rescate.env.Recolector", [E, R, M, H, S, U, F, P, G], Recolector);
        focus(Recolector);
        makeArtifact(calculadora, "rescate.env.CalculadoraShapley", [S], _);
        makeArtifact(organizacion, "ora4mas.nopl.OrgBoard", ["src/org/rescate.xml"], Organizacion);
        focus(Organizacion);
-       makeArtifact(zona_catastrofe, "rescate.env.ZonaCatastrofe", [S, U, H, P], Zona);
+       makeArtifact(zona_catastrofe, "rescate.env.ZonaCatastrofe", [S, U, H, P, G], Zona);
        focus(Zona);
        programarFocos(F);
        !crear_agentes(V).
@@ -91,7 +91,8 @@
        ?semilla(S);
        ?unidades(U);
        ?fallos(P);
-       .concat("resultados/", Estrategia, "_", R, "_", H, "_s", S, "_u", U, "_f", F, "_m", M, "_p", P, ".csv", Fichero);
+       ?holgura(Holgura);
+       .concat("resultados/", Estrategia, "_", R, "_", H, "_s", S, "_u", U, "_f", F, "_m", M, "_p", P, "_h", Holgura, ".csv", Fichero);
        exportar(Fichero);
        .print("Métricas exportadas a ", Fichero);
        .stopMAS.

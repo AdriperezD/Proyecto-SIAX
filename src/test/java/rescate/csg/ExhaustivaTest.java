@@ -86,7 +86,7 @@ class ExhaustivaTest {
         int conValor = 0;
         for (int s = 0; s < SEMILLAS; s++) {
             List<Unidad> libres = ZonaCatastrofe.crearUnidades(5, s, false);
-            List<Foco> focos = ZonaCatastrofe.crearFocos(3, 1, 0, new Random(~(long) s));
+            List<Foco> focos = ZonaCatastrofe.crearFocos(3, 1, 0, 1, new Random(~(long) s));
             Map<Foco, List<Coalicion>> minimales = minimales(libres, focos);
             Map<Foco, Coalicion> asignacion = new Exhaustiva().formar(minimales);
 

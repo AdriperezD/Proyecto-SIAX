@@ -21,7 +21,7 @@ public class Recolector extends Artifact {
     private final Map<String, Object> configuracion = new LinkedHashMap<>();
 
     void init(String estrategia, String reparto, int permutaciones, String heterogeneidad, int semilla, int unidades, int focos,
-            double fallos) {
+            double fallos, double holgura) {
         configuracion.put("estrategia", estrategia);
         configuracion.put("reparto", reparto);
         configuracion.put("permutaciones", permutaciones);
@@ -30,6 +30,7 @@ public class Recolector extends Artifact {
         configuracion.put("unidades", unidades);
         configuracion.put("focos", focos);
         configuracion.put("fallos", fallos);
+        configuracion.put("holgura", holgura);
         metricas.valores().forEach(this::defineObsProperty);
     }
 

@@ -70,7 +70,10 @@ public class ZonaCatastrofe extends Artifact {
     public static final int REQUISITO_MINIMO = 1;
     public static final int REQUISITO_MAXIMO = 3;
 
-    /** Rango [mínimo, máximo] de la holgura entre la aparición de un foco y su plazo dl_t. */
+    /**
+     * Rango [mínimo, máximo] de la holgura entre la aparición de un foco y su plazo dl_t, antes de multiplicarla por el
+     * factor de holgura de la ejecución.
+     */
     public static final int HOLGURA_MINIMA = 5;
     public static final int HOLGURA_MAXIMA = 20;
 
@@ -117,6 +120,7 @@ public class ZonaCatastrofe extends Artifact {
     private int focosGenerados;
     private long semilla;
     private double fallos;
+    private double holgura;
     /** Si ya se ha abierto una ronda en el instante actual. */
     private boolean rondaAbierta;
     /** Si alguna unidad se ha liberado desde la última vez que se decidió si abrir una ronda. */
@@ -130,10 +134,12 @@ public class ZonaCatastrofe extends Artifact {
      *
      * @param heterogeneidad {@code especializadas} o {@code polivalentes}
      * @param fallos probabilidad de que una unidad se averíe en cada viaje
+     * @param holgura factor por el que se multiplica la holgura de los plazos ({@link #crearFocos})
      */
-    void init(int semilla, int unidades, String heterogeneidad, double fallos) {
+    void init(int semilla, int unidades, String heterogeneidad, double fallos, double holgura) {
         numeroUnidades = unidades;
         this.fallos = fallos;
+        this.holgura = holgura;
         this.semilla = semilla;
         // Los focos usan su propia secuencia para no depender del número de unidades. Se niega la
         // semilla porque con la misma secuencia focos y unidades estarían correlacionados.
@@ -162,7 +168,7 @@ public class ZonaCatastrofe extends Artifact {
      * con el id del foco como nombre, y publica {@code foco_activo(Id)}.
      */
     private void generarFocos(int n) throws OperationException {
-        for (Foco f : crearFocos(n, focosGenerados + 1, instante(), azarFocos)) {
+        for (Foco f : crearFocos(n, focosGenerados + 1, instante(), holgura, azarFocos)) {
             Object[] req = new Object[Especialidad.K];
             for (Especialidad e : Especialidad.values()) {
                 req[e.ordinal()] = f.requisito(e);
@@ -437,9 +443,10 @@ public class ZonaCatastrofe extends Artifact {
      * Genera {@code n} focos (eq-foco) que aparecen en {@code tau}, con ids consecutivos a partir de
      * {@code t<primero>}. Cada uno requiere entre REQUERIDAS_MINIMAS y REQUERIDAS_MAXIMAS especialidades
      * distintas; el requisito de cada una, la ubicación, la holgura del plazo y el valor son enteros
-     * uniformes en sus rangos. No se garantiza que exista una coalición factible para cada foco.
+     * uniformes en sus rangos. Después la holgura se multiplica por el factor {@code holgura} y se redondea a un
+     * entero de al menos 1: con la misma semilla, cambiar el factor solo cambia los plazos. No se garantiza que exista una coalición factible para cada foco.
      */
-    public static List<Foco> crearFocos(int n, int primero, double tau, Random azar) {
+    public static List<Foco> crearFocos(int n, int primero, double tau, double holgura, Random azar) {
         if (n < 1) {
             throw new IllegalArgumentException("n debe ser >= 1: " + n);
         }
@@ -453,7 +460,7 @@ public class ZonaCatastrofe extends Artifact {
                 req[e.ordinal()] = azar.nextInt(REQUISITO_MINIMO, REQUISITO_MAXIMO + 1);
             }
             Posicion loc = new Posicion(azar.nextInt(LADO), azar.nextInt(LADO));
-            double dl = tau + azar.nextInt(HOLGURA_MINIMA, HOLGURA_MAXIMA + 1);
+            double dl = tau + Math.max(1, Math.round(holgura * azar.nextInt(HOLGURA_MINIMA, HOLGURA_MAXIMA + 1)));
             double w = azar.nextInt(VALOR_MINIMO, VALOR_MAXIMO + 1);
             focos.add(new Foco("t" + (primero + i), req, loc, dl, w));
         }

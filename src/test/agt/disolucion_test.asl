@@ -11,7 +11,7 @@
        joinWorkspace(disolucion, _);
        makeArtifact(organizacion, "ora4mas.nopl.OrgBoard", ["src/org/rescate.xml"], Org);
        focus(Org);
-       makeArtifact(recolector, "rescate.env.Recolector", [voraz, igualitario, 1000, polivalentes, 1, 8, 3, 0], R);
+       makeArtifact(recolector, "rescate.env.Recolector", [voraz, igualitario, 1000, polivalentes, 1, 8, 3, 0, 1], R);
        focus(R);
        // Foco resuelto: no se incumple nada.
        !formar(t1);

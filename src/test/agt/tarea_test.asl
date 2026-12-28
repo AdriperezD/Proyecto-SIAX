@@ -59,7 +59,7 @@
 // Cada test usa su propia zona, porque se ejecutan a la vez en el mismo workspace.
 +!crear_tarea(Id, Req, T)
     <- .concat("zona_", Id, NombreZona);
-       makeArtifact(NombreZona, "rescate.env.ZonaCatastrofe", [1, 3, polivalentes, 0], Zona);
+       makeArtifact(NombreZona, "rescate.env.ZonaCatastrofe", [1, 3, polivalentes, 0, 1], Zona);
        focus(Zona);
        ?unidad(u1, _, X, Y, _);
        makeArtifact(Id, "rescate.env.Tarea", [Id, Req, X, Y, 1000, 6.5, Zona], T);

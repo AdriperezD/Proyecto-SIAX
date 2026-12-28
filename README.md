@@ -25,10 +25,11 @@ Todos los parámetros son opcionales porque tienen un valor por defecto y se pas
 | `unidades` | Entero ≥ 1 | `8` | Número de unidades de rescate. |
 | `focos` | Entero ≥ 1 | `3` | Número total de focos de emergencia, que aparecen de forma escalonada. |
 | `fallos` | Número entre 0 y 1 | `0` | Probabilidad de que una unidad se averíe en cada viaje. |
+| `holgura` | Número > 0 | `1` | Factor que multiplica el margen entre la aparición de cada foco y su plazo, que se sortea entre 5 y 20 instantes. Con menos de 1 hay más presión temporal. |
 
 Las estrategias `idp` e `ip_anytime` también se reconocen, pero **aún no están implementadas**: la ejecución se detiene con un error.
 
-La ejecución termina sola cuando no queda ningún foco activo ni por aparecer. Las métricas se guardan en `resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>_p<fallos>.csv`; repetir una configuración sobrescribe su fichero. Las columnas `suma_*` acumulan un valor por reparto. Las medias se obtienen así:
+La ejecución termina sola cuando no queda ningún foco activo ni por aparecer. Las métricas se guardan en `resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>_p<fallos>_h<holgura>.csv`; repetir una configuración sobrescribe su fichero. Las columnas `suma_*` acumulan un valor por reparto. Las medias se obtienen así:
 
 - **Gini:** `suma_gini / (focos_resueltos - repartos_con_pago_negativo)`, porque el índice no está definido con pagos negativos.
 - **Estabilidad interna:** `repartos_en_nucleo_interno / focos_resueltos`, la proporción de repartos en los que ningún subgrupo de la coalición ganaría más por su cuenta.
@@ -64,6 +65,10 @@ Con `-Pfallos=0.1`, cada vez que una unidad sale hacia un foco tiene una probabi
 La coalición se disuelve en ese momento, porque es minimal y sin ese miembro no puede cubrir los requisitos. El foco vuelve a estar pendiente y los demás miembros se detienen donde están y quedan libres, de modo que se abre otra ronda si queda plazo. Cada avería cuenta como una obligación incumplida (`obligaciones_incumplidas`) de la unidad averiada; a sus compañeros no se les atribuye nada.
 
 El sorteo depende solo de la semilla, la unidad y el número de viaje, así que no cambia con el orden en que actúan los agentes.
+
+## Presión temporal
+
+`-Pholgura=0.5` reduce a la mitad el margen de todos los plazos y `-Pholgura=2` lo duplica. El resultado se redondea a instantes enteros, con un mínimo de 1. Con la misma semilla, cambiar la holgura solo cambia los plazos: los focos, sus requisitos y sus instantes de aparición son los mismos, de modo que las ejecuciones se pueden comparar por pares.
 
 ## Variantes
 

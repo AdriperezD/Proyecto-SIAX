@@ -12,6 +12,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import rescate.modelo.Especialidad;
 import rescate.modelo.Foco;
 import rescate.modelo.Unidad;
 
@@ -90,15 +91,15 @@ class ZonaCatastrofeTest {
 
     @Test
     void laMismaSemillaGeneraLosMismosFocos() {
-        assertEquals(ZonaCatastrofe.crearFocos(30, 1, 0, new Random(7)),
-                ZonaCatastrofe.crearFocos(30, 1, 0, new Random(7)));
-        assertNotEquals(ZonaCatastrofe.crearFocos(30, 1, 0, new Random(7)),
-                ZonaCatastrofe.crearFocos(30, 1, 0, new Random(8)));
+        assertEquals(ZonaCatastrofe.crearFocos(30, 1, 0, 1, new Random(7)),
+                ZonaCatastrofe.crearFocos(30, 1, 0, 1, new Random(7)));
+        assertNotEquals(ZonaCatastrofe.crearFocos(30, 1, 0, 1, new Random(7)),
+                ZonaCatastrofe.crearFocos(30, 1, 0, 1, new Random(8)));
     }
 
     @Test
     void losFocosRespetanLosRangosYNumeranDesdeElPrimero() {
-        List<Foco> focos = ZonaCatastrofe.crearFocos(100, 4, 50, new Random(3));
+        List<Foco> focos = ZonaCatastrofe.crearFocos(100, 4, 50, 1, new Random(3));
         assertEquals("t4", focos.get(0).id());
         assertEquals("t103", focos.get(99).id());
         for (Foco f : focos) {
@@ -109,6 +110,24 @@ class ZonaCatastrofeTest {
             assertTrue(f.loc().y() >= 0 && f.loc().y() < ZonaCatastrofe.LADO, f.toString());
             assertTrue(f.dl() >= 50 + ZonaCatastrofe.HOLGURA_MINIMA
                     && f.dl() <= 50 + ZonaCatastrofe.HOLGURA_MAXIMA, f.toString());
+        }
+    }
+
+    @Test
+    void laHolguraSoloCambiaLosPlazos() {
+        List<Foco> normales = ZonaCatastrofe.crearFocos(100, 1, 50, 1, new Random(3));
+        for (double holgura : new double[] {0.01, 0.5, 2}) {
+            List<Foco> focos = ZonaCatastrofe.crearFocos(100, 1, 50, holgura, new Random(3));
+            for (int i = 0; i < 100; i++) {
+                Foco normal = normales.get(i);
+                Foco f = focos.get(i);
+                assertEquals(50 + Math.max(1, Math.round(holgura * (normal.dl() - 50))), f.dl());
+                assertEquals(normal.loc(), f.loc());
+                assertEquals(normal.w(), f.w());
+                for (Especialidad e : Especialidad.values()) {
+                    assertEquals(normal.requisito(e), f.requisito(e));
+                }
+            }
         }
     }
 

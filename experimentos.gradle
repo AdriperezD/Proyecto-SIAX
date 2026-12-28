@@ -14,13 +14,15 @@ task experimentos(dependsOn: 'classes') {
     // Valores por defecto de una tanda pequeña, en el orden en que se combinan.
     def porDefecto = [estrategia    : 'voraz,aleatoria,contract_net', reparto: 'igualitario',
                       heterogeneidad: 'polivalentes', unidades: '8', focos: '5', semilla: '1-5',
-                      permutaciones : '1000', fallos: '0']
+                      permutaciones : '1000', fallos: '0', holgura: '1']
     def valores = porDefecto.collectEntries { nombre, texto ->
         [nombre, expandir((project.findProperty(nombre) ?: texto).toString())]
     }
     // Se escribe como lo hace Jason en el nombre del CSV: 0.10 es 0.1, y 0.0 es 0.
-    valores.fallos = valores.fallos.collect { it.toDouble() }
-            .collect { it == Math.rint(it) ? it.toLong().toString() : it.toString() }.unique()
+    ['fallos', 'holgura'].each { nombre ->
+        valores[nombre] = valores[nombre].collect { it.toDouble() }
+                .collect { it == Math.rint(it) ? it.toLong().toString() : it.toString() }.unique()
+    }
     // Con más de una ejecución a la vez, los tiempos de cómputo medidos dejan de ser comparables.
     def paralelo = (project.findProperty('paralelo') ?: '1').toInteger()
     def limite = (project.findProperty('limite') ?: '120').toInteger()
@@ -48,7 +50,7 @@ task experimentos(dependsOn: 'classes') {
         def clases = rutaClases.asPath
         def ejecutar = { c ->
             // Mismo nombre que el que da lanzador.asl al CSV de cada ejecución.
-            def nombre = "${c.estrategia}_${c.reparto}_${c.heterogeneidad}_s${c.semilla}_u${c.unidades}_f${c.focos}_m${c.permutaciones}_p${c.fallos}"
+            def nombre = "${c.estrategia}_${c.reparto}_${c.heterogeneidad}_s${c.semilla}_u${c.unidades}_f${c.focos}_m${c.permutaciones}_p${c.fallos}_h${c.holgura}"
             def registro = new File(registros, "${nombre}.txt")
             registros.mkdirs()
             def orden = [ejecutable] +

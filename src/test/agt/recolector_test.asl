@@ -47,5 +47,5 @@
 +suma_gini(_)[artifact_id(R)] : vigilado(R) <- +republicada(R).
 
 +!crear_recolector(Nombre, R)
-    <- makeArtifact(Nombre, "rescate.env.Recolector", [voraz, shapley, 1000, polivalentes, 7, 8, 3, 0], R);
+    <- makeArtifact(Nombre, "rescate.env.Recolector", [voraz, shapley, 1000, polivalentes, 7, 8, 3, 0, 1], R);
        focus(R).

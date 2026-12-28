@@ -29,7 +29,7 @@ class ConfiguracionTest {
 
     @Test
     void sinParametrosUsaLosValoresPorDefecto() {
-        assertEquals(new Configuracion.Parametros("voraz", "centralizada", "igualitario", 1000, "polivalentes", 1, 8, 3, 0),
+        assertEquals(new Configuracion.Parametros("voraz", "centralizada", "igualitario", 1000, "polivalentes", 1, 8, 3, 0, 1),
                 Configuracion.leer(propiedades()));
     }
 
@@ -68,6 +68,14 @@ class ConfiguracionTest {
         assertEquals(0.1, Configuracion.leer(propiedades("fallos", "0.1")).fallos());
         for (String noValido : new String[] {"-0.1", "1.1", "NaN", "diez"}) {
             assertThrows(IllegalArgumentException.class, () -> Configuracion.leer(propiedades("fallos", noValido)));
+        }
+    }
+
+    @Test
+    void holguraEsUnFactorPositivo() {
+        assertEquals(0.5, Configuracion.leer(propiedades("holgura", "0.5")).holgura());
+        for (String noValido : new String[] {"0", "-1", "NaN", "Infinity", "amplia"}) {
+            assertThrows(IllegalArgumentException.class, () -> Configuracion.leer(propiedades("holgura", noValido)));
         }
     }
 
