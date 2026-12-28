@@ -67,6 +67,4 @@ Redactado según el código. Quedan huecos marcados con `#pendiente` en el propi
 
 ## Capítulos 7 y 8: resultados y discusión
 
-- [ ] **H3 no se reescribe**; si los experimentos la refutan, se explica aquí. Mediciones preliminares, todas con `exhaustiva` y 8 unidades:
-  - Con varias rondas (8 semillas, 10 focos en total): con polivalentes existe algún reparto estable en 19 de 33 rondas, y tanto Shapley como el igualitario están en el núcleo en 11. Con especializadas, en 10 de 13, y ambos criterios en 3.
-  - Con todos los focos a la vez, como antes de añadir las rondas (200 semillas; 2, 5 y 15 focos): existe en el 10-15 % de las rondas con polivalentes y en el 66-88 % con especializadas. Ya no representa el sistema actual.
+- [x] **H3 no se reescribe**: los experimentos no la confirman y se explica en los capítulos 7 a 9 y el anexo C.

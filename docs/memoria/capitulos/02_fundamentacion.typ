@@ -183,7 +183,7 @@ Por tanto, la pertenencia al núcleo se verifica recorriendo únicamente las coa
   Una solución de valor $V^r$ tiene algún reparto en el núcleo si y solo si $P^r = V^r$. No puede ser $P^r < V^r$, porque las coaliciones formadas son disjuntas y cada una exige al menos su $w_t$. Si $P^r = V^r$, cada una recibe exactamente su $w_t$, y si $P^r > V^r$ no hay valor suficiente para satisfacer a todos los grupos.
 - *Estabilidad interna*: si el reparto de una coalición $C$ que atiende $t$ está en el núcleo de su juego interno, es decir, si ningún subgrupo propio ganaría más por su cuenta:
   $ sum_(i in S) x_i >= v^r (S) quad forall S subset C, S != emptyset. $ <eq-nucleo-interno>
-  Es una condición necesaria para pertenecer al núcleo, pero no suficiente, porque no considera los grupos que incluyen unidades de fuera de $C$. Al compararla con la pertenencia al núcleo se distingue la inestabilidad que nace dentro de la coalición de la que provoca la competencia externa. Como las coaliciones son pequeñas, se comprueban todos sus subgrupos.
+  Es una condición necesaria para pertenecer al núcleo, pero no suficiente, porque no considera los grupos que incluyen unidades de fuera de $C$ ni que la coalición entera prefiera otro foco. Al compararla con la pertenencia al núcleo se distingue la inestabilidad que nace dentro de la coalición de la que provoca la competencia externa. Como las coaliciones son pequeñas, se comprueban todos sus subgrupos.
 
 La equidad se mide con el *índice de Gini* de los pagos de cada coalición,
 
