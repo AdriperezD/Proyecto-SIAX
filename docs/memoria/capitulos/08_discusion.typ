@@ -10,8 +10,6 @@
 
 *Alcance del reparto por Shapley.* El valor de Shapley se aplica al juego interno de cada coalición, por lo que no tiene en cuenta a las unidades que podrían sustituir a sus miembros. La conclusión sobre H3 se refiere a esta definición, no a cualquier forma de aplicar el valor de Shapley al problema.
 
-*Análisis posterior.* La estabilidad interna se definió después de observar que H3 no se cumplía. Explica el resultado, pero no se debe interpretar como una hipótesis confirmada.
-
 *Rondas independientes.* La estabilidad se mide con lo que cada grupo podría conseguir en la ronda en curso. No se considera que una unidad pueda preferir esperar a focos futuros.
 
 == Posibles mejoras

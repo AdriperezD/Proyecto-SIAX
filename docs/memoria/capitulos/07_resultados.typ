@@ -149,7 +149,7 @@ Con averías, en cambio, las decisiones sí son distintas: el ratio de la aleato
 
 === Por qué el valor de Shapley apenas mejora la estabilidad
 
-Los tres criterios obtienen casi los mismos resultados. Con unidades polivalentes, Shapley está en el núcleo en 77 rondas y el igualitario en 75; con especializadas, ambos en 29. Hay tres causas.
+Los tres criterios obtienen casi los mismos resultados. Hay tres causas.
 
 *Shapley suele coincidir con el igualitario.* Ocurre en el 90,6 % de los repartos con unidades polivalentes y en el 96,7 % con especializadas. Las coaliciones son minimales, así que casi nunca hay un subgrupo que pueda resolver un foco por su cuenta. Sin esas alternativas, todos los miembros son igual de imprescindibles y el valor de Shapley les da lo mismo.
 
@@ -161,7 +161,7 @@ Los tres criterios obtienen casi los mismos resultados. Con unidades polivalente
 
 El núcleo premia la escasez de una unidad en toda la zona, mientras que el juego interno solo mide lo imprescindible que es dentro de su coalición. El valor de Shapley de ese juego no puede saber que $s_1$ es sustituible.
 
-*A veces no existe ningún reparto estable.* Con unidades polivalentes sucede en 92 de las 218 rondas (42,2 %), y en ellas ningún criterio puede pertenecer al núcleo. Con especializadas solo ocurre en 5 de 109. Una unidad polivalente puede formar parte de más coaliciones alternativas, de modo que hay más grupos que satisfacer a la vez con el mismo valor.
+*A veces no existe ningún reparto estable.* Con unidades polivalentes sucede en 92 de las 218 rondas (42,2 %). Con especializadas solo ocurre en 5 de 109. Una unidad polivalente puede formar parte de más coaliciones alternativas, de modo que hay más grupos que satisfacer a la vez con el mismo valor.
 
 Donde más se nota la ventaja de Shapley es dentro de la coalición. Con unidades polivalentes, la proporción de repartos internamente estables sube del 95,1 % al 97,2 %. En las 30 semillas, nunca obtiene menos repartos de este tipo que el igualitario, y obtiene más en 5. La diferencia no llega a ser significativa con 8 unidades ($p$~=~0,13), pero sí con 15 unidades especializadas ($p$~=~0,047, Anexo C).
 
@@ -176,4 +176,4 @@ Donde más se nota la ventaja de Shapley es dentro de la coalición. Con unidade
 
 Con tan pocas semillas en las que los criterios difieren, la prueba de Wilcoxon apenas puede detectar una diferencia. El resultado no demuestra, por tanto, que los criterios sean equivalentes, sino que en este dominio casi siempre dan la misma estabilidad.
 
-El resultado no contradice la teoría. La condición habitual para garantizar que el valor de Shapley pertenece al núcleo es que el juego sea convexo, y este juego ni siquiera es superaditivo. Además, el valor de Shapley se calcula sobre el juego interno de cada coalición, mientras que el núcleo se comprueba con todas las unidades libres de la ronda. H3 supone que la inestabilidad nace dentro de la coalición; en este dominio procede sobre todo de la competencia externa.
+Tampoco contradice la teoría: la garantía de que el valor de Shapley pertenece al núcleo exige un juego convexo, y este no lo es. H3 supone que la inestabilidad nace dentro de la coalición, y en este dominio procede sobre todo de la competencia externa.
