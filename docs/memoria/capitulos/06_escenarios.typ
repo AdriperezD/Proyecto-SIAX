@@ -28,6 +28,14 @@ Todas las medidas de tiempo se han tomado en un mismo portátil, con procesador 
   caption: [Versiones del software utilizado.],
 ) <tab-versiones>
 
+=== Análisis estadístico <sec-analisis-estadistico>
+
+Cada configuración se ejecuta con al menos 20 semillas. De cada métrica se dan la media y su intervalo de confianza al 95 %, calculado con la distribución t de Student.
+
+Las opciones que se comparan usan las mismas semillas y, por tanto, se enfrentan a los mismos escenarios. Por eso se comparan por pares con la prueba de Wilcoxon de rangos con signo, que no supone que las diferencias sigan una distribución normal. Como en cada configuración se comparan varios pares, los valores p de una misma métrica se corrigen con el método de Holm, y una diferencia se considera significativa si el valor corregido es menor que 0,05. El tamaño del efecto es la correlación biserial por rangos, que va de -1 a 1: es 0 si las diferencias a favor de ambas opciones se compensan, y 1 si la primera obtiene un valor mayor en todas las semillas en las que no empatan.
+
+Todos estos cálculos y las figuras se obtienen de los CSV con `experimentos/analizar.py` (Anexo D).
+
 == Escenario 1: comparación de estrategias <sec-escenario-estrategias>
 
 === Hipótesis
@@ -42,9 +50,11 @@ Este escenario compara la calidad y el coste de las estrategias, y es el que deb
 - *Número de unidades*: 8, 15 y 25. La exhaustiva se ejecuta con 8 y con 15; en este último caso, con un límite de 120 segundos por ejecución, para medir en cuántas termina.
 - *Número de focos*: 5, 15 y 30.
 - *Valores fijos*: unidades polivalentes, reparto igualitario, holgura 1 y ninguna avería.
-- *Repeticiones*: 10 semillas por configuración.
+- *Repeticiones*: 20 semillas por configuración, de la 1 a la 20.
 
-Los tiempos y la memoria se miden aparte, con 15 focos y una sola ejecución a la vez, para que las ejecuciones no compitan por el procesador: con 8 unidades y las cuatro estrategias (10 semillas), y con 25 unidades sin la exhaustiva (5 semillas).
+Los tiempos y la memoria se miden aparte, con 15 focos y una sola ejecución a la vez, para que las ejecuciones no compitan por el procesador: con 8 unidades y las cuatro estrategias, y con 25 unidades sin la exhaustiva, en ambos casos con las mismas 20 semillas.
+
+Las ejecuciones que superan el límite no tienen métricas. Como suelen ser las de los escenarios más difíciles, la media de las que terminan no es comparable con la de las demás estrategias. Por eso se indica cuántas han terminado, y las comparaciones usan solo las semillas que ambas estrategias han completado.
 
 === Métricas
 
@@ -64,7 +74,7 @@ Se parte de una configuración base de 8 unidades polivalentes, 15 focos, holgur
 - *Probabilidad de avería en cada viaje*: 0,1 y 0,3.
 - *Heterogeneidad*: unidades especializadas.
 
-Se comparan las cuatro estrategias con las mismas 10 semillas. Cambiar un factor no altera los demás datos del escenario, por lo que cada ejecución se puede comparar con la de su misma semilla en la configuración base.
+Se comparan las cuatro estrategias con las mismas 20 semillas. Cambiar un factor no altera los demás datos del escenario, por lo que cada ejecución se puede comparar con la de su misma semilla en la configuración base.
 
 === Métricas
 

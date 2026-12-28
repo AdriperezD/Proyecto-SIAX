@@ -82,6 +82,7 @@ Redactado según el código. Quedan huecos marcados con `#pendiente` en el propi
 ## Anexo D: manual
 
 - [ ] Añadir el parámetro `holgura`, las columnas `bytes_mensajes`, `ms_primera_solucion`, `bytes_busqueda_maximo`, `rondas_con_optimo`, `rondas_sin_optimo` y `suma_ratio_optimo`, y el sufijo `_h<holgura>` del nombre del CSV. Las columnas `suma_*` ya no son todas por reparto.
+- [x] Añadir la columna `valor_focos`, con la que se obtiene el porcentaje del valor conseguido, y el script `experimentos/analizar.py`, con las pruebas estadísticas que aplica.
 - [ ] Explicar el CSV por evento de `resultados/eventos/` y sus columnas.
 
 ## Capítulos 7 y 8: resultados y discusión

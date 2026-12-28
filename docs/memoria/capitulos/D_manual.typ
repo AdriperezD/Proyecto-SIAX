@@ -59,6 +59,7 @@ Repetir una configuración sustituye su fichero. Tras las columnas de configurac
     columns: (1.25fr, 2fr),
     table.header[Columna][Significado],
     [`valor_total`], [Suma de los valores $w_t$ de los focos resueltos.],
+    [`valor_focos`], [Suma de los valores de todos los focos, resueltos o no. El porcentaje del valor conseguido es `100 * valor_total / valor_focos`.],
     [`focos_resueltos`, `focos_caducados`], [Focos resueltos en plazo y focos cuyo plazo venció.],
     [`mensajes`, `bytes_mensajes`], [Mensajes enviados entre agentes y bytes que suma su contenido.],
     [`ms_enumeracion`, `ms_busqueda`], [Milisegundos dedicados a enumerar las coaliciones minimales y a elegir entre ellas, sin el arranque de Java.],
@@ -99,6 +100,20 @@ Tiene además dos opciones propias:
 - `-Plimite=<segundos>`: tiempo máximo de cada ejecución, incluido el arranque (120 por defecto).
 
 Si alguna ejecución falla o supera el límite, las demás continúan. La tarea termina con error, indica cuáles han fallado y guarda su salida en `resultados/fallos/`; esas ejecuciones no se incluyen en el CSV. Cada tanda sustituye al `experimentos.csv` anterior, por lo que hay que copiarlo si se quiere conservar.
+
+== Analizar los resultados
+
+El programa `experimentos/analizar.py` aplica los cálculos de la @sec-analisis-estadistico a uno o varios CSV. Necesita la herramienta `uv`, que descarga Python y las librerías con versiones fijas; el README explica cómo usarlo con Docker:
+
+#ejemplo[
+```
+uv run experimentos/analizar.py resultados/experimentos.csv
+uv run experimentos/analizar.py h3.csv --comparar reparto \
+    --eje heterogeneidad --salida resultados/analisis_h3
+```
+]
+
+En el directorio de salida, `resultados/analisis/` por defecto, deja `resumen.csv`, con la media y el intervalo de cada métrica; `comparaciones.csv`, con las pruebas de Wilcoxon, y una figura SVG por métrica. Avisa si alguna configuración tiene menos de 20 ejecuciones o si le faltan semillas.
 
 == Pruebas
 
