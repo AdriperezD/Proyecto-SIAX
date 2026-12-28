@@ -82,7 +82,7 @@ La zona es una cuadrícula de $20 times 20$ casillas en la que las unidades y lo
     [Capacidad en cada una de las demás], [Entre 0 y 2; siempre 0 en las unidades especializadas],
     [Especialidades requeridas por el foco], [2 o 3],
     [Requisito en cada una de ellas], [Entre 1 y 3],
-    [Holgura entre la aparición y el plazo], [Entre 5 y 20 instantes],
+    [Margen entre la aparición y el plazo], [Entre 5 y 20 instantes, multiplicados por `holgura`],
     [Valor $w_t$ del foco], [Entre 1 y 10],
     [Focos por aparición], [Entre 1 y 3],
     [Intervalo entre apariciones], [Entre 1 y 5 instantes],
@@ -309,7 +309,7 @@ El ciclo de vida de un foco es *pendiente* → *asignado* → *resuelto*. Un foc
   table(
     columns: (1fr, 1.9fr),
     table.header[Artefacto][Propiedades observables],
-    [`Configuracion`], [`estrategia`, `variante`, `reparto`, `permutaciones`, `heterogeneidad`, `semilla`, `unidades`, `focos` y `fallos`, o `error_config(M)` si algún parámetro no es válido.],
+    [`Configuracion`], [`estrategia`, `variante`, `reparto`, `permutaciones`, `heterogeneidad`, `semilla`, `unidades`, `focos`, `fallos` y `holgura`, o `error_config(M)` si algún parámetro no es válido.],
     [`ZonaCatastrofe`], [`dimensiones(Ancho, Alto)`, `instante(Tau)`, `ronda(R, Tau)`, `focos_por_aparecer(N)`, `unidad(I, Cap, X, Y, Vel)`, `foco_activo(T)`, `coalicion_asignada(R, T, C)`, `coalicion_fallida(R, T, Averiadas)` y `averiada(I)`.],
     [`Tarea`], [`foco(T, Req, X, Y, Dl, W)` y `estado(T, E)`.],
     [`CalculadoraShapley`], [Ninguna: devuelve sus resultados como parámetros de salida.],

@@ -191,7 +191,7 @@ Los experimentos combinan las siguientes variables independientes:
 - número de unidades $n in {8, 15, 25}$ (con 8 y 15 el óptimo de cada ronda es calculable con la enumeración exhaustiva; con 25 no siempre, porque el tiempo de búsqueda se dispara en algunas instancias);
 - número de focos ${5, 15, 30}$;
 - heterogeneidad de las capacidades, entre unidades especializadas (un único rol posible) y unidades polivalentes (varios roles posibles). Con la misma semilla, las especializadas son las mismas que las polivalentes, con igual posición, velocidad y especialidad principal, pero con capacidad 0 en el resto;
-- presión temporal, es decir, la holgura de los plazos respecto a los tiempos de viaje;
+- presión temporal, mediante la _holgura_: un factor, 1 por defecto, que multiplica el margen entre la aparición de cada foco y su plazo, sorteado entre 5 y 20 instantes. El resultado se redondea a un entero de al menos 1. Con la misma semilla solo cambian los plazos, de modo que las ejecuciones se pueden comparar por pares;
 - tasa de fallo de unidades, es decir, la probabilidad de que una unidad se averíe en cada viaje. El instante de la avería es uniforme entre la salida y la llegada;
 - estrategia de formación y criterio de reparto.
 

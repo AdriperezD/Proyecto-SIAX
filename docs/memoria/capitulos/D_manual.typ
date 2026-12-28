@@ -33,6 +33,7 @@ Los parámetros se indican con `-P<parámetro>=<valor>` y todos son opcionales. 
     [`unidades`], [Entero desde 1 (*8*)], [Número de unidades de rescate.],
     [`focos`], [Entero desde 1 (*3*)], [Número total de focos de la simulación.],
     [`fallos`], [Número entre 0 y 1 (*0*)], [Probabilidad de que una unidad se averíe en cada viaje.],
+    [`holgura`], [Número mayor que 0 (*1*)], [Factor que multiplica el margen de los plazos. Con menos de 1 hay más presión temporal.],
   ),
   caption: [Parámetros de una ejecución.],
 ) <tab-parametros>
@@ -47,7 +48,7 @@ Cada ejecución guarda sus métricas en un fichero CSV del directorio `resultado
 
 #ejemplo[
 ```
-exhaustiva_igualitario_polivalentes_s7_u6_f3_m1000_p0.csv
+exhaustiva_igualitario_polivalentes_s7_u6_f3_m1000_p0_h1.csv
 ```
 ]
 

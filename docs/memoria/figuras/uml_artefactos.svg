@@ -65,7 +65,7 @@
 <line x1="12" y1="513" x2="302" y2="513" stroke="#d6b656"/>
 <text x="19" y="530" font-size="13" text-anchor="start" font-style="italic">obs estrategia, variante, reparto</text>
 <text x="19" y="547" font-size="13" text-anchor="start" font-style="italic">obs permutaciones, heterogeneidad</text>
-<text x="19" y="564" font-size="13" text-anchor="start" font-style="italic">obs semilla, unidades, focos, fallos</text>
+<text x="19" y="564" font-size="13" text-anchor="start" font-style="italic">obs semilla, unidades, focos, fallos, holgura</text>
 <text x="19" y="581" font-size="13" text-anchor="start" font-style="italic">obs error_config</text>
 <line x1="12" y1="589" x2="302" y2="589" stroke="#d6b656"/>
 <text x="19" y="606" font-size="13" text-anchor="start" text-decoration="underline">+ leer(propiedades): Parametros</text>
