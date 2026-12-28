@@ -28,6 +28,12 @@ public final class Metricas {
     public static final String MS_BUSQUEDA = "ms_busqueda";
 
     public static final String RONDAS = "rondas";
+    /** Rondas de óptimo conocido y mayor que 0: solo en ellas está definido el ratio de calidad. */
+    public static final String RONDAS_CON_OPTIMO = "rondas_con_optimo";
+    /** Rondas cuyo óptimo no se ha podido calcular. */
+    public static final String RONDAS_SIN_OPTIMO = "rondas_sin_optimo";
+    /** Suma de los ratios entre el valor de las coaliciones formadas y el óptimo, uno por ronda con óptimo. */
+    public static final String SUMA_RATIO_OPTIMO = "suma_ratio_optimo";
     /** Rondas con algún foco resuelto: solo en ellas hay un reparto cuya estabilidad se mide. */
     public static final String RONDAS_CON_REPARTO = "rondas_con_reparto";
     public static final String RONDAS_EN_NUCLEO = "rondas_en_nucleo";
@@ -53,7 +59,8 @@ public final class Metricas {
     public Metricas() {
         for (String metrica : new String[] {
                 VALOR_TOTAL, FOCOS_RESUELTOS, FOCOS_CADUCADOS, MENSAJES, BYTES_MENSAJES, MS_ENUMERACION, MS_BUSQUEDA,
-                RONDAS, RONDAS_CON_REPARTO, RONDAS_EN_NUCLEO, RONDAS_CON_NUCLEO_NO_VACIO, UNIDADES_CON_INCENTIVO,
+                RONDAS, RONDAS_CON_OPTIMO, RONDAS_SIN_OPTIMO, SUMA_RATIO_OPTIMO,
+                RONDAS_CON_REPARTO, RONDAS_EN_NUCLEO, RONDAS_CON_NUCLEO_NO_VACIO, UNIDADES_CON_INCENTIVO,
                 INCENTIVO_MAXIMO, REPARTOS_EN_NUCLEO_INTERNO, SUMA_GINI, REPARTOS_CON_PAGO_NEGATIVO, SUMA_ERROR_SHAPLEY,
                 OBLIGACIONES_INCUMPLIDAS}) {
             valores.put(metrica, 0.0);
@@ -78,6 +85,9 @@ public final class Metricas {
      *   <li>{@code error_shapley(E)}: error del reparto aproximado de un foco frente al exacto.</li>
      *   <li>{@code obligacion_incumplida}: caduca un foco, o se avería un miembro de su coalición, sin que ese
      *       miembro haya cumplido el objetivo que tenía en curso.</li>
+     *   <li>{@code optimo_ronda(Valor, Optimo)}: valor de los focos asignados en una ronda, se resuelvan después o
+     *       no, y el mayor que se podía asignar. Si el óptimo es 0 no había nada que elegir y no cuenta.</li>
+     *   <li>{@code optimo_no_calculado}: el óptimo de una ronda exige demasiado cómputo.</li>
      *   <li>{@code ronda_cerrada}: termina una ronda, con o sin reparto.</li>
      * </ul>
      *
@@ -123,6 +133,18 @@ public final class Metricas {
             case "pago_negativo/0" -> sumar(REPARTOS_CON_PAGO_NEGATIVO, 1);
             case "error_shapley/1" -> sumar(SUMA_ERROR_SHAPLEY, numero(evento, 0));
             case "obligacion_incumplida/0" -> sumar(OBLIGACIONES_INCUMPLIDAS, 1);
+            case "optimo_ronda/2" -> {
+                double valor = numero(evento, 0);
+                double optimo = numero(evento, 1);
+                if (valor < 0 || valor > optimo) {
+                    throw new IllegalArgumentException("el valor debe estar entre 0 y el óptimo: " + evento);
+                }
+                if (optimo > 0) {
+                    sumar(RONDAS_CON_OPTIMO, 1);
+                    sumar(SUMA_RATIO_OPTIMO, valor / optimo);
+                }
+            }
+            case "optimo_no_calculado/0" -> sumar(RONDAS_SIN_OPTIMO, 1);
             case "ronda_cerrada/0" -> sumar(RONDAS, 1);
             default -> throw new IllegalArgumentException("evento desconocido: " + evento);
         }

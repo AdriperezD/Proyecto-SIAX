@@ -66,8 +66,16 @@ class MetricasTest {
         assertEquals(0.375, metricas.valores().get(Metricas.SUMA_ERROR_SHAPLEY));
     }
 
+    @Test
+    void elRatioSoloCuentaLasRondasConOptimoConocidoYMayorQueCero() throws ParseException {
+        registrar("optimo_ronda(3, 4)", "optimo_ronda(0, 5)", "optimo_ronda(7, 7)", "optimo_ronda(0, 0)", "optimo_no_calculado");
+        assertEquals(1.75, metricas.valores().get(Metricas.SUMA_RATIO_OPTIMO));
+        assertEquals(3, metricas.valores().get(Metricas.RONDAS_CON_OPTIMO));
+        assertEquals(1, metricas.valores().get(Metricas.RONDAS_SIN_OPTIMO));
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"otro", "mensaje", "mensaje(x)",
+    @ValueSource(strings = {"otro", "mensaje", "mensaje(x)", "optimo_ronda(6, 5)", "optimo_ronda(-1, 5)",
             "foco_cerrado(pendiente, 3)", "foco_cerrado(resuelto, x)", "tiempos(1, x)", "estabilidad(true, quizas, 1, 1)", "estabilidad_interna(1)"})
     void unEventoNoValidoSeRechazaSinCambiarLasMetricas(String evento) {
         assertThrows(IllegalArgumentException.class, () -> registrar(evento));
@@ -84,9 +92,10 @@ class MetricasTest {
         metricas.exportar(fichero, configuracion);
         assertEquals("""
                 estrategia,semilla,valor_total,focos_resueltos,focos_caducados,mensajes,bytes_mensajes,ms_enumeracion,ms_busqueda,\
-                rondas,rondas_con_reparto,rondas_en_nucleo,rondas_con_nucleo_no_vacio,unidades_con_incentivo,incentivo_maximo,\
+                rondas,rondas_con_optimo,rondas_sin_optimo,suma_ratio_optimo,\
+                rondas_con_reparto,rondas_en_nucleo,rondas_con_nucleo_no_vacio,unidades_con_incentivo,incentivo_maximo,\
                 repartos_en_nucleo_interno,suma_gini,repartos_con_pago_negativo,suma_error_shapley,obligaciones_incumplidas
-                voraz,7,6.0,1.0,0.0,1.0,20.0,12.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+                voraz,7,6.0,1.0,0.0,1.0,20.0,12.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
                 """, Files.readString(fichero));
     }
 }

@@ -58,7 +58,10 @@ Diseño de la evaluación:
 - [x] Como las coaliciones son minimales, perder a cualquier miembro impide siempre resolver el foco en ese intento. Ninguna estrategia añade miembros de reserva, así que la robustez depende de que quede plazo y unidades para formar otra coalición.
 
 - [ ] **Holgura de los plazos** (_Diseño de la evaluación_). Concretar la presión temporal: es un factor (`holgura`, por defecto 1) que multiplica el margen sorteado entre 5 y 20 instantes, redondeado a un entero de al menos 1. Con la misma semilla solo cambian los plazos.
+- [ ] **Ratio respecto al óptimo** (_Diseño de la evaluación_). Se mide por ronda: valor de los focos asignados entre el óptimo de esa ronda, aunque la coalición se disuelva después. Se excluyen las rondas con óptimo 0.
+- [ ] **Óptimo de referencia** (`tab-tecnicas` y número de unidades). La memoria dice que lo da la enumeración exhaustiva, pero no termina en un tiempo razonable en muchas rondas de 15 unidades. Lo calcula `Optimo`, una búsqueda exacta con poda que solo devuelve el valor y no es una estrategia. Los tests comprueban que coincide con la exhaustiva. Si supera un número fijo de estados, la ronda se cuenta en `rondas_sin_optimo`.
 - [ ] **Tamaño de los mensajes** (métricas). Añadirlo: bytes del contenido del mensaje, sin performativa, emisor ni receptor.
+- [ ] `CalculadoraShapley` (`tab-artefactos`): añadir `calcularOptimo(r)`, que usa `lanzador` al final de la ejecución para no interferir en los tiempos medidos.
 
 ## Capítulo 5: implementación
 
@@ -68,11 +71,11 @@ Redactado según el código. Quedan huecos marcados con `#pendiente` en el propi
 - [x] Averías de unidades.
 - [ ] IDP e IP _anytime_, según lo que responda el profesor.
 
-- [ ] Añadir el registro del tamaño en el plan `enviar`. En `tab-generacion`, el margen de 5 a 20 instantes se multiplica por `holgura`.
+- [ ] Añadir `Optimo` y el registro del tamaño en el plan `enviar`. En `tab-generacion`, el margen de 5 a 20 instantes se multiplica por `holgura`.
 
 ## Anexo D: manual
 
-- [ ] Añadir el parámetro `holgura`, la columna `bytes_mensajes` y el sufijo `_h<holgura>` del nombre del CSV.
+- [ ] Añadir el parámetro `holgura`, las columnas `bytes_mensajes`, `rondas_con_optimo`, `rondas_sin_optimo` y `suma_ratio_optimo`, y el sufijo `_h<holgura>` del nombre del CSV. Las columnas `suma_*` ya no son todas por reparto.
 
 ## Capítulos 7 y 8: resultados y discusión
 

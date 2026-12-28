@@ -29,12 +29,15 @@ Todos los parámetros son opcionales porque tienen un valor por defecto y se pas
 
 Las estrategias `idp` e `ip_anytime` también se reconocen, pero **aún no están implementadas**: la ejecución se detiene con un error.
 
-La ejecución termina sola cuando no queda ningún foco activo ni por aparecer. Las métricas se guardan en `resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>_p<fallos>_h<holgura>.csv`; repetir una configuración sobrescribe su fichero. Las columnas `suma_*` acumulan un valor por reparto. Las medias se obtienen así:
+La ejecución termina sola cuando no queda ningún foco activo ni por aparecer. Las métricas se guardan en `resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>_p<fallos>_h<holgura>.csv`; repetir una configuración sobrescribe su fichero. Las columnas `suma_*` acumulan un valor por reparto o por ronda. Las medias se obtienen así:
 
+- **Ratio respecto al óptimo:** `suma_ratio_optimo / rondas_con_optimo`. En cada ronda compara el valor de los focos asignados con el máximo que se podía asignar con las unidades libres y los focos pendientes de ese momento. No se cuentan las rondas en las que ningún foco era atendible, ni las de `rondas_sin_optimo`, cuyo óptimo exige demasiado cómputo.
 - **Tamaño de los mensajes:** `bytes_mensajes / mensajes`. Se cuentan los bytes del contenido, sin la performativa, el emisor ni el receptor.
 - **Gini:** `suma_gini / (focos_resueltos - repartos_con_pago_negativo)`, porque el índice no está definido con pagos negativos.
 - **Estabilidad interna:** `repartos_en_nucleo_interno / focos_resueltos`, la proporción de repartos en los que ningún subgrupo de la coalición ganaría más por su cuenta.
 - **Error de Shapley:** `suma_error_shapley / focos_resueltos`. Solo tiene sentido con `shapley_aproximado`; con los demás criterios vale 0.
+
+El ratio mide cada ronda por separado: alcanzar el óptimo en todas no garantiza el mayor `valor_total`. Tampoco depende de las averías, porque cuenta las coaliciones formadas aunque después se disuelvan.
 
 Si algún parámetro no es válido o se produce un error, el programa termina con código de salida 1.
 

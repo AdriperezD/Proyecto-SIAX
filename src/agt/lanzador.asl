@@ -84,6 +84,10 @@
        for (estado(T, E) & foco(T, _, _, _, _, W)) {
            registrar(foco_cerrado(E, W));
        };
+       // Se calcula al final, cuando ninguna estrategia está midiendo su tiempo de cómputo.
+       for (.range(Ronda, 1, UltimaRonda)) {
+           !medir_calidad(Ronda);
+       };
        ?estrategia(Estrategia);
        ?reparto(R);
        ?permutaciones(M);
@@ -99,3 +103,17 @@
 -!terminar[error_msg(M)]
     <- .print("No se han podido exportar las métricas: ", M);
        .stopMAS(0, 1).
+
+// Compara el valor de los focos asignados en la ronda R con el óptimo de esa ronda. Cuentan aunque después se averíe
+// alguna unidad, porque se mide la calidad de las coaliciones formadas.
++!medir_calidad(R)
+    <- calcularOptimo(R, Calculado, Optimo);
+       .findall(W, coalicion_asignada(R, T, _) & foco(T, _, _, _, _, W), Valores);
+       !registrar_calidad(R, math.sum(Valores), Calculado, Optimo).
+
++!registrar_calidad(R, Valor, true, Optimo)
+    <- .print("Ronda ", R, ": valor asignado ", Valor, " de un óptimo de ", Optimo);
+       registrar(optimo_ronda(Valor, Optimo)).
++!registrar_calidad(R, _, false, _)
+    <- .print("Ronda ", R, ": el óptimo exige demasiado cómputo");
+       registrar(optimo_no_calculado).

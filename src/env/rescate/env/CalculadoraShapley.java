@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalDouble;
 
 import cartago.Artifact;
 import cartago.OPERATION;
@@ -15,6 +16,7 @@ import rescate.modelo.Coalicion;
 import rescate.modelo.Especialidad;
 import rescate.modelo.Factibilidad;
 import rescate.modelo.Foco;
+import rescate.modelo.Optimo;
 import rescate.modelo.Posicion;
 import rescate.modelo.Unidad;
 import rescate.reparto.CriterioReparto;
@@ -27,10 +29,10 @@ import rescate.reparto.ShapleyAproximado;
 import rescate.reparto.ShapleyExacto;
 
 /**
- * Calcula el reparto del valor de los focos resueltos y comprueba su estabilidad. Ambas cosas dependen de
- * lo que cada grupo podría haber conseguido al abrirse la ronda, así que guarda las unidades libres y los
- * focos pendientes de ese instante: después las unidades se desplazan. Conserva la situación de cada ronda por
- * separado, porque puede abrirse otra antes de que se cierren los focos asignados en las anteriores.
+ * Calcula el reparto del valor de los focos resueltos, comprueba su estabilidad y calcula el óptimo de cada
+ * ronda. Todo depende de lo que cada grupo podría haber conseguido al abrirse la ronda, así que guarda las unidades
+ * libres y los focos pendientes de ese instante: después las unidades se desplazan. Conserva la situación de cada
+ * ronda por separado, porque puede abrirse otra antes de que se cierren los focos asignados en las anteriores.
  */
 public class CalculadoraShapley extends Artifact {
 
@@ -158,15 +160,35 @@ public class CalculadoraShapley extends Artifact {
         Ronda ronda = ronda(r);
         Map<String, Double> porUnidad = porUnidad(pagos);
         double total = porUnidad.values().stream().mapToDouble(Double::doubleValue).sum();
-        Map<Foco, List<Coalicion>> minimales = new LinkedHashMap<>();
-        for (Foco t : ronda.pendientes().values()) {
-            minimales.put(t, Factibilidad.coalicionesMinimales(List.copyOf(ronda.libres().values()), t, ronda.tau()));
-        }
+        Map<Foco, List<Coalicion>> minimales = minimales(ronda);
         Estabilidad e = Estabilidad.comprobar(minimales, porUnidad);
         enNucleo.set(e.enNucleo());
         existeEstable.set(RepartoEstable.minimoPagoTotal(minimales) <= total + TOLERANCIA);
         unidadesConIncentivo.set(e.unidadesConIncentivo());
         incentivoMaximo.set(e.incentivoMaximo());
+    }
+
+    /**
+     * Calcula el mayor valor que se podía asignar en la ronda {@code r} ({@link Optimo}). {@code calculado} es falso, y
+     * {@code optimo} 0, si exige demasiado cómputo. Una ronda que no se ha abierto no tenía unidades libres, así que
+     * su óptimo es 0: en la variante descentralizada la abre una de ellas.
+     */
+    @OPERATION
+    void calcularOptimo(int r, OpFeedbackParam<Boolean> calculado, OpFeedbackParam<Double> optimo) {
+        Ronda ronda = rondas.get(r);
+        OptionalDouble valor = ronda == null ? OptionalDouble.of(0) : Optimo.valor(minimales(ronda));
+        calculado.set(valor.isPresent());
+        optimo.set(valor.orElse(0));
+    }
+
+    /** Coaliciones minimales factibles de cada foco pendiente de la ronda. */
+    private static Map<Foco, List<Coalicion>> minimales(Ronda ronda) {
+        List<Unidad> libres = List.copyOf(ronda.libres().values());
+        Map<Foco, List<Coalicion>> minimales = new LinkedHashMap<>();
+        for (Foco t : ronda.pendientes().values()) {
+            minimales.put(t, Factibilidad.coalicionesMinimales(libres, t, ronda.tau()));
+        }
+        return minimales;
     }
 
     /** Coalición a partir de pares {@code [Unidad, Rol]}, con las unidades como estaban al abrirse la ronda. */

@@ -1,2 +1,2 @@
-/** Modelo del dominio: unidades, focos, coaliciones y comprobación de factibilidad. */
+/** Modelo del dominio: unidades, focos, coaliciones, comprobación de factibilidad y valor óptimo de una ronda. */
 package rescate.modelo;

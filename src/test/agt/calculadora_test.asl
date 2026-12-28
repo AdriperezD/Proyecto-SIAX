@@ -73,6 +73,17 @@
        repartir(2, [[u1, sanitario]], t4, igualitario, 1, Pagos2)[artifact_id(C)];
        !assert_equals([[u1, 5]], Pagos2).
 
+// t2 y t3 comparten unidades: solo se puede atender uno, y el óptimo es el de más valor.
+@[test]
++!test_calcula_el_optimo_de_cada_ronda
+    <- !crear_calculadora(calculadora_optimo, C);
+       !abrir_ronda(C);
+       calcularOptimo(1, Calculado, Optimo)[artifact_id(C)];
+       !assert_equals([true, 8], [Calculado, Optimo]);
+       // En una ronda que nadie ha abierto no había unidades libres.
+       calcularOptimo(2, Calculado2, Optimo2)[artifact_id(C)];
+       !assert_equals([true, 0], [Calculado2, Optimo2]).
+
 +!crear_calculadora(Nombre, C)
     <- makeArtifact(Nombre, "rescate.env.CalculadoraShapley", [1], C).
 
