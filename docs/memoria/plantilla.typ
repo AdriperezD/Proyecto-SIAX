@@ -36,8 +36,9 @@
 // ---------- Hueco pendiente de redactar ----------
 // No debe quedar ninguno en la versión final.
 #let pendiente(cuerpo) = block(
-  stroke: (left: 2pt + rojo), inset: (left: 9pt, y: 4pt), width: 100%,
-  [*Pendiente.* #cuerpo],
+  fill: rgb("#fff3c4"), stroke: 1.2pt + rojo, inset: (x: 9pt, y: 7pt), radius: 3pt, width: 100%,
+  above: 1.1em, below: 1.1em,
+  [#text(fill: rojo, weight: "bold")[PENDIENTE.] #cuerpo],
 )
 
 // ---------- Numeración de encabezados ----------
