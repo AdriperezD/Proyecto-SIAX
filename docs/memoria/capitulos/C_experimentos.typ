@@ -23,11 +23,75 @@ Este experimento repite el de la @sec-escenario-h3 con 15 unidades y la estrateg
   caption: [Estabilidad según el criterio de reparto (15 unidades, 15 focos, estrategia voraz).],
 ) <tab-h3-voraz>
 
-La conclusión es la misma: Shapley mejora la estabilidad interna, pero no la pertenencia al núcleo. Con 15 unidades, la proporción de rondas en el núcleo es bastante menor que con 8. Es coherente con el análisis del Capítulo VII, porque más unidades suponen más sustitutos, aunque al cambiar también la estrategia no se puede atribuir la diferencia solo al número de unidades.
+La conclusión es la misma: Shapley mejora la estabilidad interna, pero no la pertenencia al núcleo. Frente al igualitario, la mejora interna es significativa con unidades especializadas ($p$~=~0,047; efecto 1), en las que Shapley obtiene más repartos estables en 7 semillas y menos en ninguna, pero no con polivalentes ($p$~=~0,13). Ni la pertenencia al núcleo ni las unidades con incentivo cambian de forma significativa ($p$~≥~0,50). Con 15 unidades, la proporción de rondas en el núcleo es bastante menor que con 8. Es coherente con el análisis del Capítulo VII, porque más unidades suponen más sustitutos, aunque al cambiar también la estrategia no se puede atribuir la diferencia solo al número de unidades.
+
+== Error del valor de Shapley aproximado
+
+El valor de Shapley aproximado muestrea órdenes de llegada en lugar de recorrerlos todos. La @tab-error-shapley muestra su error según el número de permutaciones, con 15 unidades polivalentes, 15 focos, la estrategia voraz y 30 semillas. El error es la diferencia media por miembro con el valor exacto, como porcentaje del valor que se reparte.
+
+#figure(
+  table(
+    columns: (1fr, 1fr, 1fr),
+    align: center,
+    table.header[Permutaciones][Error medio (%)][Intervalo al 95 %],
+    [10], [13,3], [[11,8; 14,9]],
+    [100], [4,7], [[4,0; 5,5]],
+    [1000], [1,3], [[1,2; 1,5]],
+  ),
+  caption: [Error del valor de Shapley aproximado.],
+) <tab-error-shapley>
+
+El error se divide aproximadamente entre $sqrt(10)$ cada vez que se multiplican por 10 las permutaciones, como corresponde a una media de muestras independientes. Con las 1000 que se usan por defecto es poco más del 1 %.
 
 == Repetición de los experimentos
 
-Los dos experimentos sobre H3 se obtienen con estos comandos:
+Las métricas de todas las ejecuciones están en `experimentos/resultados/`, con un CSV por tanda. Proceden de la versión `ab79d3d` del repositorio. Cada tanda sustituye a `resultados/experimentos.csv`, por lo que hay que copiarlo antes de lanzar la siguiente.
+
+Comparación de estrategias (`e1_exhaustiva_u8`, `e1_resto`, `e1_exhaustiva_u15` y `e1_exhaustiva_u25`):
+
+#ejemplo[
+```
+./gradlew experimentos -Pestrategia=exhaustiva -Punidades=8 \
+    -Pfocos=5,15,30 -Psemilla=1-20 -Pparalelo=4 -Plimite=300
+
+./gradlew experimentos -Pestrategia=voraz,contract_net,aleatoria \
+    -Punidades=8,15,25 -Pfocos=5,15,30 -Psemilla=1-20 \
+    -Pparalelo=4 -Plimite=300
+
+./gradlew experimentos -Pestrategia=exhaustiva -Punidades=15 \
+    -Pfocos=5,15,30 -Psemilla=1-20 -Plimite=120
+
+./gradlew experimentos -Pestrategia=exhaustiva -Punidades=25 \
+    -Pfocos=15 -Psemilla=1-20 -Plimite=120
+```
+]
+
+Tiempos y memoria (`tiempos_u8` y `tiempos_u25`), de una en una:
+
+#ejemplo[
+```
+./gradlew experimentos -Punidades=8 -Pfocos=15 -Psemilla=1-20 \
+    -Pestrategia=exhaustiva,voraz,contract_net,aleatoria -Plimite=300
+
+./gradlew experimentos -Punidades=25 -Pfocos=15 -Psemilla=1-20 \
+    -Pestrategia=voraz,contract_net,aleatoria -Plimite=300
+```
+]
+
+Condiciones adversas (`e2_holgura`, `e2_fallos` y `e2_especializadas`). La configuración base es la de `tiempos_u8`. El comando es el mismo, con uno de estos parámetros cada vez:
+
+#ejemplo[
+```
+./gradlew experimentos -Punidades=8 -Pfocos=15 -Psemilla=1-20 \
+    -Pestrategia=exhaustiva,voraz,contract_net,aleatoria \
+    -Pparalelo=4 -Plimite=300 -Pholgura=0.5,2
+
+    -Pfallos=0.1,0.3
+    -Pheterogeneidad=especializadas
+```
+]
+
+Estabilidad del reparto (`h3_u8` y `h3_u15`) y error del valor de Shapley aproximado (`shapley_aproximado`):
 
 #ejemplo[
 ```
@@ -38,7 +102,27 @@ Los dos experimentos sobre H3 se obtienen con estos comandos:
 ./gradlew experimentos -Pestrategia=voraz -Punidades=15 -Pfocos=15 \
     -Preparto=igualitario,proporcional,shapley \
     -Pheterogeneidad=polivalentes,especializadas -Psemilla=1-30
+
+./gradlew experimentos -Pestrategia=voraz -Punidades=15 -Pfocos=15 \
+    -Preparto=shapley_aproximado -Ppermutaciones=10,100,1000 \
+    -Psemilla=1-30
 ```
 ]
 
-De las 360 ejecuciones, una se interrumpió por un error de concurrencia interno de CArtAgO y se repitió. Una ejecución interrumpida no exporta métricas, por lo que no afecta a los resultados.
+De las 1690 ejecuciones, una se interrumpió por un error de concurrencia interno de CArtAgO y se repitió. Una ejecución interrumpida no exporta métricas, por lo que no afecta a los resultados. Otras 8, todas de la exhaustiva con 25 unidades, superaron el límite de tiempo.
+
+Las figuras y las pruebas estadísticas del Capítulo VII se obtienen con estos comandos, desde `experimentos/resultados/`:
+
+#ejemplo[
+```
+uv run ../analizar.py e1_exhaustiva_u8.csv e1_resto.csv \
+    e1_exhaustiva_u15.csv --salida analisis/e1
+uv run ../analizar.py tiempos_u8.csv e2_holgura.csv --salida analisis/holgura
+uv run ../analizar.py tiempos_u8.csv e2_holgura.csv \
+    --comparar holgura --eje estrategia --salida analisis/holgura_base
+uv run ../analizar.py h3_u8.csv --comparar reparto \
+    --eje heterogeneidad --salida analisis/h3_u8
+```
+]
+
+El segundo compara las estrategias en cada condición y el tercero, cada condición con la base. Con las averías y la heterogeneidad se hace igual.
