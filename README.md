@@ -50,15 +50,20 @@ Si algún parámetro no es válido o se produce un error, el programa termina co
 
 ## Docker
 
-La imagen contiene Java 21, todas las dependencias y el sistema compilado. Construirla necesita conexión a internet y tarda varios minutos; después se puede usar sin conexión. Hay que volver a construirla si cambia el código.
+En Linux y Mac, `rescate.sh` construye la imagen y ejecuta el proyecto en ella. Solo hace falta tener Docker en marcha:
 
 ```bash
-docker build -t rescate .
-mkdir -p resultados
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/resultados:/app/resultados" rescate run -Pestrategia=voraz -Psemilla=7
+./rescate.sh run -Pestrategia=voraz -Psemilla=7
 ```
 
-Lo que se escribe después de `rescate` son los argumentos de `./gradlew`, así que también sirven `experimentos` y `testJaCaMo`. Los CSV quedan en la carpeta `resultados/` del ordenador; `--user` hace que en Linux pertenezcan al usuario y no a `root`. En Windows (PowerShell) hay que omitirlo y escribir `${PWD}` en lugar de `$PWD`.
+Los argumentos son los de `./gradlew`, así que también sirven `experimentos` y `testJaCaMo`. Los CSV quedan en la carpeta `resultados/` del ordenador. La primera vez necesita conexión a internet y tarda varios minutos, porque la imagen incluye Java 21, todas las dependencias y el sistema compilado. Después solo se vuelve a construir si cambia el código.
+
+En Windows (PowerShell) hay que usar los comandos de Docker:
+
+```powershell
+docker build -t rescate .
+docker run --rm -v "${PWD}/resultados:/app/resultados" rescate run -Pestrategia=voraz -Psemilla=7
+```
 
 Los tiempos de cómputo solo son comparables entre ejecuciones hechas en la misma máquina y de la misma forma, siempre con Docker o siempre sin él.
 
