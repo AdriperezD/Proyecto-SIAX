@@ -24,6 +24,8 @@ import jason.asSyntax.NumberTerm;
 public final class Metricas {
 
     public static final String VALOR_TOTAL = "valor_total";
+    /** Suma de los valores de todos los focos, resueltos o no: lo máximo que podría alcanzar {@code valor_total}. */
+    public static final String VALOR_FOCOS = "valor_focos";
     public static final String FOCOS_RESUELTOS = "focos_resueltos";
     public static final String FOCOS_CADUCADOS = "focos_caducados";
     public static final String MENSAJES = "mensajes";
@@ -74,7 +76,7 @@ public final class Metricas {
 
     public Metricas() {
         for (String metrica : new String[] {
-                VALOR_TOTAL, FOCOS_RESUELTOS, FOCOS_CADUCADOS, MENSAJES, BYTES_MENSAJES, MS_ENUMERACION,
+                VALOR_TOTAL, VALOR_FOCOS, FOCOS_RESUELTOS, FOCOS_CADUCADOS, MENSAJES, BYTES_MENSAJES, MS_ENUMERACION,
                 MS_PRIMERA_SOLUCION, MS_BUSQUEDA, BYTES_BUSQUEDA_MAXIMO,
                 RONDAS, RONDAS_CON_OPTIMO, RONDAS_SIN_OPTIMO, SUMA_RATIO_OPTIMO,
                 RONDAS_CON_REPARTO, RONDAS_EN_NUCLEO, RONDAS_CON_NUCLEO_NO_VACIO, UNIDADES_CON_INCENTIVO,
@@ -93,7 +95,7 @@ public final class Metricas {
      *       estrategias; los de la búsqueda propia de cada una, hasta la primera solución y en total, y los
      *       bytes que reserva la búsqueda.</li>
      *   <li>{@code foco_cerrado(Estado, W)}: un foco de valor w_t termina {@code resuelto} o
-     *       {@code caducado}. Solo los resueltos aportan su valor.</li>
+     *       {@code caducado}. Solo los resueltos aportan su valor al total obtenido.</li>
      *   <li>{@code estabilidad(EnNucleo, ExisteEstable, Unidades, Incentivo)}: comprobación del núcleo de
      *       una ronda con reparto, como la devuelve {@link CalculadoraShapley}.</li>
      *   <li>{@code estabilidad_interna(EnNucleo)}: si el reparto de un foco está en el núcleo del juego
@@ -139,6 +141,7 @@ public final class Metricas {
             }
             case "foco_cerrado/2" -> {
                 double w = numero(evento, 1);
+                aporta.put(VALOR_FOCOS, w);
                 switch (evento.getTerm(0).toString()) {
                     case "resuelto" -> {
                         aporta.put(FOCOS_RESUELTOS, 1.0);

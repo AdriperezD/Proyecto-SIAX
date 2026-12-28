@@ -31,6 +31,7 @@ class MetricasTest {
     void soloLosFocosResueltosAportanValor() throws ParseException {
         registrar("foco_cerrado(resuelto, 6)", "foco_cerrado(caducado, 9)", "foco_cerrado(resuelto, 2.5)");
         assertEquals(8.5, metricas.valores().get(Metricas.VALOR_TOTAL));
+        assertEquals(17.5, metricas.valores().get(Metricas.VALOR_FOCOS));
         assertEquals(2, metricas.valores().get(Metricas.FOCOS_RESUELTOS));
         assertEquals(1, metricas.valores().get(Metricas.FOCOS_CADUCADOS));
     }
@@ -93,12 +94,12 @@ class MetricasTest {
         registrar("mensaje(20)", "computo(12.5, 0.25, 0.5, 640)", "foco_cerrado(resuelto, 6)", "obligacion_incumplida");
         metricas.exportar(fichero, configuracion);
         assertEquals("""
-                estrategia,semilla,valor_total,focos_resueltos,focos_caducados,mensajes,bytes_mensajes,ms_enumeracion,\
+                estrategia,semilla,valor_total,valor_focos,focos_resueltos,focos_caducados,mensajes,bytes_mensajes,ms_enumeracion,\
                 ms_primera_solucion,ms_busqueda,bytes_busqueda_maximo,\
                 rondas,rondas_con_optimo,rondas_sin_optimo,suma_ratio_optimo,\
                 rondas_con_reparto,rondas_en_nucleo,rondas_con_nucleo_no_vacio,unidades_con_incentivo,incentivo_maximo,\
                 repartos_en_nucleo_interno,suma_gini,repartos_con_pago_negativo,suma_error_shapley,obligaciones_incumplidas
-                voraz,7,6.0,1.0,0.0,1.0,20.0,12.5,0.25,0.5,640.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+                voraz,7,6.0,6.0,1.0,0.0,1.0,20.0,12.5,0.25,0.5,640.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
                 """, Files.readString(fichero));
     }
 
@@ -119,6 +120,7 @@ class MetricasTest {
                 ejecucion_id,semilla,configuracion,tiempo_ciclo,agente,evento,metrica,valor
                 prueba,7,estrategia=voraz;unidades=8,0.0,u1,mensaje,mensajes,1.0
                 prueba,7,estrategia=voraz;unidades=8,0.0,u1,mensaje,bytes_mensajes,20.0
+                prueba,7,estrategia=voraz;unidades=8,9.0,lanzador,foco_cerrado,valor_focos,6.0
                 prueba,7,estrategia=voraz;unidades=8,9.0,lanzador,foco_cerrado,focos_resueltos,1.0
                 prueba,7,estrategia=voraz;unidades=8,9.0,lanzador,foco_cerrado,valor_total,6.0
                 prueba,7,estrategia=voraz;unidades=8,9.0,lanzador,estabilidad_interna,repartos_en_nucleo_interno,0.0

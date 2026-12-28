@@ -33,6 +33,7 @@ Las estrategias `idp` e `ip_anytime` también se reconocen, pero **aún no está
 
 La ejecución termina sola cuando no queda ningún foco activo ni por aparecer. Las métricas se guardan en `resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>_p<fallos>_h<holgura>.csv`; repetir una configuración sobrescribe su fichero. Las columnas `suma_*` acumulan un valor por reparto o por ronda. Las medias se obtienen así:
 
+- **Porcentaje del valor conseguido:** `100 * valor_total / valor_focos`, donde `valor_focos` suma el valor de todos los focos, resueltos o no.
 - **Ratio respecto al óptimo:** `suma_ratio_optimo / rondas_con_optimo`. En cada ronda compara el valor de los focos asignados con el máximo que se podía asignar con las unidades libres y los focos pendientes de ese momento. No se cuentan las rondas en las que ningún foco era atendible, ni las de `rondas_sin_optimo`, cuyo óptimo exige demasiado cómputo.
 - **Tamaño de los mensajes:** `bytes_mensajes / mensajes`. Se cuentan los bytes del contenido, sin la performativa, el emisor ni el receptor.
 - **Tiempo hasta la primera solución:** `ms_primera_solucion / rondas`. Es la parte de `ms_busqueda` que pasa hasta que la estrategia tiene una solución completa que podría devolver; para contar desde el inicio de la ronda hay que sumarle `ms_enumeracion`. Solo `exhaustiva` tiene soluciones antes de terminar; en las demás coincide con `ms_busqueda`.
