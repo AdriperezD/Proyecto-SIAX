@@ -188,7 +188,7 @@ El modelo de programación entera de CFSTP @ramchurn2010 se mantiene solo como r
 
 Los experimentos combinan las siguientes variables independientes:
 
-- número de unidades $n in {8, 15, 25}$ (la enumeración exhaustiva solo termina siempre en un tiempo razonable con 8; con 15 su tiempo de búsqueda ya se dispara en muchas rondas);
+- número de unidades $n in {8, 15, 25}$ (la enumeración exhaustiva termina siempre en un tiempo razonable con 8 y con 15; con 25 su tiempo de búsqueda se dispara en muchas rondas);
 - número de focos ${5, 15, 30}$;
 - heterogeneidad de las capacidades, entre unidades especializadas (un único rol posible) y unidades polivalentes (varios roles posibles). Con la misma semilla, las especializadas son las mismas que las polivalentes, con igual posición, velocidad y especialidad principal, pero con capacidad 0 en el resto;
 - presión temporal, mediante la _holgura_: un factor, 1 por defecto, que multiplica el margen entre la aparición de cada foco y su plazo, sorteado entre 5 y 20 instantes. El resultado se redondea a un entero de al menos 1. Con la misma semilla solo cambian los plazos, de modo que las ejecuciones se pueden comparar por pares;
@@ -203,7 +203,7 @@ Cada configuración se repite con al menos 20 semillas aleatorias. Para cada eje
 
 Cuatro de estas medidas necesitan una definición precisa:
 
-- *Ratio respecto al óptimo.* Se mide en cada ronda: es el valor de los focos asignados dividido entre el máximo que se podía asignar con las unidades libres y los focos pendientes de ese momento. Cuentan los focos asignados aunque después se averíe una unidad, porque se evalúa la decisión y no la suerte posterior. Se excluyen las rondas en las que ningún foco era atendible. Alcanzar el óptimo en todas las rondas no garantiza el mayor valor total, porque ninguna estrategia conoce los focos futuros. El óptimo no se obtiene con la enumeración exhaustiva, que no termina en muchas rondas de 15 unidades, sino con una búsqueda exacta con poda que solo calcula el valor. No es una de las estrategias comparadas. Si supera un número fijo de estados, la ronda queda sin óptimo y se cuenta aparte.
+- *Ratio respecto al óptimo.* Se mide en cada ronda: es el valor de los focos asignados dividido entre el máximo que se podía asignar con las unidades libres y los focos pendientes de ese momento. Cuentan los focos asignados aunque después se averíe una unidad, porque se evalúa la decisión y no la suerte posterior. Se excluyen las rondas en las que ningún foco era atendible. Alcanzar el óptimo en todas las rondas no garantiza el mayor valor total, porque ninguna estrategia conoce los focos futuros. El óptimo no se obtiene con la enumeración exhaustiva, que no termina en muchas rondas de 25 unidades, sino con una búsqueda exacta con poda que solo calcula el valor. No es una de las estrategias comparadas. Si supera un número fijo de estados, la ronda queda sin óptimo y se cuenta aparte.
 - *Tiempo hasta la primera solución.* Es el tiempo de búsqueda, sin la enumeración de coaliciones, hasta que la estrategia dispone de una solución completa que podría devolver si se interrumpiera. No dice nada de su calidad. La exhaustiva la tiene en cuanto completa la primera combinación, aunque no puede saber si es la mejor hasta terminar. La voraz y la aleatoria construyen una única solución, así que en ellas coincide con el tiempo total.
 - *Memoria.* Son los bytes que reserva el hilo que ejecuta la búsqueda, también sin la enumeración. Incluye lo que se libera antes de terminar, por lo que es una cota superior de la memoria ocupada a la vez. A cambio, no depende del recolector de basura de Java ni de los demás agentes. De cada ejecución se guarda la búsqueda que más reserva. En Contract Net es la de un solo iniciador.
 - *Tamaño de los mensajes.* Son los bytes del contenido, sin la performativa, el emisor ni el receptor.
@@ -212,6 +212,6 @@ Cuatro de estas medidas necesitan una definición precisa:
 
 Las hipótesis se contrastan así:
 
-- *H1:* con los tiempos y la memoria de IDP frente a la enumeración exhaustiva en las instancias de 8 y 15 unidades. Con 15, solo en las que la enumeración termina dentro del límite de tiempo.
+- *H1:* con los tiempos y la memoria de IDP frente a la enumeración exhaustiva en las instancias de 8, 15 y 25 unidades. Con 25, solo en las que la enumeración termina dentro del límite de tiempo.
 - *H2:* con el instante en que el perfil _anytime_ supera el 90 % del óptimo.
 - *H3:* con la proporción de rondas cuyo reparto está en el núcleo y con el número de unidades con incentivo para desviarse, según el criterio de reparto. La proporción se da también respecto a las rondas en las que existe algún reparto estable, porque en las demás ningún criterio puede estar en el núcleo. Se mide sin averías: los miembros de una coalición que falla no cobran, y la inestabilidad que eso provoca no se debe al criterio.

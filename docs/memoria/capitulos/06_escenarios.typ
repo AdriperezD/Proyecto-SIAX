@@ -8,7 +8,7 @@ Este capítulo define los experimentos con los que se evalúa el sistema: el equ
 
 === Hardware
 
-Todas las medidas de tiempo se han tomado en un mismo portátil, con procesador AMD Ryzen 7 5700U (8 núcleos y 16 hilos) y 14 GiB de memoria disponible para el sistema, con el perfil de energía en modo de ahorro. Los tiempos absolutos dependen de este equipo, por lo que solo interesan las diferencias entre estrategias. El resto de métricas no depende de la máquina, porque todo el azar procede de la semilla y el tiempo de cómputo no consume tiempo de simulación.
+Todas las medidas de tiempo se han tomado en un mismo portátil, con procesador Intel Core i5-10310U (4 núcleos y 8 hilos) y 15 GiB de memoria disponible para el sistema, conectado a la corriente y con el perfil de energía equilibrado. Los tiempos absolutos dependen de este equipo, por lo que solo interesan las diferencias entre estrategias. El resto de métricas no depende de la máquina, porque todo el azar procede de la semilla y el tiempo de cómputo no consume tiempo de simulación.
 
 === Software y versiones
 
@@ -16,8 +16,8 @@ Todas las medidas de tiempo se han tomado en un mismo portátil, con procesador 
   table(
     columns: (1fr, 1fr),
     table.header[Componente][Versión],
-    [Sistema operativo], [Omarchy (Arch Linux), núcleo Linux 7.3.10],
-    [Java], [OpenJDK 21.0.13],
+    [Sistema operativo], [Omarchy (Arch Linux), núcleo Linux 7.3.11],
+    [Java], [OpenJDK 21.0.13.1],
     [Gradle (_wrapper_)], [9.7.1],
     [JaCaMo], [1.3.1],
     [Jason], [3.3.2],
@@ -47,12 +47,12 @@ Este escenario compara la calidad y el coste de las estrategias, y es el que deb
 === Variables
 
 - *Estrategia* (variable que se compara): exhaustiva, voraz, Contract Net y aleatoria.
-- *Número de unidades*: 8, 15 y 25. La exhaustiva se ejecuta con 8 y con 15; en este último caso, con un límite de 120 segundos por ejecución, para medir en cuántas termina.
+- *Número de unidades*: 8, 15 y 25. La exhaustiva se ejecuta con 8 y con 15. Con 25 se ejecuta solo con 15 focos. Con 15 y con 25 tiene un límite de 120 segundos por ejecución, incluido el arranque, para medir en cuántas termina.
 - *Número de focos*: 5, 15 y 30.
 - *Valores fijos*: unidades polivalentes, reparto igualitario, holgura 1 y ninguna avería.
 - *Repeticiones*: 20 semillas por configuración, de la 1 a la 20.
 
-Los tiempos y la memoria se miden aparte, con 15 focos y una sola ejecución a la vez, para que las ejecuciones no compitan por el procesador: con 8 unidades y las cuatro estrategias, y con 25 unidades sin la exhaustiva, en ambos casos con las mismas 20 semillas.
+Los tiempos y la memoria se miden aparte, con 15 focos y una sola ejecución a la vez, para que las ejecuciones no compitan por el procesador: con 8 unidades y las cuatro estrategias, y con 25 unidades, en ambos casos con las mismas 20 semillas. La exhaustiva con 15 unidades también se ejecuta así. Los tiempos y la memoria se resumen con la mediana y el máximo, porque unas pocas ejecuciones concentran la mayor parte y la media no representa a ninguna.
 
 Las ejecuciones que superan el límite no tienen métricas. Como suelen ser las de los escenarios más difíciles, la media de las que terminan no es comparable con la de las demás estrategias. Por eso se indica cuántas han terminado, y las comparaciones usan solo las semillas que ambas estrategias han completado.
 
