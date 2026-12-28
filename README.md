@@ -92,6 +92,7 @@ Si alguna falla o supera el límite, el resto continúa, pero la tarea termina c
 ```bash
 uv run experimentos/analizar.py resultados/experimentos.csv
 uv run experimentos/analizar.py h3.csv --comparar reparto --eje heterogeneidad --salida resultados/analisis_h3
+uv run experimentos/analizar.py --perfiles resultados/perfiles
 ```
 
 Los CSV de los experimentos de la memoria están en `experimentos/resultados/`, uno por tanda; el Anexo C de la memoria indica con qué comando se obtuvo cada uno.
@@ -101,6 +102,11 @@ Admite varios CSV a la vez y compara las estrategias, o el parámetro que se ind
 - `resumen.csv`: número de ejecuciones, media, intervalo de confianza al 95 % (t de Student), desviación típica y mediana de cada métrica.
 - `comparaciones.csv`: cada par de estrategias con las semillas que comparten, porque se enfrentan al mismo escenario. Incluye la prueba de Wilcoxon, su valor p corregido con Holm entre los pares de la misma métrica y configuración, y el tamaño del efecto (correlación biserial por rangos: de -1 a 1, positivo si la primera obtiene valores mayores).
 - Una figura SVG por métrica, con la media y su intervalo. `--eje` elige el parámetro del eje horizontal.
+
+Con `--perfiles`, que se puede combinar con los CSV de totales, analiza además los perfiles _anytime_ de una carpeta. Usa todos los que contiene, también los de tandas anteriores, pero solo los de `exhaustiva`, `idp` e `ip_anytime`, cuya solución final es el óptimo de la ronda. No cuentan las rondas sin focos atendibles. Deja:
+
+- `resumen_perfiles.csv`: las mismas estadísticas para las tres medidas de H2, calculadas en cada ejecución. `porcentaje_rondas_h2` es el porcentaje de rondas que alcanzan el 90 % del óptimo en menos del 5 % de su tiempo de búsqueda; `porcentaje_tiempo_ronda`, la media entre rondas del porcentaje de tiempo que tardan en alcanzarlo, y `porcentaje_tiempo_total`, ese mismo tiempo sumado en todas las rondas entre el tiempo total de búsqueda. En este último pesan más las rondas largas.
+- `perfil_anytime.svg`: la calidad media de la mejor solución según el porcentaje de tiempo de búsqueda transcurrido.
 
 Avisa si alguna configuración tiene menos de 20 ejecuciones, el mínimo que exige el enunciado, o si a alguna estrategia le faltan semillas que tienen las demás. Sin `uv`, se puede usar con Docker:
 

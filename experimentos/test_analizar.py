@@ -9,7 +9,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from analizar import calcular_metricas, comparar, corregir_holm, resumir, tabla_comparaciones
+from analizar import TIEMPOS, calcular_metricas, calcular_perfiles, comparar, corregir_holm, resumir, tabla_comparaciones
 
 
 class AnalizarTest(unittest.TestCase):
@@ -49,6 +49,19 @@ class AnalizarTest(unittest.TestCase):
         datos = pd.DataFrame({"estrategia": ["voraz"] * 2, "semilla": [1, 2], "suma_ratio_optimo": [1.5, 0.0],
                               "rondas_con_optimo": [2, 0]})
         np.testing.assert_allclose([0.75, np.nan], calcular_metricas(datos).ratio_optimo)
+
+    def test_h2_por_ronda_y_sobre_el_tiempo_total(self):
+        # Ronda 1: el 90 % llega al 80 % de 10 ms. Ronda 2: al 1 % de 990 ms. La 3, sin focos atendibles, no cuenta.
+        filas = [(1, 2, 5, 10), (1, 8, 10, 10), (2, 9.9, 9, 990), (2, 500, 10, 990), (3, 1, 0, 1)]
+        datos = pd.DataFrame(filas, columns=["formacion", "ms", "valor", "ms_busqueda"])
+        tabla, curvas = calcular_perfiles(datos.assign(estrategia="ip_anytime", semilla=1))
+        self.assertEqual(1, len(tabla))
+        self.assertAlmostEqual(50, tabla.porcentaje_rondas_h2[0])
+        self.assertAlmostEqual((80 + 1) / 2, tabla.porcentaje_tiempo_ronda[0])
+        self.assertAlmostEqual(100 * (8 + 9.9) / 1000, tabla.porcentaje_tiempo_total[0])
+        # Al 30 % del tiempo la ronda 1 tiene la mitad del valor y la 2, el 90 %.
+        self.assertAlmostEqual((50 + 90) / 2, np.interp(30, TIEMPOS, curvas[0]))
+        self.assertEqual((0, 100), (curvas[0][0], curvas[0][-1]))
 
     def test_solo_compara_ejecuciones_de_la_misma_configuracion(self):
         tabla = pd.DataFrame([{"estrategia": e, "unidades": u, "semilla": s, "mensajes": u + s + (e == "voraz")}

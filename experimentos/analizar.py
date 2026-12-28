@@ -2,9 +2,10 @@
 # requires-python = ">=3.12"
 # dependencies = ["matplotlib==3.11.2", "numpy==2.5.5", "pandas==3.1.2", "scipy==1.18.1"]
 # ///
-"""Estadísticas y figuras de los experimentos, a partir de los CSV de totales. El uso está en el README."""
+"""Estadísticas y figuras de los experimentos, a partir de los CSV de totales y de perfiles. El uso está en el README."""
 
 import argparse
+import re
 from itertools import combinations
 from pathlib import Path
 
@@ -53,6 +54,15 @@ ORDEN = {
 }
 COLORES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]
 MARCADORES = ["o", "s", "^", "D", "v", "P"]
+
+# Estrategias cuya solución final es el óptimo de la ronda: solo en ellas el perfil mide la calidad respecto a él.
+EXACTAS = ["exhaustiva", "idp", "ip_anytime"]
+# H2: el 90 % del óptimo en menos del 5 % del tiempo de búsqueda.
+CALIDAD_H2 = 90
+TIEMPO_H2 = 5
+METRICAS_PERFIL = ["porcentaje_rondas_h2", "porcentaje_tiempo_ronda", "porcentaje_tiempo_total"]
+# Porcentajes del tiempo de búsqueda en los que se dibuja el perfil.
+TIEMPOS = np.geomspace(0.1, 100, 200)
 
 
 def leer(ficheros):
@@ -205,14 +215,120 @@ def dibujar(resumen, metrica, factor, eje, destino):
     plt.close(figura)
 
 
+def leer_perfiles(carpeta):
+    """Reúne los perfiles de las estrategias exactas. Los parámetros se obtienen del nombre de la ejecución."""
+    ficheros = sorted(carpeta.glob("*.csv"))
+    if not ficheros:
+        raise SystemExit(f"no hay ningún CSV en {carpeta}")
+    datos = pd.concat([pd.read_csv(f) for f in ficheros], ignore_index=True)
+    datos = datos[datos.estrategia.isin(EXACTAS)]
+    if datos.empty:
+        raise SystemExit(f"en {carpeta} no hay perfiles de ninguna estrategia exacta: {', '.join(EXACTAS)}")
+    nombre = re.compile(r"_(?P<reparto>[a-z_]+)_(?P<heterogeneidad>[a-z]+)_s-?\d+_u(?P<unidades>\d+)_f(?P<focos>\d+)"
+                        r"_m(?P<permutaciones>\d+)_p(?P<fallos>[^_]+)_h(?P<holgura>[^_]+)")
+    parametros = {}
+    for ejecucion, estrategia in datos[["ejecucion_id", "estrategia"]].drop_duplicates().itertuples(index=False):
+        partes = nombre.fullmatch(ejecucion.removeprefix(estrategia))
+        if not partes:
+            raise SystemExit(f"nombre de ejecución no reconocido: {ejecucion}")
+        parametros[ejecucion] = {c: v if c in ("reparto", "heterogeneidad") else float(v) if c in ("fallos", "holgura")
+                                 else int(v) for c, v in partes.groupdict().items()}
+    return datos.join(pd.DataFrame.from_dict(parametros, orient="index"), on="ejecucion_id")
+
+
+def calcular_perfiles(datos):
+    """
+    Resume cada ejecución: H2 medida en cada ronda y sobre el tiempo total, y calidad media de sus rondas en cada uno
+    de los TIEMPOS. No cuentan las rondas en las que no se podía atender ningún foco.
+    """
+    claves = [p for p in PARAMETROS if p in datos] + ["semilla"]
+    filas, curvas = [], []
+    for config, ejecucion in agrupar(datos, claves):
+        porcentajes, calidades, ms_hasta, ms_total = [], [], 0, 0
+        for _, ronda in ejecucion.groupby("formacion"):
+            final, total = ronda.valor.iloc[-1], ronda.ms_busqueda.iloc[0]
+            if final == 0:
+                continue
+            # Los tiempos son medianas de varias repeticiones, así que el de la última solución puede superar al total.
+            ms = ronda.ms.clip(upper=total).to_numpy()
+            calidad = 100 * ronda.valor.to_numpy() / final
+            hasta = ms[np.argmax(calidad >= CALIDAD_H2)]
+            ms_hasta += hasta
+            ms_total += total
+            porcentajes.append(100 * hasta / total)
+            encontradas = np.searchsorted(100 * ms / total, TIEMPOS, side="right")
+            calidades.append(np.concatenate([[0], calidad])[encontradas])
+        if porcentajes:
+            filas.append({**config, "porcentaje_rondas_h2": 100 * np.mean(np.array(porcentajes) < TIEMPO_H2),
+                          "porcentaje_tiempo_ronda": np.mean(porcentajes), "porcentaje_tiempo_total": 100 * ms_hasta / ms_total})
+            curvas.append(np.mean(calidades, axis=0))
+    return pd.DataFrame(filas), np.array(curvas)
+
+
+def dibujar_perfiles(tabla, curvas, destino):
+    """Calidad media de la mejor solución según el tiempo de búsqueda, con un panel por configuración."""
+    variables = [p for p in PARAMETROS if p in tabla and p != "estrategia" and tabla[p].nunique() > 1]
+    paneles = agrupar(tabla, variables)
+    columnas = min(3, len(paneles))
+    filas = -(-len(paneles) // columnas)
+    figura, ejes = plt.subplots(filas, columnas, figsize=(max(4.2, 2.9 * columnas), 2.5 * filas + 0.6),
+                                sharex=True, sharey=True, squeeze=False, layout="constrained")
+    opciones = ordenar("estrategia", tabla.estrategia)
+    lineas = {}
+    for ax, (config, g) in zip(ejes.flat, paneles):
+        ax.axhline(CALIDAD_H2, color="#9c9c9c", linewidth=0.8, linestyle=":")
+        ax.axvline(TIEMPO_H2, color="#9c9c9c", linewidth=0.8, linestyle=":")
+        for opcion in opciones:
+            suyas = curvas[(g.index[g.estrategia == opcion])]
+            if len(suyas) > 0:
+                k = ORDEN["estrategia"].index(opcion)
+                lineas[opcion], = ax.plot(TIEMPOS, suyas.mean(axis=0), color=COLORES[k], linewidth=2,
+                                          linestyle=["-", "--", "-."][EXACTAS.index(opcion)])
+        ax.set_xscale("log")
+        ax.set_xticks([0.1, 1, TIEMPO_H2, 100], ["0,1", "1", str(TIEMPO_H2), "100"])
+        ax.set_xticks([], minor=True)
+        ax.set_yticks([0, 25, 50, 75, CALIDAD_H2, 100])
+        ax.set_title(", ".join(f"{k}: {v}" for k, v in config.items()), fontsize=9)
+        ax.spines[["top", "right"]].set_visible(False)
+    for ax in list(ejes.flat)[len(paneles):]:
+        ax.set_visible(False)
+    figura.supxlabel("Tiempo de búsqueda (%)", fontsize=9)
+    figura.supylabel("Calidad respecto al óptimo (%)", fontsize=9)
+    figura.legend([lineas[o] for o in opciones], [o.replace("_", " ") for o in opciones], loc="outside upper center",
+                  ncols=len(opciones), frameon=False, fontsize=9)
+    figura.savefig(destino, metadata={"Date": None})
+    plt.close(figura)
+
+
+def analizar_perfiles(carpeta, salida):
+    tabla, curvas = calcular_perfiles(leer_perfiles(carpeta))
+    if tabla.empty:
+        raise SystemExit(f"en {carpeta} no hay ninguna ronda con focos atendibles")
+    avisar(tabla, "estrategia")
+    tabla_resumen(tabla, METRICAS_PERFIL).astype({"n": int}).to_csv(salida / "resumen_perfiles.csv", index=False)
+    dibujar_perfiles(tabla, curvas, salida / "perfil_anytime.svg")
+    print(f"{len(tabla)} perfiles analizados en {salida}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("csv", nargs="+", type=Path, help="CSV de totales, como resultados/experimentos.csv")
+    parser.add_argument("csv", nargs="*", type=Path, help="CSV de totales, como resultados/experimentos.csv")
+    parser.add_argument("--perfiles", type=Path, help="carpeta con los perfiles anytime, como resultados/perfiles")
     parser.add_argument("--comparar", default="estrategia", choices=PARAMETROS, help="parámetro cuyas opciones se comparan")
     parser.add_argument("--eje", choices=PARAMETROS, help="eje horizontal; por defecto, el primer número que varía")
     parser.add_argument("--salida", type=Path, default=Path("resultados/analisis"))
     args = parser.parse_args()
+    if not args.csv and not args.perfiles:
+        parser.error("hay que indicar algún CSV de totales o --perfiles")
+    args.salida.mkdir(parents=True, exist_ok=True)
+    plt.rcParams.update({"font.size": 9, "svg.hashsalt": "rescate", "axes.edgecolor": "#9c9c9c"})
+    if args.csv:
+        analizar_totales(args)
+    if args.perfiles:
+        analizar_perfiles(args.perfiles, args.salida)
 
+
+def analizar_totales(args):
     datos = leer(args.csv)
     for p in {args.comparar, args.eje} - {None}:
         if p not in datos:
@@ -223,12 +339,10 @@ def main():
     varian = [p for p in PARAMETROS if p in tabla and p != args.comparar and tabla[p].nunique() > 1]
     eje = args.eje or next((p for p in varian if pd.api.types.is_numeric_dtype(tabla[p])), args.comparar)
 
-    args.salida.mkdir(parents=True, exist_ok=True)
     resumen = tabla_resumen(tabla, metricas)
     comparaciones = tabla_comparaciones(tabla, metricas, args.comparar)
     for nombre, t in (("resumen", resumen), ("comparaciones", comparaciones)):
         t.astype({c: int for c in ("n", "empates") if c in t}).to_csv(args.salida / f"{nombre}.csv", index=False)
-    plt.rcParams.update({"font.size": 9, "svg.hashsalt": "rescate", "axes.edgecolor": "#9c9c9c"})
     for m in metricas:
         # Una métrica que vale lo mismo en todas las ejecuciones no necesita figura.
         if tabla[m].nunique() > 1:
