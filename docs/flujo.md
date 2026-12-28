@@ -11,7 +11,7 @@
 ./gradlew run -Pestrategia=voraz        -Psemilla=7 -Pfocos=5 -Pholgura=0.5  # con plazos más ajustados
 ```
 
-La variante se deduce de la estrategia introducida en los parámetros. Una estrategia desconocida, o reconocida pero sin implementar (`-Pestrategia=idp`), detiene el SMA con un error.
+La variante se deduce de la estrategia introducida en los parámetros. Una estrategia desconocida detiene el SMA con un error.
 
 ## Flujo
 

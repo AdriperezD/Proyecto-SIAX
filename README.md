@@ -19,7 +19,7 @@ Todos los parámetros son opcionales porque tienen un valor por defecto y se pas
 
 | Parámetro | Valores aceptados | Por defecto | Descripción |
 | --- | --- | --- | --- |
-| `estrategia` | `voraz`, `exhaustiva`, `aleatoria`, `contract_net` | `voraz` | Algoritmo de formación de coaliciones. |
+| `estrategia` | `voraz`, `exhaustiva`, `idp`, `ip_anytime`, `aleatoria`, `contract_net` | `voraz` | Algoritmo de formación de coaliciones. |
 | `reparto` | `igualitario`, `proporcional`, `shapley`, `shapley_aproximado` | `igualitario` | Criterio con el que cada coalición se reparte el valor de su foco. |
 | `permutaciones` | Entero ≥ 1 | `1000` | Órdenes que muestrea `shapley_aproximado`; no afecta al resto. |
 | `heterogeneidad` | `polivalentes`, `especializadas` | `polivalentes` | Unidades con varios roles posibles o con uno solo. |
@@ -29,14 +29,14 @@ Todos los parámetros son opcionales porque tienen un valor por defecto y se pas
 | `fallos` | Número entre 0 y 1 | `0` | Probabilidad de que una unidad se averíe en cada viaje. |
 | `holgura` | Número > 0 | `1` | Factor que multiplica el margen entre la aparición de cada foco y su plazo, que se sortea entre 5 y 20 instantes. Con menos de 1 hay más presión temporal. |
 
-Las estrategias `idp` e `ip_anytime` también se reconocen, pero **aún no están implementadas**: la ejecución se detiene con un error.
+Las estrategias `idp` e `ip_anytime` obtienen el óptimo de cada ronda. Admiten como máximo 26 elementos por ronda, entre unidades que pueden atender algún foco y focos atendibles; con más, la ejecución se detiene con un error. Son viables con 8 y 15 unidades; con 25 casi siempre superan ese máximo o tardan demasiado.
 
 La ejecución termina sola cuando no queda ningún foco activo ni por aparecer. Las métricas se guardan en `resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>_p<fallos>_h<holgura>.csv`; repetir una configuración sobrescribe su fichero. Las columnas `suma_*` acumulan un valor por reparto o por ronda. Las medias se obtienen así:
 
 - **Porcentaje del valor conseguido:** `100 * valor_total / valor_focos`, donde `valor_focos` suma el valor de todos los focos, resueltos o no.
 - **Ratio respecto al óptimo:** `suma_ratio_optimo / rondas_con_optimo`. En cada ronda compara el valor de los focos asignados con el máximo que se podía asignar con las unidades libres y los focos pendientes de ese momento. No se cuentan las rondas en las que ningún foco era atendible, ni las de `rondas_sin_optimo`, cuyo óptimo exige demasiado cómputo.
 - **Tamaño de los mensajes:** `bytes_mensajes / mensajes`. Se cuentan los bytes del contenido, sin la performativa, el emisor ni el receptor.
-- **Tiempo hasta la primera solución:** `ms_primera_solucion / rondas`. Es la parte de `ms_busqueda` que pasa hasta que la estrategia tiene una solución completa que podría devolver; para contar desde el inicio de la ronda hay que sumarle `ms_enumeracion`. Solo `exhaustiva` tiene soluciones antes de terminar; en las demás coincide con `ms_busqueda`.
+- **Tiempo hasta la primera solución:** `ms_primera_solucion / rondas`. Es la parte de `ms_busqueda` que pasa hasta que la estrategia tiene una solución completa que podría devolver; para contar desde el inicio de la ronda hay que sumarle `ms_enumeracion`. Solo `exhaustiva` e `ip_anytime` tienen soluciones antes de terminar; en las demás coincide con `ms_busqueda`.
 - **Gini:** `suma_gini / (focos_resueltos - repartos_con_pago_negativo)`, porque el índice no está definido con pagos negativos.
 - **Estabilidad interna:** `repartos_en_nucleo_interno / focos_resueltos`, la proporción de repartos en los que ningún subgrupo de la coalición ganaría más por su cuenta.
 - **Error de Shapley:** `suma_error_shapley / focos_resueltos`. Solo tiene sentido con `shapley_aproximado`; con los demás criterios vale 0.
@@ -46,6 +46,8 @@ La ejecución termina sola cuando no queda ningún foco activo ni por aparecer. 
 El ratio mide cada ronda por separado: alcanzar el óptimo en todas no garantiza el mayor `valor_total`. Tampoco depende de las averías, porque cuenta las coaliciones formadas aunque después se disuelvan.
 
 Además, `resultados/eventos/` contiene, con el mismo nombre, un CSV con el detalle de cada ejecución: una fila por evento y métrica, con las columnas `ejecucion_id`, `semilla`, `configuracion`, `tiempo_ciclo`, `agente`, `evento`, `metrica` y `valor`. Las métricas son las mismas que las del CSV de totales, que se obtienen sumando sus filas (o con el máximo, en `bytes_busqueda_maximo` e `incentivo_maximo`). `tiempo_ciclo` es el instante de la simulación: el de cierre en los focos y en las medidas de su reparto, el de apertura en cada ronda y en su óptimo, y el actual en el resto. `agente` es quien registra el evento.
+
+En `resultados/perfiles/`, también con el mismo nombre, está el perfil _anytime_: cómo mejora la solución durante cada búsqueda. Tiene una fila por solución de más valor que la anterior, con los milisegundos que tarda en encontrarse (`ms`), su `valor`, la `cota` (lo máximo que podía valer el óptimo según lo explorado hasta entonces) y la duración total, `ms_busqueda`. `formacion` numera las búsquedas de la ejecución. Las estrategias sin soluciones intermedias tienen una sola fila por búsqueda.
 
 Si algún parámetro no es válido o se produce un error, el programa termina con código de salida 1.
 
