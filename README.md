@@ -6,6 +6,8 @@ Una simulación de un escenario de emergencia en el que múltiples focos aparece
 
 - Java 21. El resto de dependencias, incluidos Gradle y JaCaMo, las descarga el wrapper (`./gradlew`; en Windows, `gradlew.bat`).
 
+También se puede ejecutar con [Docker](#docker), sin instalar Java.
+
 ## Ejecución
 
 ```bash
@@ -43,6 +45,20 @@ La ejecución termina sola cuando no queda ningún foco activo ni por aparecer. 
 El ratio mide cada ronda por separado: alcanzar el óptimo en todas no garantiza el mayor `valor_total`. Tampoco depende de las averías, porque cuenta las coaliciones formadas aunque después se disuelvan.
 
 Si algún parámetro no es válido o se produce un error, el programa termina con código de salida 1.
+
+## Docker
+
+La imagen contiene Java 21, todas las dependencias y el sistema compilado. Construirla necesita conexión a internet y tarda varios minutos; después se puede usar sin conexión. Hay que volver a construirla si cambia el código.
+
+```bash
+docker build -t rescate .
+mkdir -p resultados
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/resultados:/app/resultados" rescate run -Pestrategia=voraz -Psemilla=7
+```
+
+Lo que se escribe después de `rescate` son los argumentos de `./gradlew`, así que también sirven `experimentos` y `testJaCaMo`. Los CSV quedan en la carpeta `resultados/` del ordenador; `--user` hace que en Linux pertenezcan al usuario y no a `root`. En Windows (PowerShell) hay que omitirlo y escribir `${PWD}` en lugar de `$PWD`.
+
+Los tiempos de cómputo solo son comparables entre ejecuciones hechas en la misma máquina y de la misma forma, siempre con Docker o siempre sin él.
 
 ## Experimentos
 
