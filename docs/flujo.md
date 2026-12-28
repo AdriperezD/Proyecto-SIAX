@@ -68,8 +68,8 @@ main.jcm (fijo) ──► artefacto Configuracion ── publica estrategia, var
                         │  ◄── PUNTO DE CONVERGENCIA 2 (mismo plan en las dos variantes)
                         │      Requiere haber llamado a abrirRonda al formar las coaliciones
                         ├──► registrar(gini(G)) o registrar(pago_negativo), registrar(estabilidad_interna(B)) y registrar(error_shapley(E)), por foco
-                        └──► registrar(estabilidad(...)) y registrar(ronda_cerrada) en Recolector
+                        └──► registrar(estabilidad(...)) y registrar(ronda_cerrada) en Recolector (siempre con el instante: registrar(evento, tau))
                         ▼
        sin focos activos ni por aparecer, con todas las rondas cerradas y las coaliciones disueltas ──► lanzador: registrar los focos cerrados, calcularOptimo(R) y registrar(optimo_ronda(Valor, Optimo)) por ronda, y exportar(fichero) en Recolector
-                                        → resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>_p<fallos>_h<holgura>.csv → .stopMAS
+                                        → resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>_p<fallos>_h<holgura>.csv, y el detalle por evento en resultados/eventos/ → .stopMAS
 ```

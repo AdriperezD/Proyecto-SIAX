@@ -23,7 +23,7 @@ class MetricasTest {
 
     private void registrar(String... eventos) throws ParseException {
         for (String e : eventos) {
-            metricas.registrar(ASSyntax.parseLiteral(e));
+            metricas.registrar(ASSyntax.parseLiteral(e), "u1", 0);
         }
     }
 
@@ -99,6 +99,29 @@ class MetricasTest {
                 rondas_con_reparto,rondas_en_nucleo,rondas_con_nucleo_no_vacio,unidades_con_incentivo,incentivo_maximo,\
                 repartos_en_nucleo_interno,suma_gini,repartos_con_pago_negativo,suma_error_shapley,obligaciones_incumplidas
                 voraz,7,6.0,1.0,0.0,1.0,20.0,12.5,0.25,0.5,640.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+                """, Files.readString(fichero));
+    }
+
+    @Test
+    void elCsvDeEventosLlevaLoQueAportaCadaUnoEnOrdenDeInstante(@TempDir Path dir) throws IOException, ParseException {
+        Map<String, Object> configuracion = new LinkedHashMap<>();
+        configuracion.put("estrategia", "voraz");
+        configuracion.put("semilla", 7);
+        configuracion.put("unidades", 8);
+        Path fichero = dir.resolve("eventos/prueba.csv");
+        metricas.registrar(ASSyntax.parseLiteral("foco_cerrado(resuelto, 6)"), "lanzador", 9);
+        metricas.registrar(ASSyntax.parseLiteral("mensaje(20)"), "u1", 0);
+        // Una aportación de 0 también es una medida, pero una ronda sin nada que atender no lo es.
+        metricas.registrar(ASSyntax.parseLiteral("estabilidad_interna(false)"), "lanzador", 9);
+        metricas.registrar(ASSyntax.parseLiteral("optimo_ronda(0, 0)"), "lanzador", 0);
+        metricas.exportarEventos(fichero, "prueba", configuracion);
+        assertEquals("""
+                ejecucion_id,semilla,configuracion,tiempo_ciclo,agente,evento,metrica,valor
+                prueba,7,estrategia=voraz;unidades=8,0.0,u1,mensaje,mensajes,1.0
+                prueba,7,estrategia=voraz;unidades=8,0.0,u1,mensaje,bytes_mensajes,20.0
+                prueba,7,estrategia=voraz;unidades=8,9.0,lanzador,foco_cerrado,focos_resueltos,1.0
+                prueba,7,estrategia=voraz;unidades=8,9.0,lanzador,foco_cerrado,valor_total,6.0
+                prueba,7,estrategia=voraz;unidades=8,9.0,lanzador,estabilidad_interna,repartos_en_nucleo_interno,0.0
                 """, Files.readString(fichero));
     }
 }

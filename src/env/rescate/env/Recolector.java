@@ -12,7 +12,8 @@ import jason.asSyntax.parser.ParseException;
 
 /**
  * Recolector de las métricas de una ejecución. Publica cada una como una propiedad observable con su
- * nombre, por ejemplo {@code valor_total(V)}, y las exporta en un CSV por ejecución.
+ * nombre, por ejemplo {@code valor_total(V)}, y al terminar exporta un CSV con los totales y otro con lo que ha aportado
+ * cada evento.
  */
 public class Recolector extends Artifact {
 
@@ -34,12 +35,15 @@ public class Recolector extends Artifact {
         metricas.valores().forEach(this::defineObsProperty);
     }
 
-    /** Acumula un evento de los que admite {@link Metricas#registrar}. Falla si no es válido. */
+    /**
+     * Acumula un evento de los que admite {@link Metricas#registrar}, que corresponde al instante {@code tau}, a
+     * nombre del agente que lo registra. Falla si no es válido.
+     */
     @OPERATION
-    void registrar(Object evento) {
+    void registrar(Object evento, double tau) {
         try {
             // JaCa entrega los átomos como String, así que se interpreta el texto del término.
-            metricas.registrar(ASSyntax.parseLiteral(evento.toString()));
+            metricas.registrar(ASSyntax.parseLiteral(evento.toString()), getCurrentOpAgentId().getAgentName(), tau);
         } catch (ParseException | IllegalArgumentException e) {
             failed("evento no válido: " + evento + ": " + e.getMessage());
         }
@@ -52,11 +56,19 @@ public class Recolector extends Artifact {
         });
     }
 
-    /** Escribe el CSV de la ejecución ({@link Metricas#exportar}). Falla si no se puede escribir. */
+    /**
+     * Escribe en {@code fichero} el CSV con los totales de la ejecución ({@link Metricas#exportar}) y, con el mismo
+     * nombre, el de sus eventos ({@link Metricas#exportarEventos}) en el subdirectorio {@code eventos}. El nombre sin
+     * extensión identifica la ejecución. Falla si no se pueden escribir.
+     */
     @OPERATION
     void exportar(String fichero) {
         try {
-            metricas.exportar(Path.of(fichero), configuracion);
+            Path totales = Path.of(fichero);
+            String nombre = totales.getFileName().toString();
+            metricas.exportar(totales, configuracion);
+            metricas.exportarEventos(totales.resolveSibling("eventos").resolve(nombre), nombre.replaceFirst("\\.csv$", ""),
+                    configuracion);
         } catch (IOException e) {
             failed("no se ha podido escribir " + fichero + ": " + e);
         }

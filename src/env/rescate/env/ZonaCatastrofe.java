@@ -348,7 +348,8 @@ public class ZonaCatastrofe extends Artifact {
     }
 
     /**
-     * Retira la propiedad {@code foco_activo(Id)}. La invoca la tarea del foco al resolverse o caducar;
+     * Publica {@code cierre(Id, Tau)}, con el instante en que se ha cerrado el foco (su plazo, si ha caducado), y
+     * retira la propiedad {@code foco_activo(Id)}. La invoca la tarea del foco al resolverse o caducar;
      * no lo retira si la zona no lo tiene publicado. {@code libera} indica si tenía una coalición asignada,
      * cuyas unidades quedan libres.
      */
@@ -357,6 +358,8 @@ public class ZonaCatastrofe extends Artifact {
         tareas.remove(id);
         asignaciones.remove(id);
         unidadesLiberadas |= libera;
+        // Si caduca es porque el tiempo va a avanzar, así que el instante actual es el último de su plazo.
+        defineObsProperty("cierre", new Atom(id), instante());
         if (hasObsPropertyByTemplate("foco_activo", new Atom(id))) {
             removeObsPropertyByTemplate("foco_activo", new Atom(id));
         }

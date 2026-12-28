@@ -5,10 +5,10 @@
 @[test]
 +!test_registrar_actualiza_las_metricas_observables
     <- !crear_recolector(recolector_registrar, R);
-       registrar(mensaje(10))[artifact_id(R)];
-       registrar(computo(3, 0.25, 0.5, 640))[artifact_id(R)];
-       registrar(foco_cerrado(resuelto, 6))[artifact_id(R)];
-       registrar(foco_cerrado(caducado, 4))[artifact_id(R)];
+       registrar(mensaje(10), 0)[artifact_id(R)];
+       registrar(computo(3, 0.25, 0.5, 640), 0)[artifact_id(R)];
+       registrar(foco_cerrado(resuelto, 6), 0)[artifact_id(R)];
+       registrar(foco_cerrado(caducado, 4), 0)[artifact_id(R)];
        !assert_true(mensajes(1)[artifact_id(R)]);
        !assert_true(bytes_mensajes(10)[artifact_id(R)]);
        !assert_true(ms_enumeracion(3)[artifact_id(R)]);
@@ -22,7 +22,7 @@
 @[test]
 +!test_registrar_falla_con_un_evento_desconocido
     <- !crear_recolector(recolector_desconocido, R);
-       registrar(otro(1))[artifact_id(R)];
+       registrar(otro(1), 0)[artifact_id(R)];
        !assert_true(false).
 -!test_registrar_falla_con_un_evento_desconocido[error(action_failed)] <- !assert_true(true).
 
@@ -43,7 +43,7 @@
        // Deja pasar los eventos de la publicación inicial.
        .wait(200);
        +vigilado(R);
-       registrar(mensaje(10))[artifact_id(R)];
+       registrar(mensaje(10), 0)[artifact_id(R)];
        .wait(mensajes(1)[artifact_id(R)], 2000);
        .wait(200);
        !assert_false(republicada(R)).

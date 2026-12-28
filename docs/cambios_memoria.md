@@ -66,6 +66,8 @@ Diseño de la evaluación:
 - [ ] **Perfil _anytime_** (métricas). Sin implementar: depende de IP.
 - [ ] `CalculadoraShapley` (`tab-artefactos`): añadir `calcularOptimo(r)`, que usa `lanzador` al final de la ejecución para no interferir en los tiempos medidos.
 
+- [ ] **CSV por evento** (`tab-artefactos`). Lo exige el anexo A.3 del enunciado. `registrar(evento, tau)` recibe también el instante, y `exportar(fichero)` escribe, además de los totales, `eventos/<nombre>.csv`, con una fila por evento y métrica. `ZonaCatastrofe` publica `cierre(t, tau)`, el instante en que se cierra cada foco (su plazo, si caduca).
+
 ## Capítulo 5: implementación
 
 Redactado según el código. Quedan huecos marcados con `#pendiente` en el propio capítulo y en el anexo D (estrategias IDP e IP). Al completarlos todos hay que retirar también la función `pendiente` de `plantilla.typ`:
@@ -80,6 +82,7 @@ Redactado según el código. Quedan huecos marcados con `#pendiente` en el propi
 ## Anexo D: manual
 
 - [ ] Añadir el parámetro `holgura`, las columnas `bytes_mensajes`, `ms_primera_solucion`, `bytes_busqueda_maximo`, `rondas_con_optimo`, `rondas_sin_optimo` y `suma_ratio_optimo`, y el sufijo `_h<holgura>` del nombre del CSV. Las columnas `suma_*` ya no son todas por reparto.
+- [ ] Explicar el CSV por evento de `resultados/eventos/` y sus columnas.
 
 ## Capítulos 7 y 8: resultados y discusión
 

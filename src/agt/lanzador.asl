@@ -46,16 +46,21 @@
            .create_agent(I, "unidad_descentralizada.asl");
        }.
 
++ronda(R, Tau) : R > 0
+    <- +apertura(R, Tau);
+       !solicitar_reparto(R, Tau).
+
 // Sin coordinador, el reparto de cada ronda lo solicita este agente, que no interviene en la negociación. Las
 // coaliciones ya están formadas cuando avanza el tiempo.
-+ronda(R, Tau) : R > 0 & variante(descentralizada)
++!solicitar_reparto(R, Tau) : variante(descentralizada)
     <- .wait(instante(Ahora) & Ahora > Tau);
        .findall(asignacion(T, C), coalicion_asignada(R, T, C), Asignaciones);
        for (.member(asignacion(T, _), Asignaciones)) {
            lookupArtifact(T, Tarea);
            focus(Tarea);
        };
-       !repartir_ronda(R, Asignaciones).
+       !repartir_ronda(R, Tau, Asignaciones).
++!solicitar_reparto(_, _).
 
 // La ejecución termina cuando no queda ningún foco activo ni por aparecer.
 // Atómico: los cierres pendientes no se evalúan hasta que consta que ha terminado.
@@ -81,8 +86,8 @@
        .findall([T, E], estado(T, E), Estados);
        .print("Simulación terminada tras ", UltimaRonda, " rondas: ", Estados);
        // Lo registra este agente, y no quien atiende, para que esté completo antes de exportar.
-       for (estado(T, E) & foco(T, _, _, _, _, W)) {
-           registrar(foco_cerrado(E, W));
+       for (estado(T, E) & foco(T, _, _, _, _, W) & cierre(T, Tau)) {
+           registrar(foco_cerrado(E, W), Tau);
        };
        // Se calcula al final, cuando ninguna estrategia está midiendo su tiempo de cómputo.
        for (.range(Ronda, 1, UltimaRonda)) {
@@ -107,13 +112,14 @@
 // Compara el valor de los focos asignados en la ronda R con el óptimo de esa ronda. Cuentan aunque después se averíe
 // alguna unidad, porque se mide la calidad de las coaliciones formadas.
 +!medir_calidad(R)
-    <- calcularOptimo(R, Calculado, Optimo);
+    <- ?apertura(R, Tau);
+       calcularOptimo(R, Calculado, Optimo);
        .findall(W, coalicion_asignada(R, T, _) & foco(T, _, _, _, _, W), Valores);
-       !registrar_calidad(R, math.sum(Valores), Calculado, Optimo).
+       !registrar_calidad(R, Tau, math.sum(Valores), Calculado, Optimo).
 
-+!registrar_calidad(R, Valor, true, Optimo)
++!registrar_calidad(R, Tau, Valor, true, Optimo)
     <- .print("Ronda ", R, ": valor asignado ", Valor, " de un óptimo de ", Optimo);
-       registrar(optimo_ronda(Valor, Optimo)).
-+!registrar_calidad(R, _, false, _)
+       registrar(optimo_ronda(Valor, Optimo), Tau).
++!registrar_calidad(R, Tau, _, false, _)
     <- .print("Ronda ", R, ": el óptimo exige demasiado cómputo");
-       registrar(optimo_no_calculado).
+       registrar(optimo_no_calculado, Tau).

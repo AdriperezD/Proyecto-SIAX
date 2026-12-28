@@ -10,6 +10,7 @@
        joinWorkspace(mensajeria, _);
        makeArtifact(recolector, "rescate.env.Recolector", [voraz, igualitario, 1000, polivalentes, 1, 8, 3, 0, 1], R);
        focus(R);
+       +instante(0);
        .my_name(Yo);
        // Como término ocupa 26 bytes: aceptada(1,2,t3,sanitario).
        !enviar(Yo, tell, aceptada(1, 2, t3, sanitario));

@@ -6,5 +6,6 @@
 +!enviar(Destino, Fuerza, Contenido)
     <- .concat("", Contenido, Texto);
        .length(Texto, Bytes);
-       registrar(mensaje(Bytes));
+       ?instante(Tau);
+       registrar(mensaje(Bytes), Tau);
        .send(Destino, Fuerza, Contenido).

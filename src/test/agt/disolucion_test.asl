@@ -1,5 +1,5 @@
 // Comprueba la disolución de las coaliciones. El propio agente de test crea la coalición y es su único miembro,
-// y su propio estado(T, E) hace de propiedad de la tarea.
+// y sus propios estado(T, E) e instante(Tau) hacen de propiedades de la tarea y de la zona.
 
 { include("tester_agent.asl") }
 { include("organizacion.asl") }
@@ -13,6 +13,7 @@
        focus(Org);
        makeArtifact(recolector, "rescate.env.Recolector", [voraz, igualitario, 1000, polivalentes, 1, 8, 3, 0, 1], R);
        focus(R);
+       +instante(0);
        // Foco resuelto: no se incumple nada.
        !formar(t1);
        !lograr(t1, desplazarse);

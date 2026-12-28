@@ -48,7 +48,8 @@
        !assert_true(estado(F, pendiente)[artifact_id(T)]);
        avanzarTiempo(u1)[artifact_id(Z)];
        !assert_true(estado(F, caducado)[artifact_id(T)]);
-       !assert_false(foco_activo(F)[artifact_id(Z)]).
+       !assert_false(foco_activo(F)[artifact_id(Z)]);
+       !assert_true(cierre(F, Dl)[artifact_id(Z)]).
 
 // Cada aparición de focos abre una ronda sin avanzar el tiempo. Después no hay más, aunque queden focos
 // pendientes, porque no se libera ninguna unidad.

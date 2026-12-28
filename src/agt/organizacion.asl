@@ -102,9 +102,10 @@ nombre_esquema(R, T, Esquema) :- .concat("atender_", T, "_", R, Esquema).
        };
        .length(Incumplidores, N);
        .wait(.count(incumplida(Normas, _, _), N));
+       ?instante(Tau);
        for (incumplida(Normas, Ag, Objetivo)) {
            .print("Obligación incumplida en ", NombreEsquema, ": ", Ag, " no ha cumplido ", Objetivo);
-           registrar(obligacion_incumplida);
+           registrar(obligacion_incumplida, Tau);
        }.
 +oblUnfulfilled(obligation(Ag, _, done(E, Objetivo, Ag), vencido(E, Ag)))[artifact_id(Normas)]
     <- +incumplida(Normas, Ag, Objetivo).

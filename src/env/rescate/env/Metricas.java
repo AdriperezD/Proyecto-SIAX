@@ -3,9 +3,13 @@ package rescate.env;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import jason.NoValueException;
@@ -14,7 +18,8 @@ import jason.asSyntax.NumberTerm;
 
 /**
  * Métricas acumuladas de una ejecución. Todas empiezan en 0 y cada evento registrado se suma a las que
- * le corresponden, salvo las que son un máximo, que conservan el mayor valor registrado.
+ * le corresponden, salvo las que son un máximo, que conservan el mayor valor registrado. También guarda lo que aporta
+ * cada evento, para poder analizar la ejecución paso a paso.
  */
 public final class Metricas {
 
@@ -57,8 +62,15 @@ public final class Metricas {
     /** Obligaciones de la organización que seguían sin cumplirse al caducar el foco o averiarse la unidad. */
     public static final String OBLIGACIONES_INCUMPLIDAS = "obligaciones_incumplidas";
 
+    /** Métricas que conservan el mayor valor registrado en lugar de sumarlos. */
+    private static final Set<String> MAXIMOS = Set.of(BYTES_BUSQUEDA_MAXIMO, INCENTIVO_MAXIMO);
+
+    /** Lo que aporta a una métrica el evento que registra un agente en un instante de la simulación. */
+    private record Aportacion(double tau, String agente, String evento, String metrica, double valor) {}
+
     /** Valor de cada métrica, en el orden de las columnas del CSV. */
     private final Map<String, Double> valores = new LinkedHashMap<>();
+    private final List<Aportacion> aportaciones = new ArrayList<>();
 
     public Metricas() {
         for (String metrica : new String[] {
@@ -73,7 +85,7 @@ public final class Metricas {
     }
 
     /**
-     * Acumula un evento:
+     * Acumula un evento que registra {@code agente} y que corresponde al instante {@code tau}:
      * <ul>
      *   <li>{@code mensaje(Bytes)}: un agente envía a otro un mensaje cuyo contenido ocupa {@code Bytes}.</li>
      *   <li>{@code computo(Enumeracion, PrimeraSolucion, Busqueda, Bytes)}: cómputo de una formación de
@@ -99,31 +111,40 @@ public final class Metricas {
      *
      * @throws IllegalArgumentException si el evento no es ninguno de los anteriores
      */
-    public void registrar(Literal evento) {
+    public void registrar(Literal evento, String agente, double tau) {
+        aportar(evento).forEach((metrica, valor) -> {
+            valores.merge(metrica, valor, MAXIMOS.contains(metrica) ? Double::max : Double::sum);
+            aportaciones.add(new Aportacion(tau, agente, evento.getFunctor(), metrica, valor));
+        });
+    }
+
+    /** Valor que aporta un evento a cada una de las métricas que le corresponden. */
+    private static Map<String, Double> aportar(Literal evento) {
+        Map<String, Double> aporta = new LinkedHashMap<>();
         switch (evento.getFunctor() + "/" + evento.getArity()) {
             case "mensaje/1" -> {
                 double bytes = numero(evento, 0);
-                sumar(MENSAJES, 1);
-                sumar(BYTES_MENSAJES, bytes);
+                aporta.put(MENSAJES, 1.0);
+                aporta.put(BYTES_MENSAJES, bytes);
             }
             case "computo/4" -> {
                 double enumeracion = numero(evento, 0);
                 double primeraSolucion = numero(evento, 1);
                 double busqueda = numero(evento, 2);
                 double bytes = numero(evento, 3);
-                sumar(MS_ENUMERACION, enumeracion);
-                sumar(MS_PRIMERA_SOLUCION, primeraSolucion);
-                sumar(MS_BUSQUEDA, busqueda);
-                valores.merge(BYTES_BUSQUEDA_MAXIMO, bytes, Double::max);
+                aporta.put(MS_ENUMERACION, enumeracion);
+                aporta.put(MS_PRIMERA_SOLUCION, primeraSolucion);
+                aporta.put(MS_BUSQUEDA, busqueda);
+                aporta.put(BYTES_BUSQUEDA_MAXIMO, bytes);
             }
             case "foco_cerrado/2" -> {
                 double w = numero(evento, 1);
                 switch (evento.getTerm(0).toString()) {
                     case "resuelto" -> {
-                        sumar(FOCOS_RESUELTOS, 1);
-                        sumar(VALOR_TOTAL, w);
+                        aporta.put(FOCOS_RESUELTOS, 1.0);
+                        aporta.put(VALOR_TOTAL, w);
                     }
-                    case "caducado" -> sumar(FOCOS_CADUCADOS, 1);
+                    case "caducado" -> aporta.put(FOCOS_CADUCADOS, 1.0);
                     default -> throw new IllegalArgumentException("estado no final: " + evento);
                 }
             }
@@ -132,17 +153,17 @@ public final class Metricas {
                 boolean existeEstable = booleano(evento, 1);
                 double unidades = numero(evento, 2);
                 double incentivo = numero(evento, 3);
-                sumar(RONDAS_CON_REPARTO, 1);
-                sumar(RONDAS_EN_NUCLEO, enNucleo ? 1 : 0);
-                sumar(RONDAS_CON_NUCLEO_NO_VACIO, existeEstable ? 1 : 0);
-                sumar(UNIDADES_CON_INCENTIVO, unidades);
-                valores.merge(INCENTIVO_MAXIMO, incentivo, Double::max);
+                aporta.put(RONDAS_CON_REPARTO, 1.0);
+                aporta.put(RONDAS_EN_NUCLEO, enNucleo ? 1.0 : 0.0);
+                aporta.put(RONDAS_CON_NUCLEO_NO_VACIO, existeEstable ? 1.0 : 0.0);
+                aporta.put(UNIDADES_CON_INCENTIVO, unidades);
+                aporta.put(INCENTIVO_MAXIMO, incentivo);
             }
-            case "estabilidad_interna/1" -> sumar(REPARTOS_EN_NUCLEO_INTERNO, booleano(evento, 0) ? 1 : 0);
-            case "gini/1" -> sumar(SUMA_GINI, numero(evento, 0));
-            case "pago_negativo/0" -> sumar(REPARTOS_CON_PAGO_NEGATIVO, 1);
-            case "error_shapley/1" -> sumar(SUMA_ERROR_SHAPLEY, numero(evento, 0));
-            case "obligacion_incumplida/0" -> sumar(OBLIGACIONES_INCUMPLIDAS, 1);
+            case "estabilidad_interna/1" -> aporta.put(REPARTOS_EN_NUCLEO_INTERNO, booleano(evento, 0) ? 1.0 : 0.0);
+            case "gini/1" -> aporta.put(SUMA_GINI, numero(evento, 0));
+            case "pago_negativo/0" -> aporta.put(REPARTOS_CON_PAGO_NEGATIVO, 1.0);
+            case "error_shapley/1" -> aporta.put(SUMA_ERROR_SHAPLEY, numero(evento, 0));
+            case "obligacion_incumplida/0" -> aporta.put(OBLIGACIONES_INCUMPLIDAS, 1.0);
             case "optimo_ronda/2" -> {
                 double valor = numero(evento, 0);
                 double optimo = numero(evento, 1);
@@ -150,14 +171,15 @@ public final class Metricas {
                     throw new IllegalArgumentException("el valor debe estar entre 0 y el óptimo: " + evento);
                 }
                 if (optimo > 0) {
-                    sumar(RONDAS_CON_OPTIMO, 1);
-                    sumar(SUMA_RATIO_OPTIMO, valor / optimo);
+                    aporta.put(RONDAS_CON_OPTIMO, 1.0);
+                    aporta.put(SUMA_RATIO_OPTIMO, valor / optimo);
                 }
             }
-            case "optimo_no_calculado/0" -> sumar(RONDAS_SIN_OPTIMO, 1);
-            case "ronda_cerrada/0" -> sumar(RONDAS, 1);
+            case "optimo_no_calculado/0" -> aporta.put(RONDAS_SIN_OPTIMO, 1.0);
+            case "ronda_cerrada/0" -> aporta.put(RONDAS, 1.0);
             default -> throw new IllegalArgumentException("evento desconocido: " + evento);
         }
+        return aporta;
     }
 
     /** Valor actual de cada métrica, en el orden de las columnas del CSV. */
@@ -174,13 +196,29 @@ public final class Metricas {
         fila.putAll(valores);
         String csv = String.join(",", fila.keySet()) + "\n"
                 + fila.values().stream().map(String::valueOf).collect(Collectors.joining(",")) + "\n";
+        escribir(fichero, csv);
+    }
+
+    /**
+     * Escribe en {@code fichero} lo que ha aportado cada evento, con una fila por evento y métrica y en orden de
+     * instante. Al agregar las filas de una métrica se obtiene su valor en {@link #exportar}. La configuración, sin
+     * la semilla, que tiene su propia columna, es la misma en todas las ejecuciones que se pueden promediar.
+     */
+    public void exportarEventos(Path fichero, String ejecucion, Map<String, ?> configuracion) throws IOException {
+        String prefijo = ejecucion + "," + configuracion.get("semilla") + "," + configuracion.entrySet().stream()
+                .filter(e -> !e.getKey().equals("semilla")).map(e -> e.getKey() + "=" + e.getValue())
+                .collect(Collectors.joining(";"));
+        StringBuilder csv = new StringBuilder("ejecucion_id,semilla,configuracion,tiempo_ciclo,agente,evento,metrica,valor\n");
+        aportaciones.stream().sorted(Comparator.comparingDouble(Aportacion::tau)).forEach(a -> csv.append(prefijo)
+                .append(',').append(a.tau()).append(',').append(a.agente()).append(',').append(a.evento())
+                .append(',').append(a.metrica()).append(',').append(a.valor()).append('\n'));
+        escribir(fichero, csv.toString());
+    }
+
+    private static void escribir(Path fichero, String csv) throws IOException {
         Path ruta = fichero.toAbsolutePath();
         Files.createDirectories(ruta.getParent());
         Files.writeString(ruta, csv);
-    }
-
-    private void sumar(String metrica, double cantidad) {
-        valores.merge(metrica, cantidad, Double::sum);
     }
 
     private static boolean booleano(Literal evento, int i) {

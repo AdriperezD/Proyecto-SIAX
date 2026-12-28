@@ -37,7 +37,7 @@ han_respondido(_, Tau) :- instante(Ahora) & Ahora > Tau.
        .wait(not (foco_activo(T) & not estado(T, _)));
        .wait(han_respondido(R, Tau));
        !formar_coaliciones(R, Tau, Asignaciones);
-       !repartir_ronda(R, Asignaciones).
+       !repartir_ronda(R, Tau, Asignaciones).
 -!atender_ronda(_, _)[error_msg(M)] <- !abortar(M).
 
 +!formar_coaliciones(R, Tau, Asignaciones)
@@ -53,7 +53,7 @@ han_respondido(_, Tau) :- instante(Ahora) & Ahora > Tau.
        // Una semilla por ronda, para que la estrategia aleatoria no repita su secuencia. Al sumar múltiplos
        // de 2^32 ninguna coincide con la de otra ronda ni con la de otra ejecución.
        rescate.csg.formar(Estrategia, Semilla + (R - 1) * 4294967296, Unidades, Focos, Tau, Asignaciones, Computo);
-       registrar(Computo);
+       registrar(Computo, Tau);
        for (.member(asignacion(T, C), Asignaciones)) {
            !comunicar(R, T, C);
        };

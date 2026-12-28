@@ -44,6 +44,8 @@ La ejecución termina sola cuando no queda ningún foco activo ni por aparecer. 
 
 El ratio mide cada ronda por separado: alcanzar el óptimo en todas no garantiza el mayor `valor_total`. Tampoco depende de las averías, porque cuenta las coaliciones formadas aunque después se disuelvan.
 
+Además, `resultados/eventos/` contiene, con el mismo nombre, un CSV con el detalle de cada ejecución: una fila por evento y métrica, con las columnas `ejecucion_id`, `semilla`, `configuracion`, `tiempo_ciclo`, `agente`, `evento`, `metrica` y `valor`. Las métricas son las mismas que las del CSV de totales, que se obtienen sumando sus filas (o con el máximo, en `bytes_busqueda_maximo` e `incentivo_maximo`). `tiempo_ciclo` es el instante de la simulación: el de cierre en los focos y en las medidas de su reparto, el de apertura en cada ronda y en su óptimo, y el actual en el resto. `agente` es quien registra el evento.
+
 Si algún parámetro no es válido o se produce un error, el programa termina con código de salida 1.
 
 ## Docker
