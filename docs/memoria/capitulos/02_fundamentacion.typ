@@ -37,6 +37,8 @@ Un juego es *superaditivo* si unir dos coaliciones disjuntas nunca empeora el re
 
 Esto tiene consecuencias directas sobre los algoritmos aplicables. No se puede tomar la gran coalición como solución ni descartar estructuras con muchas coaliciones pequeñas. Además, los algoritmos que suponen superaditividad para podar el espacio de búsqueda dejan de ser correctos. Sí siguen siendo válidos los métodos que exploran el espacio completo de particiones (enumeración, IDP e IP), porque no hacen esa suposición.
 
+#pendiente[Revisar la afirmación sobre IDP e IP. En su versión original suponen un valor fijo $v(C)$ por coalición, y aquí el valor depende también del foco, $v(C, t)$. Falta la respuesta del profesor sobre cómo adaptarlos, que puede afectar también a H1, H2 y los capítulos III y IV.]
+
 === Asignación de tareas: de CSG a SCSGA
 
 En el CSG clásico el valor de una coalición es fijo, pero aquí depende del foco al que se envíe: ${u_1, u_2}$ vale 6 en el incendio y 0 en el derrumbe. Cuando hay que decidir a la vez la partición y la tarea de cada coalición, el problema se denomina *generación simultánea de estructuras de coaliciones y asignación* (SCSGA) @prantare2020. Su elemento básico es un valor para cada par coalición–tarea, $v(C, t)$, en lugar de un valor por coalición. Si a eso se añade que las tareas están en un lugar, tienen un plazo y aparecen con el tiempo, se obtiene el marco CFSTP @ramchurn2010, que es en el que se sitúa este trabajo.
