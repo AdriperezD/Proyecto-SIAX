@@ -58,6 +58,7 @@ Diseño de la evaluación:
 - [x] Como las coaliciones son minimales, perder a cualquier miembro impide siempre resolver el foco en ese intento. Ninguna estrategia añade miembros de reserva, así que la robustez depende de que quede plazo y unidades para formar otra coalición.
 
 - [ ] **Holgura de los plazos** (_Diseño de la evaluación_). Concretar la presión temporal: es un factor (`holgura`, por defecto 1) que multiplica el margen sorteado entre 5 y 20 instantes, redondeado a un entero de al menos 1. Con la misma semilla solo cambian los plazos.
+- [ ] **Tamaño de los mensajes** (métricas). Añadirlo: bytes del contenido del mensaje, sin performativa, emisor ni receptor.
 
 ## Capítulo 5: implementación
 
@@ -67,11 +68,11 @@ Redactado según el código. Quedan huecos marcados con `#pendiente` en el propi
 - [x] Averías de unidades.
 - [ ] IDP e IP _anytime_, según lo que responda el profesor.
 
-- [ ] En `tab-generacion`, el margen de 5 a 20 instantes se multiplica por `holgura`.
+- [ ] Añadir el registro del tamaño en el plan `enviar`. En `tab-generacion`, el margen de 5 a 20 instantes se multiplica por `holgura`.
 
 ## Anexo D: manual
 
-- [ ] Añadir el parámetro `holgura` y el sufijo `_h<holgura>` del nombre del CSV.
+- [ ] Añadir el parámetro `holgura`, la columna `bytes_mensajes` y el sufijo `_h<holgura>` del nombre del CSV.
 
 ## Capítulos 7 y 8: resultados y discusión
 

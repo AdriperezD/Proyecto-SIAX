@@ -37,8 +37,9 @@ class MetricasTest {
 
     @Test
     void acumulaMensajesYTiemposPorSeparado() throws ParseException {
-        registrar("mensaje", "tiempos(10, 0.5)", "mensaje", "tiempos(5, 0.25)");
+        registrar("mensaje(12)", "tiempos(10, 0.5)", "mensaje(30)", "tiempos(5, 0.25)");
         assertEquals(2, metricas.valores().get(Metricas.MENSAJES));
+        assertEquals(42, metricas.valores().get(Metricas.BYTES_MENSAJES));
         assertEquals(15, metricas.valores().get(Metricas.MS_ENUMERACION));
         assertEquals(0.75, metricas.valores().get(Metricas.MS_BUSQUEDA));
     }
@@ -66,8 +67,8 @@ class MetricasTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"otro", "mensaje(1)", "foco_cerrado(pendiente, 3)", "foco_cerrado(resuelto, x)",
-            "tiempos(1, x)", "estabilidad(true, quizas, 1, 1)", "estabilidad_interna(1)"})
+    @ValueSource(strings = {"otro", "mensaje", "mensaje(x)",
+            "foco_cerrado(pendiente, 3)", "foco_cerrado(resuelto, x)", "tiempos(1, x)", "estabilidad(true, quizas, 1, 1)", "estabilidad_interna(1)"})
     void unEventoNoValidoSeRechazaSinCambiarLasMetricas(String evento) {
         assertThrows(IllegalArgumentException.class, () -> registrar(evento));
         assertEquals(new Metricas().valores(), metricas.valores());
@@ -79,13 +80,13 @@ class MetricasTest {
         configuracion.put("estrategia", "voraz");
         configuracion.put("semilla", 7);
         Path fichero = dir.resolve("resultados/ejecucion.csv");
-        registrar("mensaje", "tiempos(12.5, 0.5)", "foco_cerrado(resuelto, 6)", "obligacion_incumplida");
+        registrar("mensaje(20)", "tiempos(12.5, 0.5)", "foco_cerrado(resuelto, 6)", "obligacion_incumplida");
         metricas.exportar(fichero, configuracion);
         assertEquals("""
-                estrategia,semilla,valor_total,focos_resueltos,focos_caducados,mensajes,ms_enumeracion,ms_busqueda,\
+                estrategia,semilla,valor_total,focos_resueltos,focos_caducados,mensajes,bytes_mensajes,ms_enumeracion,ms_busqueda,\
                 rondas,rondas_con_reparto,rondas_en_nucleo,rondas_con_nucleo_no_vacio,unidades_con_incentivo,incentivo_maximo,\
                 repartos_en_nucleo_interno,suma_gini,repartos_con_pago_negativo,suma_error_shapley,obligaciones_incumplidas
-                voraz,7,6.0,1.0,0.0,1.0,12.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+                voraz,7,6.0,1.0,0.0,1.0,20.0,12.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0
                 """, Files.readString(fichero));
     }
 }

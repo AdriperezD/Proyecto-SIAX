@@ -22,6 +22,8 @@ public final class Metricas {
     public static final String FOCOS_RESUELTOS = "focos_resueltos";
     public static final String FOCOS_CADUCADOS = "focos_caducados";
     public static final String MENSAJES = "mensajes";
+    /** Suma de los tamaños de los mensajes: los bytes de su contenido, sin performativa, emisor ni receptor. */
+    public static final String BYTES_MENSAJES = "bytes_mensajes";
     public static final String MS_ENUMERACION = "ms_enumeracion";
     public static final String MS_BUSQUEDA = "ms_busqueda";
 
@@ -50,7 +52,7 @@ public final class Metricas {
 
     public Metricas() {
         for (String metrica : new String[] {
-                VALOR_TOTAL, FOCOS_RESUELTOS, FOCOS_CADUCADOS, MENSAJES, MS_ENUMERACION, MS_BUSQUEDA,
+                VALOR_TOTAL, FOCOS_RESUELTOS, FOCOS_CADUCADOS, MENSAJES, BYTES_MENSAJES, MS_ENUMERACION, MS_BUSQUEDA,
                 RONDAS, RONDAS_CON_REPARTO, RONDAS_EN_NUCLEO, RONDAS_CON_NUCLEO_NO_VACIO, UNIDADES_CON_INCENTIVO,
                 INCENTIVO_MAXIMO, REPARTOS_EN_NUCLEO_INTERNO, SUMA_GINI, REPARTOS_CON_PAGO_NEGATIVO, SUMA_ERROR_SHAPLEY,
                 OBLIGACIONES_INCUMPLIDAS}) {
@@ -61,7 +63,7 @@ public final class Metricas {
     /**
      * Acumula un evento:
      * <ul>
-     *   <li>{@code mensaje}: un agente envía un mensaje a otro.</li>
+     *   <li>{@code mensaje(Bytes)}: un agente envía a otro un mensaje cuyo contenido ocupa {@code Bytes}.</li>
      *   <li>{@code tiempos(Enumeracion, Busqueda)}: milisegundos de cómputo de una formación de
      *       coaliciones, separando la enumeración de coaliciones minimales, común a todas las
      *       estrategias, de la búsqueda propia de cada una.</li>
@@ -83,7 +85,11 @@ public final class Metricas {
      */
     public void registrar(Literal evento) {
         switch (evento.getFunctor() + "/" + evento.getArity()) {
-            case "mensaje/0" -> sumar(MENSAJES, 1);
+            case "mensaje/1" -> {
+                double bytes = numero(evento, 0);
+                sumar(MENSAJES, 1);
+                sumar(BYTES_MENSAJES, bytes);
+            }
             case "tiempos/2" -> {
                 double enumeracion = numero(evento, 0);
                 double busqueda = numero(evento, 1);

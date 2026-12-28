@@ -5,11 +5,12 @@
 @[test]
 +!test_registrar_actualiza_las_metricas_observables
     <- !crear_recolector(recolector_registrar, R);
-       registrar(mensaje)[artifact_id(R)];
+       registrar(mensaje(10))[artifact_id(R)];
        registrar(tiempos(3, 0.5))[artifact_id(R)];
        registrar(foco_cerrado(resuelto, 6))[artifact_id(R)];
        registrar(foco_cerrado(caducado, 4))[artifact_id(R)];
        !assert_true(mensajes(1)[artifact_id(R)]);
+       !assert_true(bytes_mensajes(10)[artifact_id(R)]);
        !assert_true(ms_enumeracion(3)[artifact_id(R)]);
        !assert_true(ms_busqueda(0.5)[artifact_id(R)]);
        !assert_true(valor_total(6)[artifact_id(R)]);
@@ -40,7 +41,7 @@
        // Deja pasar los eventos de la publicación inicial.
        .wait(200);
        +vigilado(R);
-       registrar(mensaje)[artifact_id(R)];
+       registrar(mensaje(10))[artifact_id(R)];
        .wait(mensajes(1)[artifact_id(R)], 2000);
        .wait(200);
        !assert_false(republicada(R)).
