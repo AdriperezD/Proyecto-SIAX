@@ -92,6 +92,8 @@ uv run experimentos/analizar.py resultados/experimentos.csv
 uv run experimentos/analizar.py h3.csv --comparar reparto --eje heterogeneidad --salida resultados/analisis_h3
 ```
 
+Los CSV de los experimentos de la memoria están en `experimentos/resultados/`, uno por tanda; el Anexo C de la memoria indica con qué comando se obtuvo cada uno.
+
 Admite varios CSV a la vez y compara las estrategias, o el parámetro que se indique con `--comparar`, en cada configuración de los demás. En `resultados/analisis/` deja:
 
 - `resumen.csv`: número de ejecuciones, media, intervalo de confianza al 95 % (t de Student), desviación típica y mediana de cada métrica.

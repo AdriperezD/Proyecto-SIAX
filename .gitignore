@@ -11,6 +11,7 @@ log/
 
 # Métricas exportadas por cada ejecución
 /resultados/
+/experimentos/resultados/analisis/
 
 # IDEs
 .idea/
