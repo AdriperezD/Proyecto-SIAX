@@ -10,9 +10,12 @@ La memoria se actualiza de una vez al final del proyecto. Aquí se anota cada di
 - [x] **Existencia de un reparto estable** (_Medida de la estabilidad_). Añadir la métrica y cómo se calcula: el núcleo de una solución de valor `V` no está vacío si y solo si el mínimo pago total que satisface a todas las coaliciones minimales es `V`.
 - [x] **Índice de Gini** (_Medida de la estabilidad_). Precisar que se calcula dentro de cada coalición y que se excluyen, contándolas aparte, las que tienen algún pago negativo.
 - [x] **Error de Shapley aproximado** (_Medida de la estabilidad_). Definirlo: media de `|x_i - phi_i|` entre los miembros de la coalición, dividida entre `w_t`.
-- [ ] **IDP e IP** (_Superaditividad_). Dice que siguen siendo válidos, pero suponen un valor fijo `v(C)` y aquí depende del foco, `v(C, t)`. Implementado, a falta de que lo confirme el profesor: los focos son jugadores del juego, junto con las unidades, y solo vale más que 0 la unión de un foco con una de sus coaliciones minimales. Así `v(C)` es fijo, los algoritmos no se modifican y se alcanza el óptimo de la ronda. Consecuencias:
-  - **H1 y H2:** se pueden contrastar con 8 y 15 unidades. Faltan los experimentos.
-  - **25 unidades:** IDP e IP casi nunca son viables, porque su coste es exponencial en unidades más focos y se admiten 26 en total.
+- [ ] **IDP e IP** (_Superaditividad_). Dice que siguen siendo válidos, pero suponen un valor fijo `v(C)` y aquí depende del foco, `v(C, t)`. El profesor pide considerar todos los focos y comparar todas las posibles respuestas, así que cada algoritmo tiene tres versiones:
+  - **Focos como jugadores** (`idp`, `ip_anytime`): solo vale más que 0 la unión de un foco con una de sus coaliciones minimales. Así `v(C)` es fijo, el algoritmo no se modifica y se alcanza el óptimo de la ronda.
+  - **Foco a foco** (`idp_foco_a_foco`, `ip_anytime_foco_a_foco`): el algoritmo original en cada foco por separado. No se modifica, pero solo es óptimo dentro de cada foco. Obtiene la misma asignación que la voraz, porque todas las coaliciones de un foco valen `w_t`.
+  - **Adaptado** (`idp_adaptado`, `ip_anytime_adaptado`): trabaja directamente con `v(C, t)` y alcanza el óptimo de la ronda. IDP rellena una tabla de focos por conjuntos de unidades. IP añade a cada subespacio qué foco atiende la coalición de cada tamaño, como Präntare y Heintz.
+  - **H1 y H2:** hay que indicar con qué versión se contrastan. Faltan los experimentos.
+  - **25 unidades:** `idp` e `ip_anytime` casi nunca son viables, porque su coste es exponencial en unidades más focos.
 
 ## Capítulo 4: diseño
 
@@ -76,7 +79,7 @@ Redactado según el código. Quedan huecos marcados con `#pendiente` en el propi
 
 - [x] Organización en Moise.
 - [x] Averías de unidades.
-- [ ] IDP e IP _anytime_ (`Idp`, `IpAnytime` y `JuegoConjunto`). Desempatan como la exhaustiva, restando a cada valor una cantidad que en total no llega a 1, así que exigen valores `w_t` enteros. IP recibe además como cota global la suma del valor máximo de cada foco.
+- [ ] IDP e IP _anytime_: `Idp`, `IpAnytime` y `JuegoConjunto` (focos como jugadores), `FocoAFoco`, `IdpAdaptado` e `IpAnytimeAdaptado`. `Ronda` reúne los datos que comparten. Las óptimas desempatan como la exhaustiva, restando a cada valor una cantidad que en total no llega a 1, así que exigen valores `w_t` enteros; las de foco a foco, como la voraz. `ip_anytime` recibe además como cota global la suma del valor máximo de cada foco.
 
 - [ ] La acción interna `formar` devuelve `computo(Enumeracion, Perfil, Busqueda, Bytes)` en lugar de `tiempos(Enumeracion, Busqueda)`, y `EstrategiaCSG` tiene un segundo método que avisa de cada solución intermedia, no solo de la primera. La medición por repeticiones también se aplica al perfil y a la memoria.
 - [ ] **Empates completos.** Las estrategias exactas pueden elegir soluciones distintas con el mismo valor, unidades y suma de llegadas. Eso cambia las unidades libres en las rondas siguientes, así que su `valor_total` puede diferir aunque todas alcancen el óptimo en cada ronda.
