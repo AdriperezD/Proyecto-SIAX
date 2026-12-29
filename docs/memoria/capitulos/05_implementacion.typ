@@ -296,7 +296,7 @@ La @tab-artefactos enumera las operaciones y las propiedades observables.
 
     [`CalculadoraShapley`],
     [Ninguna: devuelve sus resultados como parámetros de salida.],
-    [`abrirRonda(r, unidades, focos, tau)`: guarda las unidades libres y los focos pendientes al abrirse la ronda $r$. \ `repartir(r, coalicion, foco, criterio, m)`: calcula el reparto igualitario, proporcional, Shapley exacto o Shapley con $m$ permutaciones. \ `comprobarNucleo(r, pagos)`: aplica la Propiedad 2 a los pagos de todas las coaliciones de la ronda e indica si existe algún reparto estable. \ `comprobarNucleoInterno(r, coalicion, foco, pagos)`: comprueba la estabilidad interna de una coalición. \ `calcularGini(pagos)` y `calcularErrorShapley(r, coalicion, foco, pagos)`: miden el reparto de una coalición. \ `calcularOptimo(r)`: devuelve el valor óptimo de la ronda $r$. La usa `lanzador` al final de la ejecución, para no interferir en los tiempos medidos.],
+    [`abrirRonda(r, unidades, focos, tau)`: guarda las unidades libres y los focos pendientes al abrirse la ronda $r$. \ `repartir(r, coalicion, foco, criterio, m)`: calcula el reparto igualitario, proporcional, Shapley exacto o Shapley con `m` permutaciones. \ `comprobarNucleo(r, pagos)`: aplica la Propiedad 2 a los pagos de todas las coaliciones de la ronda e indica si existe algún reparto estable. \ `comprobarNucleoInterno(r, coalicion, foco, pagos)`: comprueba la estabilidad interna de una coalición. \ `calcularGini(pagos)` y `calcularErrorShapley(r, coalicion, foco, pagos)`: miden el reparto de una coalición. \ `calcularOptimo(r)`: devuelve el valor óptimo de la ronda $r$. La usa `lanzador` al final de la ejecución, para no interferir en los tiempos medidos.],
 
     [`Recolector`],
     [Una propiedad por métrica, con su valor acumulado.],
@@ -372,7 +372,7 @@ Las versiones que usan tablas tienen un tamaño máximo, y la ejecución se deti
 
 Los repartos y el núcleo se calculan con la situación que `abrirRonda` guardó al abrirse la ronda, una sola vez y con los pagos de todas sus coaliciones. Si una coalición se disuelve por una avería, el valor de su foco se reparte en la ronda en la que se resuelva, si llega a resolverse.
 
-El valor de Shapley se aplica al juego interno de la coalición. Los subgrupos se representan con máscaras de bits, y cada uno vale lo que el mejor foco que podría resolver por su cuenta (@eq-caracteristica). La versión exacta calcula las contribuciones marginales de todos los subgrupos, y la aproximada promedia las de $m$ órdenes elegidos al azar, con una semilla que depende de la ejecución y del foco.
+El valor de Shapley se aplica al juego interno de la coalición. Los subgrupos se representan con máscaras de bits, y cada uno vale lo que el mejor foco que podría resolver por su cuenta (@eq-caracteristica). La versión exacta calcula las contribuciones marginales de todos los subgrupos, y la aproximada promedia las de `m` órdenes elegidos al azar, con una semilla que depende de la ejecución y del foco.
 
 El problema lineal de la @eq-pago-minimo, que determina si existe algún reparto estable, se resuelve con el método símplex revisado sobre su dual. El dual tiene una restricción por unidad, y no una por coalición, por lo que el tamaño de la matriz no depende del número de coaliciones, que puede ser muy grande.
 
