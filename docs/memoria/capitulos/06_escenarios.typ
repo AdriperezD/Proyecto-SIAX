@@ -28,11 +28,11 @@ Los escenarios varían el número de unidades y de focos, la estrategia, el crit
 Las métricas de estabilidad, la equidad y el error del valor de Shapley aproximado se definen en la @sec-estabilidad. De las demás, cuatro necesitan una definición precisa:
 
 - *Ratio respecto al óptimo.* Es el valor de los focos asignados en una ronda dividido entre el máximo que se podía asignar con sus unidades libres y sus focos pendientes. Cuentan los focos asignados aunque después se averíe una unidad, porque se evalúa la decisión y no la suerte posterior. Se excluyen las rondas en las que ningún foco era atendible. El máximo se obtiene con una búsqueda exacta con poda que no es una de las estrategias comparadas; si supera un número fijo de estados, la ronda queda sin óptimo y se cuenta aparte.
-- *Tiempo hasta la primera solución.* Es el tiempo de búsqueda, sin la enumeración de coaliciones, hasta que la estrategia dispone de una solución completa que podría devolver si se interrumpiera. No dice nada de su calidad. En la voraz y la aleatoria, que construyen una única solución, coincide con el tiempo total.
+- *Tiempo hasta la primera solución.* Es el tiempo de búsqueda, sin la enumeración de coaliciones, hasta que la estrategia dispone de una solución completa que podría devolver si se interrumpiera. No dice nada de su calidad. En la voraz, la aleatoria e IDP, que no tienen ninguna antes, coincide con el tiempo total.
 - *Memoria.* Son los bytes que reserva el hilo que ejecuta la búsqueda, también sin la enumeración. Incluye lo que se libera antes de terminar, por lo que es una cota superior de la memoria ocupada a la vez. A cambio, no depende del recolector de basura de Java ni de los demás agentes. De cada ejecución se guarda la búsqueda que más reserva. En Contract Net es la de un solo iniciador.
 - *Tamaño de los mensajes.* Son los bytes del contenido, sin la performativa, el emisor ni el receptor.
 
-#pendiente[Perfil _anytime_ (calidad frente a tiempo): no se registra todavía, porque depende de la implementación de IP.]
+- *Perfil _anytime_.* Es la calidad de la mejor solución encontrada, respecto al óptimo de la ronda, según el porcentaje de tiempo de búsqueda transcurrido. H2 se mide en cada ronda, con el porcentaje de tiempo que se tarda en alcanzar el 90 % del óptimo. El tiempo de búsqueda incluye la preparación de los datos propia de cada estrategia. No cuentan las rondas en las que ningún foco era atendible.
 
 === Análisis estadístico <sec-analisis-estadistico>
 
@@ -46,21 +46,21 @@ Todos estos cálculos y las figuras se obtienen de los CSV con `experimentos/ana
 
 === Hipótesis
 
-Este escenario compara la calidad y el coste de las estrategias, y es el que debe contrastar H1 y H2. Con las cuatro estrategias disponibles se comprueban tres expectativas del diseño (@tab-tecnicas): que la exhaustiva deja de ser viable al crecer la instancia, que la voraz se acerca al óptimo con un coste mucho menor y que Contract Net prescinde del centro a cambio de más mensajes.
+Este escenario compara la calidad y el coste de las estrategias, y es el que contrasta H1 y H2. También comprueba tres expectativas del diseño (@tab-tecnicas): que la exhaustiva deja de ser viable al crecer la instancia, que la voraz se acerca al óptimo con un coste mucho menor y que Contract Net prescinde del centro a cambio de más mensajes.
 
-H1 se contrasta con los tiempos y la memoria de IDP frente a los de la exhaustiva con 8, 15 y 25 unidades; con 25, solo en las semillas en las que la exhaustiva termina. H2, con el instante en que el perfil _anytime_ supera el 90 % del óptimo.
+H1 se contrasta con los tiempos y la memoria de IDP frente a los de la exhaustiva; con 25 unidades, solo en las semillas que ambas terminan. H2, con el instante en que IP alcanza el 90 % del óptimo.
 
-#pendiente[Faltan IDP e IP _anytime_, que hay que añadir a este escenario con las mismas semillas.]
+IDP e IP tienen tres versiones (@tab-versiones). Las dos hipótesis se contrastan con la adaptada, la única viable con los tres tamaños, y se dan también los resultados de la original, con los focos como jugadores. Esta elección se hizo después de ver los resultados de una prueba piloto, por lo que el Capítulo VII indica si la conclusión cambiaría con la original.
 
 === Variables
 
-- *Estrategia* (variable que se compara): exhaustiva, voraz, Contract Net y aleatoria.
-- *Número de unidades*: 8, 15 y 25. La exhaustiva se ejecuta con 8 y con 15. Con 25 su tiempo se dispara en muchas rondas, por lo que se ejecuta solo con 15 focos. Con 15 y con 25 tiene un límite de 120 segundos por ejecución, incluido el arranque, para medir en cuántas termina.
+- *Estrategia* (variable que se compara): exhaustiva, voraz, Contract Net, aleatoria y las tres versiones de IDP e IP. Las de IDP e IP se ejecutan solo con 15 focos y, con 25 unidades, solo la original y la adaptada.
+- *Número de unidades*: 8, 15 y 25. La exhaustiva se ejecuta con 8 y con 15. Con 25 su tiempo se dispara en muchas rondas, por lo que se ejecuta solo con 15 focos. Con 15 y con 25 tiene un límite de 120 segundos por ejecución, incluido el arranque, para medir en cuántas termina. Las versiones de IDP e IP tienen ese mismo límite con todos los tamaños.
 - *Número de focos*: 5, 15 y 30.
 - *Valores fijos*: unidades polivalentes, reparto igualitario, holgura 1 y ninguna avería.
 - *Repeticiones*: semillas de la 1 a la 20.
 
-Los tiempos y la memoria se miden aparte, con 15 focos y una sola ejecución a la vez, para que las ejecuciones no compitan por el procesador: con 8 unidades y las cuatro estrategias, y con 25 unidades. La exhaustiva con 15 unidades también se ejecuta así. Se resumen con la mediana y el máximo, porque unas pocas ejecuciones concentran la mayor parte y la media no representa a ninguna.
+Los tiempos y la memoria se miden aparte, con 15 focos y una sola ejecución a la vez, para que las ejecuciones no compitan por el procesador: con 8 unidades y las cuatro estrategias, y con 25 unidades. La exhaustiva con 15 unidades y las versiones de IDP e IP también se ejecutan así. Se resumen con la mediana y el máximo, porque unas pocas ejecuciones concentran la mayor parte y la media no representa a ninguna.
 
 Las ejecuciones que superan el límite no tienen métricas. Como suelen ser las de los escenarios más difíciles, la media de las que terminan no es comparable con la de las demás estrategias. Por eso se indica cuántas han terminado, y las comparaciones usan solo las semillas que ambas estrategias han completado.
 
@@ -82,7 +82,7 @@ Se parte de una configuración base de 8 unidades polivalentes, 15 focos, holgur
 - *Probabilidad de avería en cada viaje*: 0,1 y 0,3.
 - *Heterogeneidad*: unidades especializadas.
 
-Se comparan las cuatro estrategias con las mismas 20 semillas.
+Se comparan la exhaustiva, la voraz, Contract Net y la aleatoria con las mismas 20 semillas. IDP e IP no se incluyen, porque sus versiones óptimas alcanzan en cada ronda el mismo valor que la exhaustiva.
 
 === Métricas
 
