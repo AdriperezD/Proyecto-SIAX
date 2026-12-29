@@ -49,7 +49,7 @@ La unidad es autónoma en ambas variantes: aunque en la centralizada recibe la a
     [`ZonaCatastrofe`], [Mantener el mapa, el tiempo, las rondas y la posición de las unidades, y generar los focos y las averías.],
     [`Tarea` (una por foco)], [Mantener el ciclo de vida del foco y decidir, con `atender`, si una coalición lo resuelve.],
     [`CalculadoraShapley`], [Calcular los repartos y medir su estabilidad y su equidad.],
-    [`Recolector`], [Acumular las métricas y exportarlas en un CSV por ejecución.],
+    [`Recolector`], [Acumular las métricas de la ejecución y exportarlas en ficheros CSV.],
   ),
   caption: [Artefactos CArtAgO del workspace `zona`.],
 ) <tab-responsabilidades>
@@ -104,7 +104,7 @@ Las técnicas vienen fijadas por el enunciado, así que lo que hay que justifica
     columns: (1fr, 1.15fr, 1.3fr, 1.3fr, 0.65fr),
     table.header[Técnica][Base teórica][Papel en la comparación][Limitación conocida][Hipótesis],
     [Enumeración exhaustiva], [CSG, método exacto], [Óptimo de cada ronda por fuerza bruta, como referencia de tiempo.], [El número de combinaciones crece exponencialmente con las unidades y los focos.], [H1],
-    [IDP], [CSG, programación dinámica], [Óptimo con muchas menos operaciones.], [Memoria exponencial; no da solución hasta terminar.], [H1],
+    [IDP], [CSG, programación dinámica], [Óptimo sin recorrer todas las combinaciones, salvo en la versión foco a foco.], [Memoria exponencial; no da solución hasta terminar.], [H1],
     [IP _anytime_], [CSG, búsqueda con cotas], [Buena solución pronto, con cota de su distancia al óptimo.], [Peor caso exponencial.], [H2],
     [Voraz], [Heurística], [Respuesta inmediata en instancias grandes.], [Sin garantía; puede bloquear combinaciones mejores.], [—],
     [Contract Net], [Negociación y asignación descentralizada], [Coordinación sin centro, con información local.], [Más mensajes; resultado global no óptimo.], [Centr. vs. descentr.],
@@ -114,9 +114,23 @@ Las técnicas vienen fijadas por el enunciado, así que lo que hay que justifica
   caption: [Papel de cada técnica en la comparación.],
 ) <tab-tecnicas>
 
-Además de las técnicas, hay dos decisiones de diseño con base teórica:
+Además de las técnicas, hay tres decisiones de diseño con base teórica:
 
 - *Búsqueda sobre coaliciones minimales.* La Propiedad 1 garantiza que restringir la búsqueda a coaliciones minimales no pierde el óptimo. Por eso todos los algoritmos se alimentan de la misma lista de coaliciones minimales factibles, lo que reduce drásticamente el espacio y hace la comparación justa.
+- *Tres versiones de IDP y de IP.* Ambos suponen un valor por coalición, $v(C)$, y aquí depende también del foco. En lugar de elegir una sola forma de resolverlo, se comparan las tres del Capítulo II (@tab-versiones). Así se ve cuánto influye la forma de representar el problema. Hay que tener en cuenta que IDP adaptado conserva la idea de la programación dinámica, pero no las divisiones en dos ni la forma de omitirlas que caracterizan a IDP.
 - *Coaliciones como grupos Moise.* Representar las coaliciones como grupos con roles y misiones permite expresar el plazo del foco como plazo de una obligación y tratar los fallos de unidades como violaciones normativas, algo que una partición de agentes no puede expresar.
+
+#figure(
+  table(
+    columns: (1fr, 1.5fr, 1.5fr, 1fr),
+    table.header[Versión][Estrategias][Tamaño del problema][Óptimo de la ronda],
+    [Focos como jugadores], [`idp`, `ip_anytime`], [Un juego con las unidades y los focos.], [Sí],
+    [Foco a foco], [`idp_foco_a_foco`, `ip_anytime_foco_a_foco`], [Un juego por foco, con las unidades libres.], [No],
+    [Adaptada], [`idp_adaptado`, `ip_anytime_adaptado`], [Las unidades, con un valor por coalición y foco.], [Sí],
+  ),
+  caption: [Versiones de IDP y de IP _anytime_.],
+) <tab-versiones>
+
+La versión foco a foco obtiene la misma asignación que la voraz. Todas las coaliciones que resuelven un foco valen $w_t$, así que dentro de cada foco solo decide el desempate, que es el mismo. Se incluye para comprobar que la dificultad no está en elegir la coalición de un foco, sino en repartir las unidades entre varios.
 
 El modelo de programación entera de CFSTP @ramchurn2010 se mantiene solo como referencia formal y no se implementa, porque sus autores indican que incluso con 4 agentes y 7 tareas tarda más de dos horas en resolverse.
