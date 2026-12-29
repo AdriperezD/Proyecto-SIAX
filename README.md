@@ -68,6 +68,8 @@ Si algún parámetro no es válido o se produce un error, el programa termina co
 
 Con `-Pgrabar=true`, la ejecución guarda además `resultados/repeticiones/<mismo nombre que el CSV>.html`, una página que la reproduce paso a paso: el mapa, las coaliciones, las averías y el estado de los focos. Se abre con doble clic en cualquier navegador, sin conexión a internet.
 
+En `docs/repeticiones/` hay tres ejemplos ya grabados, con 8 unidades y 5 focos: IP adaptado y Contract Net ante el mismo escenario (semilla 30) e IP adaptado con averías (semilla 11, `-Pfallos=0.3`).
+
 Es solo una ayuda visual que no interviene en los experimentos: un agente `observador` anota lo que publica el entorno, sin enviar mensajes ni tomar decisiones, y la tarea `experimentos` no admite este parámetro. No uses ejecuciones grabadas para medir tiempos, porque el observador también consume procesador.
 
 ## Docker

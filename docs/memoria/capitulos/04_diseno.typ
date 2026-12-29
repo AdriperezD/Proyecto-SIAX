@@ -37,7 +37,7 @@ La @fig-arquitectura muestra el sistema en las tres dimensiones de JaCaMo. Los *
   caption: [Agentes del sistema.],
 ) <tab-agentes>
 
-La unidad es autónoma en ambas variantes: aunque en la centralizada recibe la asignación, es ella la que adopta el rol, se compromete con las misiones y se desplaza. Hay además un agente auxiliar, `lanzador`, que crea los artefactos y los demás agentes, exporta las métricas al terminar y, en la variante descentralizada, solicita el reparto. Opcionalmente, un agente `observador` y un artefacto `Grabadora` registran la ejecución para reproducirla después en una página web (@anexo-manual); son una ayuda visual que no interviene en la simulación ni en los experimentos.
+La unidad es autónoma en ambas variantes: aunque en la centralizada recibe la asignación, es ella la que adopta el rol, se compromete con las misiones y se desplaza. Hay además un agente auxiliar, `lanzador`, que crea los artefactos y los demás agentes, exporta las métricas al terminar y, en la variante descentralizada, solicita el reparto. Opcionalmente, un agente `observador` y un artefacto `Grabadora` registran la ejecución para reproducirla después en una página web (Anexo D); son una ayuda visual que no interviene en la simulación ni en los experimentos.
 
 == Entorno
 

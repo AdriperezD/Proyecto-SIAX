@@ -59,6 +59,8 @@ El agente `unidad_rescate` del diseño se implementa con un fichero por variante
 
 Otros cinco ficheros agrupan planes compartidos: `contract_net.asl` contiene la negociación, `organizacion.asl` la creación de los grupos y la adopción de roles, `reparto.asl` el reparto del valor de una ronda, que usan `centro_coordinacion` y `lanzador`, `coaliciones.asl` las reglas que indican qué coaliciones siguen vigentes y qué unidades no están disponibles, y `mensajeria.asl` el envío de mensajes. Todos los mensajes pasan por el plan `enviar`, que registra cada uno, con el tamaño de su contenido, antes de enviarlo, por lo que el recuento no depende de que cada plan se acuerde de hacerlo.
 
+Con el parámetro `grabar`, `lanzador` crea además el agente `observador`. Este anota en el artefacto `Grabadora` lo que publica la zona, para reproducir después la ejecución en una página web (Anexo D). No envía mensajes ni toma decisiones, por lo que no influye en el resultado.
+
 === Artefactos CArtAgO
 
 Los artefactos se crean en el workspace `zona`. `ZonaCatastrofe`, `CalculadoraShapley`, `Recolector` y el artefacto `organizacion` de Moise tienen una única instancia, mientras que la zona crea una `Tarea` por cada foco en el momento en que aparece. La zona y las tareas se comunican mediante operaciones enlazadas (`@LINK`), que solo puede invocar otro artefacto: así, un agente no puede, por ejemplo, declarar caducado un foco.
@@ -301,6 +303,10 @@ La @tab-artefactos enumera las operaciones y las propiedades observables.
     [`Recolector`],
     [Una propiedad por métrica, con su valor acumulado.],
     [`registrar(evento, tau)`: acumula un evento ocurrido en el instante `tau`. \ `exportar(fichero)`: escribe un CSV con los totales de la ejecución, otro con una fila por evento y métrica, y otro con el perfil _anytime_ de cada búsqueda.],
+
+    [`Grabadora` (opcional)],
+    [`grabacion(Fase)`: indica si ya están anotados las unidades, los cierres y los datos de los focos.],
+    [`anotar(suceso)`: guarda un suceso de la zona; falla si no llega en orden. \ `escribirRepeticion(csv)`: escribe la página HTML que reproduce la ejecución.],
   ),
   caption: [Propiedades observables y operaciones de los artefactos.],
 ) <tab-artefactos>

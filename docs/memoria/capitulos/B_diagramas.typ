@@ -15,7 +15,7 @@ Las clases de IDP e IP corresponden a las versiones de la @tab-versiones. `Ronda
   caption: [Diagrama de clases del modelo del dominio y de las estrategias implementadas.],
 ) <fig-uml-modelo>
 
-La @fig-uml-artefactos contiene los artefactos CArtAgO. En ella, `obs` indica una propiedad observable, `op` una operación que invocan los agentes y `link` una operación enlazada, que solo puede invocar otro artefacto.
+La @fig-uml-artefactos contiene los artefactos CArtAgO. En ella, `obs` indica una propiedad observable, `op` una operación que invocan los agentes y `link` una operación enlazada, que solo puede invocar otro artefacto. `Grabadora` solo se crea si se graba la ejecución. Como es una ayuda visual, ni ella ni el agente `observador` aparecen en los diagramas INGENIAS.
 
 #figure(
   image("../figuras/uml_artefactos.svg", width: 100%),

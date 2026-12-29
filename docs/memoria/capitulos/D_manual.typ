@@ -99,6 +99,8 @@ Con `-Pgrabar=true`, la ejecución guarda además una página HTML en `resultado
 
 La página se abre en cualquier navegador, sin conexión a internet, y reproduce la ejecución ya terminada: el mapa, las coaliciones, las averías y el estado de los focos en cada instante. Es solo una ayuda visual que no interviene en los experimentos: el agente `observador` anota lo que publica el entorno, sin enviar mensajes ni tomar decisiones, y la tarea `experimentos` no admite este parámetro. Las ejecuciones grabadas no deben usarse para medir tiempos, porque el observador también consume procesador.
 
+En `docs/repeticiones/` hay tres ejemplos ya grabados, con 8 unidades y 5 focos: IP adaptado y Contract Net ante el mismo escenario (semilla 30) e IP adaptado con averías (semilla 11 y `fallos` 0,3).
+
 == Repetir los experimentos
 
 La tarea `experimentos` ejecuta todas las combinaciones de los parámetros indicados y reúne sus métricas en `resultados/experimentos.csv`, con una fila por ejecución. Los parámetros son los mismos, pero admiten listas y rangos:
