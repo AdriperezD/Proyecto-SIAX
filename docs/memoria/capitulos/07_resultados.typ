@@ -49,6 +49,55 @@ La aleatoria es peor que todas las demás con 15 y con 30 focos, sea cual sea el
   caption: [Tiempo de búsqueda por ronda y memoria de la mayor búsqueda, con 15 focos y una sola ejecución a la vez. El tiempo es la media de las rondas de cada ejecución. En la exhaustiva con 25 unidades solo cuentan las ejecuciones que terminan, que son las más fáciles.],
 ) <tab-tiempos>
 
+=== IDP e IP (H1 y H2) <sec-resultados-idp-ip>
+
+*Calidad.* Las versiones original y adaptada alcanzan el óptimo en todas las rondas de las ejecuciones que terminan. Las versiones foco a foco obtienen exactamente los mismos resultados que la voraz en las 40 ejecuciones de cada una.
+
+El valor total no coincide siempre entre las estrategias exactas, aunque todas sean óptimas en cada ronda, porque eligen soluciones empatadas distintas. Con 15 unidades, la exhaustiva e IDP adaptado difieren en 5 de las 20 semillas. Ninguna de esas diferencias es significativa ($p$~=~1), y para comparar la calidad se usa el ratio por ronda.
+
+#figure(
+  table(
+    columns: (0.75fr, 1.55fr, 0.85fr, 1.2fr, 1.2fr, 1.2fr),
+    align: (center, left, center, center, center, center),
+    table.header[Unidades][Estrategia][Terminan][Búsqueda, mediana (ms)][Búsqueda, máximo (ms)][Memoria, mediana (KiB)],
+    table.cell(rowspan: 7)[8], [Exhaustiva], [20 de 20], [0,018], [1,35], [16],
+    [IDP original], [20 de 20], [0,020], [0,22], [57],
+    [IDP foco a foco], [20 de 20], [0,027], [0,28], [28],
+    [IDP adaptado], [20 de 20], [0,013], [0,09], [27],
+    [IP original], [20 de 20], [0,090], [2,21], [66],
+    [IP foco a foco], [20 de 20], [0,020], [0,20], [27],
+    [IP adaptado], [20 de 20], [0,017], [0,09], [27],
+    table.cell(rowspan: 7)[15], [Exhaustiva], [20 de 20], [1,9], [171], [353],
+    [IDP original], [20 de 20], [6,2], [30], [2378],
+    [IDP foco a foco], [20 de 20], [0,94], [6,8], [841],
+    [IDP adaptado], [20 de 20], [0,65], [4,4], [661],
+    [IP original], [16 de 20], [1187], [8960], [1645],
+    [IP foco a foco], [20 de 20], [0,54], [2,9], [768],
+    [IP adaptado], [20 de 20], [0,23], [2,9], [518],
+    table.cell(rowspan: 5)[25], [Exhaustiva], [12 de 20], [5207], [10328], [4868],
+    [IDP original], [0 de 20], [—], [—], [—],
+    [IDP adaptado], [15 de 20], [2108], [11254], [137~355],
+    [IP original], [0 de 20], [—], [—], [—],
+    [IP adaptado], [20 de 20], [9,1], [45], [20~800],
+  ),
+  caption: [Tiempo de búsqueda por ronda y memoria de la mayor búsqueda de IDP e IP, medidos como en la @tab-tiempos. Donde no terminan todas, los valores solo incluyen las que lo hacen, que suelen ser las más fáciles.],
+) <tab-tiempos-idp-ip>
+
+*Tiempo.* La @tab-tiempos-idp-ip compara las versiones con la exhaustiva:
+
+- *IDP adaptado* es más rápido que la exhaustiva con 15 unidades ($p$~<~0,001), con una mejora mediana de 3,2 veces. La diferencia no es significativa ni con 8 ($p$~=~0,39) ni con 25 en las 12 semillas que ambas terminan ($p$~=~0,47).
+- *IP adaptado* es más rápido con 15 unidades (7,9 veces de mediana, $p$~<~0,001) y con 25 (733 veces, $p$~=~0,003). Es la única versión que termina todas las ejecuciones con 25 unidades.
+- *Las versiones originales* no mejoran a la exhaustiva. IDP no se distingue de ella con 8 ni con 15 unidades ($p$~≥~0,74), e IP es más lento con 15 ($p$~=~0,002). Con 25 no termina ninguna de las 40 ejecuciones: 26 superan los 120 segundos y 14, el máximo de 26 jugadores.
+
+*Memoria.* La exhaustiva reserva menos que las versiones óptimas de IDP e IP con cualquier tamaño ($p$~<~0,01 en todos los casos). Con 25 unidades, IDP adaptado necesita una mediana de 134 MiB y un máximo de 513. Aun así, las 5 ejecuciones que no termina se deben al límite de tiempo y ninguna al tamaño de la tabla.
+
+*Perfil _anytime_.* IP adaptado no alcanza el 90 % del óptimo en menos del 5 % del tiempo en ninguna ronda (@fig-perfil). De media tarda el 87,6 % [85,4; 89,8] del tiempo de la ronda con 8 unidades, el 93,1 % [91,2; 95,1] con 15 y el 99,0 % [98,6; 99,3] con 25. IP original tarda el 74 % con 8 y con 15, y solo cumple la condición en el 2,2 % de las rondas con 15 unidades.
+
+#figure(
+  image("../figuras/resultados_perfil.svg", width: 100%),
+  caption: [Calidad media de la mejor solución de IP según el tiempo de búsqueda transcurrido, en escala logarítmica. Las líneas de puntos marcan el 90 % del óptimo y el 5 % del tiempo.],
+) <fig-perfil>
+
 === Condiciones adversas <sec-resultados-adversas>
 
 #figure(
@@ -139,6 +188,21 @@ La voraz solo pierde valor cuando atender primero el foco más valioso ocupa uni
 
 Contract Net obtiene exactamente el mismo valor que la voraz en 177 de las 180 ejecuciones. Es coherente con su diseño, porque cada iniciador elige con el mismo criterio que la voraz. Prescindir del centro no cuesta valor en este dominio, pero sí mensajes.
 
+=== Por qué importa más la representación que el algoritmo
+
+El mismo IP pasa de ser más lento que la fuerza bruta a resolver 25 unidades en milisegundos, solo por cómo se representa $v(C, t)$. Con los focos como jugadores hay dos dificultades:
+
+- *Casi todas las coaliciones valen 0.* Solo tienen valor las uniones de un foco con una de sus coaliciones minimales, pero IDP recorre los subconjuntos de todos los jugadores igualmente, e IP tiene que repartir en coaliciones sin valor a los jugadores que sobran.
+- *La cota de IP es poco informativa.* Depende solo del tamaño de cada coalición, así que una estructura con varias del mismo tamaño cuenta varias veces el valor del mejor foco.
+
+IP adaptado evita las dos: solo considera coaliciones minimales y su cota cuenta cada foco una vez. Hay que añadir que nuestra implementación de IP original recorre también subconjuntos de un tamaño que no corresponde, por lo que sus tiempos son mayores de lo necesario.
+
+La exhaustiva parte con ventaja frente a las versiones originales porque también trabaja solo con coaliciones minimales. A cambio no usa cotas, de modo que la mejora de 733 veces de IP adaptado mide la distancia con una referencia sin optimizar, no con el mejor método posible.
+
+=== Por qué IP adaptado no se comporta como un algoritmo _anytime_
+
+Casi todo su tiempo es preparación: representar las coaliciones minimales, agruparlas por tamaño y ordenarlas. La primera solución no aparece hasta el 87 %, el 95 % y el 99 % del tiempo de la ronda (medianas con 8, 15 y 25 unidades), y a partir de ahí la búsqueda termina enseguida. No hay, por tanto, un periodo largo en el que convenga interrumpirla.
+
 === Qué limita el resultado en condiciones adversas
 
 La elección de la estrategia importa cuando hay alternativas entre las que elegir. Con plazos holgados llegan a tiempo más coaliciones, y el ratio de la aleatoria respecto al óptimo baja de 0,88 a 0,77: hay más formas de elegir mal.
@@ -166,6 +230,21 @@ El núcleo premia la escasez de una unidad en toda la zona, mientras que el jueg
 Donde más se nota la ventaja de Shapley es dentro de la coalición. Con unidades polivalentes, la proporción de repartos internamente estables sube del 95,1 % al 97,2 %. En las 30 semillas, nunca obtiene menos repartos de este tipo que el igualitario, y obtiene más en 5. La diferencia no llega a ser significativa con 8 unidades ($p$~=~0,13), pero sí con 15 unidades especializadas ($p$~=~0,047, Anexo C).
 
 == Comparación con la teoría
+
+=== Contraste de H1
+
+*H1 no se confirma.*
+
+- *Tiempo:* IDP adaptado es más rápido que la exhaustiva con 15 unidades, pero unas 3 veces y no varios órdenes de magnitud. IDP original no la mejora con ningún tamaño.
+- *Memoria:* IDP necesita mucha más que la exhaustiva, como predice la teoría, pero en estos tamaños lo detiene antes el tiempo.
+
+La ventaja teórica de IDP se da frente a la enumeración de todas las particiones, cuyo número crece según la @eq-bell. Aquí, la Propiedad 1 reduce también el trabajo de la exhaustiva, que solo combina coaliciones minimales. Además, IDP adaptado no es el algoritmo de Rahwan y Jennings, sino otra programación dinámica, por lo que su resultado no se puede extender a IDP en general.
+
+=== Contraste de H2
+
+*H2 no se confirma* con ninguna de las dos versiones: ambas necesitan de media más del 70 % del tiempo para alcanzar el 90 % del óptimo. IP adaptado sí es preferible en un dominio con plazos, pero por un motivo distinto del que supone la hipótesis: obtiene el óptimo en milisegundos, no una buena solución mucho antes de terminar.
+
+H2 mide el tiempo en relación con el total del propio algoritmo, así que penaliza a los que terminan pronto. En instancias más grandes, en las que la búsqueda pesara más que la preparación, el resultado podría ser distinto.
 
 === Contraste de H3
 
