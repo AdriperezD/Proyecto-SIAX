@@ -15,7 +15,7 @@ El primer componente es el problema CSG puro, en el que solo hay que decidir la 
 - Los *híbridos* combinan ambas ideas y son actualmente los métodos exactos más rápidos @taguelmimt2023 @taguelmimt2024.
 - Las *heurísticas* renuncian a la optimalidad a cambio de velocidad.
 
-Incluso los métodos exactos más avanzados se evalúan con unas pocas decenas de agentes @taguelmimt2024. Por eso el diseño experimental usa 8 unidades para obtener el óptimo de referencia y 15 y 25 para estudiar el comportamiento de los métodos aproximados. Todos estos algoritmos, sin embargo, suponen que el valor de una coalición es fijo, mientras que en nuestro problema depende de la tarea.
+Incluso los métodos exactos más avanzados se evalúan con unas pocas decenas de agentes @taguelmimt2024. Por eso el diseño experimental usa 8 unidades, un tamaño en el que todos los métodos son viables, y 15 y 25 para estudiar cómo escalan. Todos estos algoritmos, sin embargo, suponen que el valor de una coalición es fijo, mientras que en nuestro problema depende de la tarea.
 
 === Asignar: coaliciones con tareas
 
