@@ -18,7 +18,7 @@ public final class Idp implements EstrategiaCSG {
 
     @Override
     public Map<Foco, Coalicion> formar(Map<Foco, List<Coalicion>> minimales) {
-        return JuegoConjunto.formar(minimales, (v, cota, progreso) -> resolver(v), (valor, cota) -> { });
+        return JuegoConjunto.formar(new Ronda(minimales), (v, cota, progreso) -> resolver(v), (valor, cota) -> { });
     }
 
     /** Estructura de coaliciones de valor máximo; {@code v} es como en {@link JuegoConjunto.AlgoritmoCSG}. */

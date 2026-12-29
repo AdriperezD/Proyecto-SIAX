@@ -22,7 +22,7 @@ public final class IpAnytime implements EstrategiaCSG {
 
     @Override
     public Map<Foco, Coalicion> formar(Map<Foco, List<Coalicion>> minimales, Progreso progreso) {
-        return JuegoConjunto.formar(minimales, IpAnytime::resolver, progreso);
+        return JuegoConjunto.formar(new Ronda(minimales), IpAnytime::resolver, progreso);
     }
 
     /** Estructura de coaliciones de valor máximo; los argumentos son los de {@link JuegoConjunto.AlgoritmoCSG}. */

@@ -1,13 +1,10 @@
 package rescate.csg;
 
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import rescate.modelo.AgenteConRol;
 import rescate.modelo.Coalicion;
-import rescate.modelo.Factibilidad;
 import rescate.modelo.Foco;
 
 /**
@@ -43,79 +40,40 @@ final class JuegoConjunto {
     }
 
     /**
-     * Resuelve la ronda con {@code algoritmo}. A igualdad de valor prefiere, como {@link Exhaustiva}, la solución que
-     * ocupa menos unidades y, después, la de menor suma de tiempos de llegada.
+     * Resuelve la ronda con {@code algoritmo}.
      *
-     * @throws IllegalArgumentException si hay más de {@link #JUGADORES_MAXIMOS} jugadores o algún foco tiene un valor
-     *                                  no entero, con el que el desempate podría alterar el óptimo
+     * @throws IllegalArgumentException si hay más de {@link #JUGADORES_MAXIMOS} jugadores
      */
-    static Map<Foco, Coalicion> formar(Map<Foco, List<Coalicion>> minimales, AlgoritmoCSG algoritmo,
-            EstrategiaCSG.Progreso progreso) {
-        List<Foco> focos = minimales.keySet().stream().filter(t -> !minimales.get(t).isEmpty()).toList();
-        if (focos.isEmpty()) {
+    static Map<Foco, Coalicion> formar(Ronda ronda, AlgoritmoCSG algoritmo, EstrategiaCSG.Progreso progreso) {
+        int unidades = ronda.unidades();
+        int focos = ronda.focos.size();
+        if (focos == 0) {
             return Map.of();
         }
-        Map<String, Integer> indices = new HashMap<>();
-        double sumaLlegadas = 0;
-        for (Foco t : focos) {
-            if (t.w() != Math.rint(t.w())) {
-                throw new IllegalArgumentException(t.id() + ": el valor debe ser entero: " + t.w());
-            }
-            double ultima = 0;
-            for (Coalicion c : minimales.get(t)) {
-                for (AgenteConRol m : c.miembros()) {
-                    indices.putIfAbsent(m.unidad().id(), indices.size());
-                }
-                ultima = Math.max(ultima, Factibilidad.llegada(c, t, 0));
-            }
-            sumaLlegadas += ultima;
-        }
-        int unidades = indices.size();
-        if (unidades + focos.size() > JUGADORES_MAXIMOS) {
-            throw new IllegalArgumentException("la ronda tiene " + unidades + " unidades candidatas y " + focos.size()
+        if (unidades + focos > JUGADORES_MAXIMOS) {
+            throw new IllegalArgumentException("la ronda tiene " + unidades + " unidades candidatas y " + focos
                     + " focos atendibles, y se admiten " + JUGADORES_MAXIMOS + " en total como máximo");
         }
-
-        double[] v = new double[1 << (unidades + focos.size())];
-        Map<Integer, Coalicion> porMascara = new HashMap<>();
+        double[] v = new double[1 << (unidades + focos)];
+        Map<Integer, Ronda.Opcion> porMascara = new HashMap<>();
         double cota = 0;
-        for (int k = 0; k < focos.size(); k++) {
-            Foco t = focos.get(k);
+        for (int k = 0; k < focos; k++) {
             double maximo = 0;
-            for (Coalicion c : minimales.get(t)) {
-                int mascara = 1 << (unidades + k);
-                for (AgenteConRol m : c.miembros()) {
-                    mascara |= 1 << indices.get(m.unidad().id());
-                }
-                // Las llegadas de una solución restan en total menos que una unidad, y ambas cosas juntas, menos
-                // que 1, la diferencia mínima entre dos valores enteros: solo deciden los empates.
-                double desempate = c.miembros().size() + Factibilidad.llegada(c, t, 0) / (sumaLlegadas + 1);
-                double valor = t.w() - desempate / (JUGADORES_MAXIMOS + 1);
-                // Las mismas unidades con otros roles valen lo mismo: se conserva la primera coalición.
-                if (porMascara.putIfAbsent(mascara, c) == null) {
-                    v[mascara] = valor;
-                    maximo = Math.max(maximo, valor);
-                }
+            for (Ronda.Opcion o : ronda.opciones.get(k)) {
+                int mascara = 1 << (unidades + k) | (int) o.unidades();
+                v[mascara] = o.valor();
+                porMascara.put(mascara, o);
+                maximo = Math.max(maximo, o.valor());
             }
             cota += maximo;
         }
-
-        // El desempate resta menos que 1 a cada solución, así que al redondear hacia arriba se recupera su valor
-        // entero. La cota redondeada sigue siéndolo, porque redondear conserva el orden.
-        EstrategiaCSG.Progreso sinDesempate = (valor, c) -> progreso.mejora(Math.ceil(valor), Math.ceil(c));
-        Coalicion[] elegidas = new Coalicion[focos.size()];
-        for (int mascara : algoritmo.resolver(v, cota, sinDesempate)) {
-            Coalicion c = porMascara.get(mascara);
-            if (c != null) {
-                elegidas[Integer.numberOfTrailingZeros(mascara >>> unidades)] = c;
+        Ronda.Opcion[] elegidas = new Ronda.Opcion[focos];
+        for (int mascara : algoritmo.resolver(v, cota, Ronda.sinDesempate(progreso))) {
+            Ronda.Opcion o = porMascara.get(mascara);
+            if (o != null) {
+                elegidas[Integer.numberOfTrailingZeros(mascara >>> unidades)] = o;
             }
         }
-        Map<Foco, Coalicion> asignacion = new LinkedHashMap<>();
-        for (int k = 0; k < elegidas.length; k++) {
-            if (elegidas[k] != null) {
-                asignacion.put(focos.get(k), elegidas[k]);
-            }
-        }
-        return asignacion;
+        return ronda.asignacion(elegidas);
     }
 }
