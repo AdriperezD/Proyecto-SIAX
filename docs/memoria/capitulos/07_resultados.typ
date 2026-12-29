@@ -256,3 +256,9 @@ H2 mide el tiempo en relación con el total del propio algoritmo, así que penal
 Con tan pocas semillas en las que los criterios difieren, la prueba de Wilcoxon apenas puede detectar una diferencia. El resultado no demuestra, por tanto, que los criterios sean equivalentes, sino que en este dominio casi siempre dan la misma estabilidad.
 
 Tampoco contradice la teoría: la garantía de que el valor de Shapley pertenece al núcleo exige un juego convexo, y este no lo es. H3 supone que la inestabilidad nace dentro de la coalición, y en este dominio procede sobre todo de la competencia externa.
+
+=== Comportamientos emergentes
+
+Contract Net muestra un comportamiento emergente, aunque limitado. Ningún agente coordina al conjunto: cada iniciador elige la coalición de su foco sin conocer lo que eligen los demás, y cada unidad decide qué oferta acepta. Aun así, el valor total es el mismo que el de la voraz centralizada en 177 de las 180 ejecuciones. El resultado global surge de esas decisiones locales, sin que nadie lo calcule.
+
+En parte es así por diseño, porque cada iniciador elige con el mismo criterio que la voraz. La coincidencia muestra que ese criterio se puede descentralizar casi sin cambiar el resultado, no que las unidades desarrollen una estrategia nueva.
