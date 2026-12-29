@@ -44,7 +44,8 @@ class ConfiguracionTest {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
                 () -> Configuracion.leer(propiedades("estrategia", "desconocida")));
         assertEquals("estrategia desconocida: desconocida; válidas: "
-                + "[aleatoria, contract_net, exhaustiva, idp, ip_anytime, voraz]", e.getMessage());
+                + "[aleatoria, contract_net, exhaustiva, idp, idp_adaptado, idp_foco_a_foco, "
+                + "ip_anytime, ip_anytime_adaptado, ip_anytime_foco_a_foco, voraz]", e.getMessage());
     }
 
     @Test

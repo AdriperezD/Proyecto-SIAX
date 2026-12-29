@@ -22,6 +22,10 @@ public class Configuracion extends Artifact {
             "exhaustiva", "centralizada",
             "idp", "centralizada",
             "ip_anytime", "centralizada",
+            "idp_foco_a_foco", "centralizada",
+            "ip_anytime_foco_a_foco", "centralizada",
+            "idp_adaptado", "centralizada",
+            "ip_anytime_adaptado", "centralizada",
             "voraz", "centralizada",
             "aleatoria", "centralizada",
             "contract_net", "descentralizada"));

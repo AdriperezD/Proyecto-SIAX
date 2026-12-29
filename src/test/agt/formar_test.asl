@@ -39,9 +39,21 @@
        F1 = foco(t1, [1, 1, 0, 0, 0], 0, 0, 10, 5);
        F2 = foco(t2, [1, 0, 0, 0, 0], 0, 0, 10, 4);
        F3 = foco(t3, [0, 1, 0, 0, 0], 0, 0, 10, 4);
-       for (.member(E, [exhaustiva, idp, ip_anytime])) {
+       for (.member(E, [exhaustiva, idp, ip_anytime, idp_adaptado, ip_anytime_adaptado])) {
            rescate.csg.formar(E, 1, [U1, U2], [F1, F2, F3], 0, A, _);
            !assert_equals([asignacion(t2, [[u1, sanitario]]), asignacion(t3, [[u2, bombero]])], A);
+       }.
+
+// Al resolver cada foco por separado, t1 ocupa a las dos unidades, como en la voraz.
+@[test]
++!test_formar_foco_a_foco_coincide_con_la_voraz
+    <- U1 = unidad(u1, [1, 0, 0, 0, 0], 0, 0, 1);
+       U2 = unidad(u2, [0, 1, 0, 0, 0], 0, 0, 1);
+       F1 = foco(t1, [1, 1, 0, 0, 0], 0, 0, 10, 5);
+       F2 = foco(t2, [1, 0, 0, 0, 0], 0, 0, 10, 4);
+       for (.member(E, [voraz, idp_foco_a_foco, ip_anytime_foco_a_foco])) {
+           rescate.csg.formar(E, 1, [U1, U2], [F1, F2], 0, A, _);
+           !assert_equals([asignacion(t1, [[u1, sanitario], [u2, bombero]])], A);
        }.
 
 @[test]

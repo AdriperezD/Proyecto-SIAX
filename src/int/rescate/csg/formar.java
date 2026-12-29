@@ -56,6 +56,10 @@ public class formar extends DefaultInternalAction {
             "exhaustiva", semilla -> new Exhaustiva(),
             "idp", semilla -> new Idp(),
             "ip_anytime", semilla -> new IpAnytime(),
+            "idp_foco_a_foco", semilla -> new FocoAFoco((v, cota, progreso) -> Idp.resolver(v)),
+            "ip_anytime_foco_a_foco", semilla -> new FocoAFoco(IpAnytime::resolver),
+            "idp_adaptado", semilla -> new IdpAdaptado(),
+            "ip_anytime_adaptado", semilla -> new IpAnytimeAdaptado(),
             "voraz", semilla -> new Voraz(),
             "aleatoria", Aleatoria::new);
 

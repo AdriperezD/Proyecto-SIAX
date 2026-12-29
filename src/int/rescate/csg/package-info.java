@@ -16,6 +16,10 @@
  *       su propia clase.</li>
  *   <li>{@link rescate.csg.JuegoConjunto}: expresa la ronda como un juego con un solo valor por coalición,
  *       el que suponen IDP e IP <em>anytime</em>.</li>
+ *   <li>{@link rescate.csg.FocoAFoco}: aplica esos mismos algoritmos a cada foco por separado.</li>
+ *   <li>{@link rescate.csg.IdpAdaptado} e {@link rescate.csg.IpAnytimeAdaptado}: versiones de los algoritmos que
+ *       trabajan directamente con un valor por coalición y foco.</li>
+ *   <li>{@link rescate.csg.Ronda}: datos de la ronda que comparten todas estas variantes.</li>
  * </ul>
  */
 package rescate.csg;

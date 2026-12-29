@@ -22,7 +22,7 @@ import rescate.modelo.Foco;
 import rescate.modelo.Posicion;
 import rescate.modelo.Unidad;
 
-/** Comprueba IDP e IP como algoritmos de CSG puros y aplicados a una ronda. */
+/** Comprueba IDP e IP como algoritmos de CSG puros, aplicados a una ronda y adaptados a valores v(C, t). */
 class JuegoConjuntoTest {
 
     private static final double SIN_COTA = Double.POSITIVE_INFINITY;
@@ -92,7 +92,7 @@ class JuegoConjuntoTest {
         }
     }
 
-    /** Las tres estrategias exactas coinciden en el valor y en los dos criterios de desempate. */
+    /** Todas las estrategias exactas coinciden en el valor y en los dos criterios de desempate. */
     @Test
     void coincideConLaExhaustivaEnValorYDesempates() {
         int mejoresQueLaVoraz = 0;
@@ -100,7 +100,7 @@ class JuegoConjuntoTest {
             Map<Foco, List<Coalicion>> minimales = minimales(ZonaCatastrofe.crearUnidades(8, s, s % 2 == 0),
                     ZonaCatastrofe.crearFocos(4, 1, 0, 1, new Random(~(long) s)));
             Map<Foco, Coalicion> exhaustiva = new Exhaustiva().formar(minimales);
-            for (EstrategiaCSG e : List.of(new Idp(), new IpAnytime())) {
+            for (EstrategiaCSG e : List.of(new Idp(), new IpAnytime(), new IdpAdaptado(), new IpAnytimeAdaptado())) {
                 Map<Foco, Coalicion> asignacion = e.formar(minimales);
                 String caso = e.getClass().getSimpleName() + ", semilla " + s;
                 Set<String> ocupadas = new HashSet<>();
@@ -133,7 +133,7 @@ class JuegoConjuntoTest {
     @Test
     void sinFocosAtendiblesNoAsignaNada() {
         Map<Foco, List<Coalicion>> imposible = minimales(List.of(sanitario("u1")), List.of(foco("t1", 2, 1)));
-        for (EstrategiaCSG e : List.of(new Idp(), new IpAnytime())) {
+        for (EstrategiaCSG e : List.of(new Idp(), new IpAnytime(), new IdpAdaptado(), new IpAnytimeAdaptado())) {
             assertEquals(Map.of(), e.formar(Map.of()));
             assertEquals(Map.of(), e.formar(imposible));
         }
@@ -142,18 +142,25 @@ class JuegoConjuntoTest {
     @Test
     void idpNoTieneSolucionesHastaTerminar() {
         Map<Foco, List<Coalicion>> minimales = minimales(List.of(sanitario("u1")), List.of(foco("t1", 1, 5)));
-        new Idp().formar(minimales, (valor, cota) -> fail("solución intermedia: " + valor));
+        for (EstrategiaCSG e : List.of(new Idp(), new IdpAdaptado())) {
+            e.formar(minimales, (valor, cota) -> fail("solución intermedia: " + valor));
+        }
     }
 
     /** Las soluciones mejoran hasta el óptimo, y la cota no crece ni queda nunca por debajo de él. */
     @Test
     void elPerfilDeIpLlegaAlOptimoSinQueLaCotaBajeDeEl() {
+        comprobarPerfil(new IpAnytime());
+        comprobarPerfil(new IpAnytimeAdaptado());
+    }
+
+    private static void comprobarPerfil(EstrategiaCSG ip) {
         int conVarias = 0;
         for (int s = 0; s < 40; s++) {
             Map<Foco, List<Coalicion>> minimales = minimales(ZonaCatastrofe.crearUnidades(8, s, s % 2 == 0),
                     ZonaCatastrofe.crearFocos(4, 1, 0, 1, new Random(~(long) s)));
             double optimo = valor(new Exhaustiva().formar(minimales));
-            formar.Medicion<Map<Foco, Coalicion>> m = formar.medir(p -> new IpAnytime().formar(minimales, p));
+            formar.Medicion<Map<Foco, Coalicion>> m = formar.medir(p -> ip.formar(minimales, p));
             double valor = 0;
             double cota = Double.POSITIVE_INFINITY;
             for (formar.Solucion solucion : m.soluciones()) {
@@ -178,5 +185,12 @@ class JuegoConjuntoTest {
         assertThrows(IllegalArgumentException.class, () -> new Idp().formar(grande));
         Map<Foco, List<Coalicion>> noEntero = minimales(libres.subList(0, 1), List.of(foco("t1", 1, 0.5)));
         assertThrows(IllegalArgumentException.class, () -> new Idp().formar(noEntero));
+        // Con un solo foco la tabla está vacía; con dos, tiene 2^28 valores.
+        List<Unidad> muchas = new ArrayList<>(libres);
+        muchas.add(sanitario("u27"));
+        muchas.add(sanitario("u28"));
+        Map<Foco, List<Coalicion>> tabla = minimales(muchas, List.of(foco("t1", 1, 5), foco("t2", 1, 5)));
+        assertThrows(IllegalArgumentException.class, () -> new IdpAdaptado().formar(tabla));
+        assertEquals(10, valor(new IpAnytimeAdaptado().formar(tabla)));
     }
 }
