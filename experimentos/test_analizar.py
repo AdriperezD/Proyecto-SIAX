@@ -63,6 +63,14 @@ class AnalizarTest(unittest.TestCase):
         self.assertAlmostEqual((50 + 90) / 2, np.interp(30, TIEMPOS, curvas[0]))
         self.assertEqual((0, 100), (curvas[0][0], curvas[0][-1]))
 
+    def test_el_perfil_termina_en_la_calidad_final(self):
+        # Con algunos de estos tiempos, 100 * ms / ms es algo mayor que 100.
+        tiempos = np.arange(1, 1001) / 997
+        datos = pd.DataFrame({"estrategia": "idp", "semilla": 1, "formacion": range(1000), "ms": tiempos,
+                              "valor": 5.0, "cota": 5.0, "ms_busqueda": tiempos})
+        _, curvas = calcular_perfiles(datos)
+        self.assertEqual(curvas[0][-1], 100)
+
     def test_solo_compara_ejecuciones_de_la_misma_configuracion(self):
         tabla = pd.DataFrame([{"estrategia": e, "unidades": u, "semilla": s, "mensajes": u + s + (e == "voraz")}
                               for e in ("voraz", "aleatoria") for u in (8, 15) for s in range(6)])

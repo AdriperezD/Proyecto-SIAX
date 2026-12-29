@@ -259,7 +259,7 @@ def calcular_perfiles(datos):
             ms_hasta += hasta
             ms_total += total
             porcentajes.append(100 * hasta / total)
-            encontradas = np.searchsorted(100 * ms / total, TIEMPOS, side="right")
+            encontradas = np.searchsorted(100 * (ms / total), TIEMPOS, side="right")
             calidades.append(np.concatenate([[0], calidad])[encontradas])
         if porcentajes:
             filas.append({**config, "porcentaje_rondas_h2": 100 * np.mean(np.array(porcentajes) < TIEMPO_H2),
