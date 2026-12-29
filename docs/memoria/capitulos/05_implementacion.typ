@@ -77,7 +77,7 @@ La zona es una cuadrícula de $20 times 20$ casillas en la que las unidades y lo
     [Especialidades requeridas por el foco], [2 o 3],
     [Requisito en cada una de ellas], [Entre 1 y 3],
     [Margen entre la aparición y el plazo], [Entre 5 y 20 instantes, multiplicados por `holgura`],
-    [Valor $w_t$ del foco], [Entre 1 y 10],
+    [Valor $w_t$ del foco], [Entero entre 1 y 10],
     [Focos por aparición], [Entre 1 y 3],
     [Intervalo entre apariciones], [Entre 1 y 5 instantes],
   ),
@@ -144,7 +144,7 @@ El plan central del coordinador atiende una ronda completa. Se enfoca en las tar
        .wait(not (foco_activo(T) & not estado(T, _)));
        .wait(han_respondido(R, Tau));
        !formar_coaliciones(R, Tau, Asignaciones);
-       !repartir_ronda(R, Asignaciones).
+       !repartir_ronda(R, Tau, Asignaciones).
 ```
 ]
 
@@ -287,8 +287,8 @@ La @tab-artefactos enumera las operaciones y las propiedades observables.
     [—],
 
     [`ZonaCatastrofe`],
-    [`dimensiones(Ancho, Alto)`, `instante(Tau)`, `ronda(R, Tau)`, `focos_por_aparecer(N)`, `unidad(I, Cap, X, Y, Vel)`, `foco_activo(T)`, `coalicion_asignada(R, T, C)`, `coalicion_fallida(R, T, Averiadas)` y `averiada(I)`.],
-    [`moverUnidad(i, destino)`: pone en camino a la unidad $i$, que puede averiarse durante el viaje; falla si ya está averiada. \ `programarFocos(n)`: sortea en qué instantes aparecen los $n$ focos de la simulación. \ `avanzarTiempo(i)`: indica que la unidad $i$ ha terminado en el instante actual; cuando lo han hecho todas, abre una ronda si corresponde o, si no, avanza el tiempo. \ `cerrarFoco(t, libera)`: la invoca la tarea al resolverse o caducar y retira `foco_activo(t)`; `libera` indica si había una coalición asignada, cuyas unidades quedan libres. \ `publicarCoalicion(t, coalicion)`: la invoca la tarea al asignarse y publica `coalicion_asignada`. \ `liberarCoalicion(t)`: la invoca la tarea al volver a estar pendiente; detiene a las unidades de la coalición y publica `coalicion_fallida`.],
+    [`dimensiones(Ancho, Alto)`, `instante(Tau)`, `ronda(R, Tau)`, `focos_por_aparecer(N)`, `unidad(I, Cap, X, Y, Vel)`, `foco_activo(T)`, `coalicion_asignada(R, T, C)`, `coalicion_fallida(R, T, Averiadas)`, `averiada(I)` y `cierre(T, Tau)`, el instante en que se resuelve o caduca un foco.],
+    [`moverUnidad(i, destino)`: pone en camino a la unidad $i$, que puede averiarse durante el viaje; falla si ya está averiada. \ `programarFocos(n)`: sortea en qué instantes aparecen los $n$ focos de la simulación. \ `avanzarTiempo(i)`: indica que la unidad $i$ ha terminado en el instante actual; cuando lo han hecho todas, abre una ronda si corresponde o, si no, avanza el tiempo. \ `cerrarFoco(t, libera)`: la invoca la tarea al resolverse o caducar y retira `foco_activo(t)` y publica `cierre`; `libera` indica si había una coalición asignada, cuyas unidades quedan libres. \ `publicarCoalicion(t, coalicion)`: la invoca la tarea al asignarse y publica `coalicion_asignada`. \ `liberarCoalicion(t)`: la invoca la tarea al volver a estar pendiente; detiene a las unidades de la coalición y publica `coalicion_fallida`.],
 
     [`Tarea`],
     [`foco(T, Req, X, Y, Dl, W)` y `estado(T, E)`: pendiente, asignado, resuelto o caducado.],
@@ -300,7 +300,7 @@ La @tab-artefactos enumera las operaciones y las propiedades observables.
 
     [`Recolector`],
     [Una propiedad por métrica, con su valor acumulado.],
-    [`registrar(evento)` y `exportar(fichero)`.],
+    [`registrar(evento, tau)`: acumula un evento ocurrido en el instante `tau`. \ `exportar(fichero)`: escribe un CSV con los totales de la ejecución, otro con una fila por evento y métrica, y otro con el perfil _anytime_ de cada búsqueda.],
   ),
   caption: [Propiedades observables y operaciones de los artefactos.],
 ) <tab-artefactos>
@@ -327,18 +327,22 @@ public interface EstrategiaCSG {
     Map<Foco, Coalicion> formar(Map<Foco, List<Coalicion>> minimales);
 
     default Map<Foco, Coalicion> formar(Map<Foco, List<Coalicion>> minimales,
-                                        Runnable primeraSolucion) {
+                                        Progreso progreso) {
         return formar(minimales);
+    }
+
+    interface Progreso {
+        void mejora(double valor, double cota);
     }
 }
 ```
 ]
 
-El segundo método permite medir el tiempo hasta la primera solución: una estrategia que dispone de alguna antes de terminar, como la exhaustiva, ejecuta el aviso `primeraSolucion` cuando la tiene.
+El segundo método permite medir el perfil _anytime_, es decir, cómo mejora la solución con el tiempo. Una estrategia que dispone de soluciones antes de terminar, como la exhaustiva o IP, avisa a `progreso` cada vez que encuentra una mejor, con su valor y con una cota superior del óptimo si la calcula. La primera marca el tiempo hasta la primera solución.
 
-Con esta interfaz, ninguna estrategia puede usar otra noción de factibilidad ni otra lista de coaliciones. El tiempo de enumeración, común a todas, y el de búsqueda se miden por separado. Las primeras ejecuciones de un código en Java son mucho más lentas que las siguientes, porque todavía no se ha compilado, y en instancias pequeñas ese arranque ocultaría la diferencia entre algoritmos. Por eso cada cálculo se repite durante 100 ms, entre 5 y 1000 veces, se descarta la primera mitad de las medidas y se registra la mediana del resto. Si se alcanza un segundo no se repite más. El tiempo hasta la primera solución y la memoria se toman en las mismas repeticiones y con la misma mediana.
+Con esta interfaz, ninguna estrategia puede usar otra noción de factibilidad ni otra lista de coaliciones. El tiempo de enumeración, común a todas, y el de búsqueda se miden por separado. Las primeras ejecuciones de un código en Java son mucho más lentas que las siguientes, porque todavía no se ha compilado, y en instancias pequeñas ese arranque ocultaría la diferencia entre algoritmos. Por eso cada cálculo se repite durante 100 ms, entre 5 y 1000 veces, se descarta la primera mitad de las medidas y se registra la mediana del resto. Si se alcanza un segundo no se repite más. El instante de cada solución intermedia y la memoria se toman en las mismas repeticiones y con la misma mediana.
 
-La acción devuelve la asignación y el término `computo(Enumeracion, PrimeraSolucion, Busqueda, Bytes)`, que el agente registra en el recolector.
+La acción devuelve la asignación y el término `computo(Enumeracion, Perfil, Busqueda, Bytes)`, que el agente registra en el recolector. `Perfil` es la lista de soluciones encontradas, cada una con su instante, su valor y su cota. La última es la devuelta, y es la única en las estrategias que no tienen ninguna hasta terminar. Si la estrategia no calcula cota, se anota la suma de los valores de los focos atendibles.
 
 *Enumeración de coaliciones minimales.* Se descartan primero las unidades que no llegan a tiempo por sí solas. Es suficiente, porque la coalición llega con su último miembro (@eq-llegada). Con las restantes se cubren una a una las especialidades requeridas, añadiendo unidades hasta alcanzar cada requisito. Un grupo es minimal si, en cada especialidad, retirar al miembro que menos aporta deja el requisito sin cubrir.
 
@@ -349,7 +353,18 @@ La acción devuelve la asignación y el término `computo(Enumeracion, PrimeraSo
 - *Aleatoria*: recorre los focos en orden aleatorio y elige una coalición disponible al azar. Cada ronda usa una semilla distinta, derivada de la de la ejecución.
 - *Contract Net*: cada iniciador invoca la estrategia voraz con un solo foco y las unidades que le han hecho una propuesta.
 
-#pendiente[Implementación de IDP y de IP _anytime_, según lo que responda el profesor sobre su adaptación a valores $v(C, t)$.]
+*IDP e IP.* Cada uno tiene las tres versiones de la @tab-versiones, que comparten la clase `Ronda`. Esta representa cada conjunto de unidades como una máscara de bits e incluye el desempate en los valores: a cada $v(C, t)$ le resta una cantidad que en una solución completa suma menos que 1. Como los valores $w_t$ que se generan son enteros, el desempate nunca cambia qué solución vale más. En las versiones óptimas, esa cantidad reproduce el desempate de la exhaustiva, y en la versión foco a foco, el de la voraz.
+
+- *Focos como jugadores*: la clase `JuegoConjunto` construye la tabla $v$ con los $2^n$ conjuntos de $n$ jugadores, entre unidades y focos, y la entrega al algoritmo original. `Idp` calcula, de menor a mayor, lo máximo que obtiene cada conjunto entero o dividido en dos, y omite las divisiones innecesarias @rahwan2008. `IpAnytime` agrupa las estructuras según los tamaños de sus coaliciones, acota cada grupo y los explora de mayor a menor cota con ramificación y poda @rahwan2009. Recibe además una cota global, la suma del mejor valor de cada foco, con la que puede terminar antes.
+- *Foco a foco*: `FocoAFoco` recorre los focos en el orden de la voraz y resuelve cada uno con esos mismos algoritmos y las unidades que siguen libres.
+- *IDP adaptado*: en lugar de dividir conjuntos en dos, `IdpAdaptado` añade los focos uno a uno. Si $f_k (S)$ es lo máximo que se obtiene con los $k$ primeros focos y las unidades $S$,
+  $ f_k (S) = max(f_(k-1) (S), max_(C subset.eq S) (v(C, t_k) + f_(k-1) (S without C))), quad f_0 (S) = 0, $ <eq-idp-adaptado>
+  donde $C$ recorre las coaliciones minimales de $t_k$: o el foco queda sin atender, o lo atiende una de ellas y el resto de unidades se reparte entre los anteriores. La tabla crece con el número de focos y con $2^n$, donde $n$ ya solo cuenta las unidades.
+- *IP adaptado*: siguiendo la idea de Präntare y Heintz @prantare2020, cada subespacio de `IpAnytimeAdaptado` fija el tamaño de la coalición que atiende cada foco, o que queda sin atender. Su cota es la suma del máximo de cada foco con ese tamaño, más ajustada que la de IP original porque no mezcla los valores de focos distintos. Los subespacios se exploran de mayor a menor cota y se generan a medida que hacen falta. La búsqueda termina cuando ninguno puede mejorar la mejor solución. No usa ninguna tabla de tamaño $2^n$: guarda las coaliciones minimales y los subespacios pendientes, cuyo número puede crecer exponencialmente con los focos.
+
+Las versiones que usan tablas tienen un tamaño máximo, y la ejecución se detiene con un error si una ronda lo supera: 26 jugadores con el algoritmo original y $2^27$ valores en IDP adaptado. Solo cuentan las unidades que forman parte de alguna coalición minimal y los focos que tienen alguna.
+
+*Soluciones empatadas.* Dos soluciones de una ronda pueden coincidir en valor, número de unidades y suma de llegadas, y cada algoritmo exacto puede devolver una distinta. Todas son óptimas, pero dejan libres unidades diferentes, así que las rondas siguientes y el valor total de la ejecución pueden no coincidir.
 
 *Óptimo de referencia.* La clase `Optimo` calcula el valor máximo de una ronda, sin devolver las coaliciones. Recorre los focos de mayor a menor valor y poda de dos formas: abandona una combinación si ni atendiendo todos los focos restantes superaría a la mejor, y no repite un foco con las mismas unidades ocupadas si ya llegó a él con igual o más valor. Renuncia tras explorar 2 millones de estados, un número y no un tiempo para que las rondas sin óptimo sean las mismas en cualquier máquina.
 
@@ -384,7 +399,8 @@ La @tab-trazabilidad resume dónde se implementa cada elemento del modelo formal
     [Factibilidad], [@eq-cobertura, @eq-llegada], [`Factibilidad`, operación `atender`],
     [Coaliciones minimales], [Propiedad 1], [`coalicionesMinimales`, de `Factibilidad`],
     [Un foco por coalición], [@eq-asignacion], [`EstrategiaCSG`, operación `asignar`],
-    [Valor de la ronda], [@eq-objetivo], [`Exhaustiva` y `Optimo`; las demás estrategias lo aproximan],
+    [Valor de la ronda], [@eq-objetivo], [`Exhaustiva`, `Optimo` y las versiones óptimas de IDP e IP; las demás estrategias lo aproximan],
+    [Valor por coalición y foco], [@eq-valor], [`Ronda`, `JuegoConjunto`],
     [Valor de un subgrupo], [@eq-caracteristica], [`JuegoInterno`],
     [Reparto proporcional], [@eq-proporcional], [`Proporcional`],
     [Valor de Shapley], [@eq-shapley], [`ShapleyExacto`, `ShapleyAproximado`],
