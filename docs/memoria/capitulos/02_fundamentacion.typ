@@ -35,13 +35,17 @@ Un juego es *superaditivo* si unir dos coaliciones disjuntas nunca empeora el re
 - *Una coalición atiende un único foco.* En el ejemplo, $v({u_1, u_2}) + v({u_3, u_4, u_5}) = 6 + 8 = 14$, mientras que la unión de ambas solo puede atender un foco y vale $max(6, 8) = 8$.
 - *La coalición llega con su miembro más lento.* Añadir $u_3$, que está en $(9, 7)$, a ${u_1, u_2}$ no aporta nada al incendio y retrasa la llegada del grupo a 14 minutos, más allá del plazo. Por tanto, $v({u_1, u_2, u_3}) = 0 < v({u_1, u_2}) + v({u_3})$.
 
-Esto tiene consecuencias directas sobre los algoritmos aplicables. No se puede tomar la gran coalición como solución ni descartar estructuras con muchas coaliciones pequeñas. Además, los algoritmos que suponen superaditividad para podar el espacio de búsqueda dejan de ser correctos. Sí siguen siendo válidos los métodos que exploran el espacio completo de particiones (enumeración, IDP e IP), porque no hacen esa suposición.
-
-#pendiente[Revisar la afirmación sobre IDP e IP. En su versión original suponen un valor fijo $v(C)$ por coalición, y aquí el valor depende también del foco, $v(C, t)$. Falta la respuesta del profesor sobre cómo adaptarlos, que puede afectar también a H1, H2 y los capítulos III y IV.]
+Esto tiene consecuencias directas sobre los algoritmos aplicables. No se puede tomar la gran coalición como solución ni descartar estructuras con muchas coaliciones pequeñas. Además, los algoritmos que suponen superaditividad para podar el espacio de búsqueda dejan de ser correctos. La falta de superaditividad no afecta, en cambio, a los métodos que exploran el espacio completo de particiones (enumeración, IDP e IP), porque no la suponen. El obstáculo de IDP e IP es otro: suponen que cada coalición tiene un único valor, y aquí no es así.
 
 === Asignación de tareas: de CSG a SCSGA
 
 En el CSG clásico el valor de una coalición es fijo, pero aquí depende del foco al que se envíe: ${u_1, u_2}$ vale 6 en el incendio y 0 en el derrumbe. Cuando hay que decidir a la vez la partición y la tarea de cada coalición, el problema se denomina *generación simultánea de estructuras de coaliciones y asignación* (SCSGA) @prantare2020. Su elemento básico es un valor para cada par coalición–tarea, $v(C, t)$, en lugar de un valor por coalición. Si a eso se añade que las tareas están en un lugar, tienen un plazo y aparecen con el tiempo, se obtiene el marco CFSTP @ramchurn2010, que es en el que se sitúa este trabajo.
+
+IDP e IP resuelven el CSG clásico, así que no se pueden aplicar directamente. Tampoco basta con dar a cada coalición el valor de su mejor foco, $v(C) = max_t v(C, t)$: si dos coaliciones disjuntas pueden resolver el incendio, el algoritmo sumaría 6 dos veces, aunque el incendio solo se resuelve una. Hay tres formas de salvar esta diferencia:
+
+- *Focos como jugadores.* Se añaden los focos al conjunto de jugadores y solo se da valor a la unión de un foco $t$ con una coalición que pueda resolverlo, $v(C union {t}) = w_t$. Cada foco está en una única coalición de la estructura, de modo que no se puede contar dos veces. El algoritmo no cambia y encuentra el óptimo de la ronda, pero a los jugadores del juego, que eran solo las unidades, se suman los focos.
+- *Foco a foco.* Se resuelve un juego por foco, en el que el valor de cada coalición sí es único, y se descuentan las unidades ya asignadas. El algoritmo tampoco cambia, pero solo es óptimo dentro de cada foco.
+- *Algoritmo adaptado.* Se modifica el algoritmo para que trabaje directamente con $v(C, t)$, y encuentra el óptimo de la ronda sin añadir jugadores. Para IP se sigue la idea de Präntare y Heintz @prantare2020. Para IDP se plantea una programación dinámica propia, que añade los focos uno a uno.
 
 === Imputaciones, núcleo y estabilidad
 
