@@ -76,7 +76,7 @@ task run (type: JavaExec, dependsOn: 'classes') {
     // con los clientes de accesibilidad de macOS porque modifica Swing fuera del EDT.
     args 'main.jcm', '--log-conf', '$jason/templates/console-info-logging.properties'
     // Reenvía los parámetros -P... pasados a Gradle como propiedades del sistema rescate.*
-    def parametros = ['estrategia', 'reparto', 'permutaciones', 'heterogeneidad', 'semilla', 'unidades', 'focos', 'fallos', 'holgura']
+    def parametros = ['estrategia', 'reparto', 'permutaciones', 'heterogeneidad', 'semilla', 'unidades', 'focos', 'fallos', 'holgura', 'grabar']
     parametros.each { p ->
         if (project.hasProperty(p)) systemProperty "rescate.$p", project.property(p)
     }

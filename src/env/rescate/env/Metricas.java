@@ -250,10 +250,11 @@ public final class Metricas {
         escribir(fichero, csv.toString());
     }
 
-    private static void escribir(Path fichero, String csv) throws IOException {
+    /** Escribe un fichero de resultados. Crea el directorio si no existe y sustituye el fichero si ya existía. */
+    static void escribir(Path fichero, String contenido) throws IOException {
         Path ruta = fichero.toAbsolutePath();
         Files.createDirectories(ruta.getParent());
-        Files.writeString(ruta, csv);
+        Files.writeString(ruta, contenido);
     }
 
     /** Perfil de un evento {@code computo}. */

@@ -18,7 +18,7 @@
        .stopMAS(0, 1).
 
 +!leer_configuracion
-    :  variante(V) & estrategia(E) & reparto(R) & permutaciones(M) & heterogeneidad(H) & semilla(S) & unidades(U) & focos(F) & fallos(P) & holgura(G)
+    :  variante(V) & estrategia(E) & reparto(R) & permutaciones(M) & heterogeneidad(H) & semilla(S) & unidades(U) & focos(F) & fallos(P) & holgura(G) & grabar(Grabar)
     <- .print("Variante: ", V, ", estrategia: ", E, ", reparto: ", R, ", heterogeneidad: ", H, ", semilla: ", S, ", unidades: ", U, ", focos: ", F, ", fallos: ", P, ", holgura: ", G);
        makeArtifact(recolector, "rescate.env.Recolector", [E, R, M, H, S, U, F, P, G], Recolector);
        focus(Recolector);
@@ -27,6 +27,7 @@
        focus(Organizacion);
        makeArtifact(zona_catastrofe, "rescate.env.ZonaCatastrofe", [S, U, H, P, G], Zona);
        focus(Zona);
+       !preparar_grabacion(Grabar, [E, R, M, H, S, U, F, P, G]);
        programarFocos(F);
        !crear_agentes(V).
 
@@ -34,6 +35,15 @@
 +!leer_configuracion
     <- .wait(50);
        !leer_configuracion.
+
+// Con grabar=true, un observador anota en la Grabadora lo que ocurre, para repetirlo después en un HTML. Las unidades
+// no se crean hasta que observa la zona, para que no se pierda ningún suceso.
++!preparar_grabacion(false, _).
++!preparar_grabacion(true, Configuracion)
+    <- makeArtifact(grabadora, "rescate.env.Grabadora", Configuracion, Grabadora);
+       focus(Grabadora);
+       .create_agent(observador, "observador.asl");
+       .wait(grabacion(observando)).
 
 // El coordinador se crea primero porque las unidades le escriben al abrirse la primera ronda.
 +!crear_agentes(centralizada)
@@ -104,10 +114,17 @@
        .concat("resultados/", Estrategia, "_", R, "_", H, "_s", S, "_u", U, "_f", F, "_m", M, "_p", P, "_h", Holgura, ".csv", Fichero);
        exportar(Fichero);
        .print("Métricas exportadas a ", Fichero);
+       !guardar_repeticion(Fichero);
        .stopMAS.
 -!terminar[error_msg(M)]
-    <- .print("No se han podido exportar las métricas: ", M);
+    <- .print("No se han podido exportar los resultados: ", M);
        .stopMAS(0, 1).
+
++!guardar_repeticion(Fichero) : grabar(true)
+    <- .wait(grabacion(completa));
+       escribirRepeticion(Fichero, Repeticion);
+       .print("Repetición guardada en ", Repeticion).
++!guardar_repeticion(_).
 
 // Compara el valor de los focos asignados en la ronda R con el óptimo de esa ronda. Cuentan aunque después se averíe
 // alguna unidad, porque se mide la calidad de las coaliciones formadas.

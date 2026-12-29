@@ -39,7 +39,8 @@ public class Configuracion extends Artifact {
 
     /** Configuración validada de una ejecución. */
     public record Parametros(String estrategia, String variante, String reparto, int permutaciones,
-            String heterogeneidad, int semilla, int unidades, int focos, double fallos, double holgura) {}
+            String heterogeneidad, int semilla, int unidades, int focos, double fallos, double holgura,
+            boolean grabar) {}
 
     void init() {
         try {
@@ -54,6 +55,7 @@ public class Configuracion extends Artifact {
             defineObsProperty("focos", p.focos());
             defineObsProperty("fallos", p.fallos());
             defineObsProperty("holgura", p.holgura());
+            defineObsProperty("grabar", p.grabar());
         } catch (IllegalArgumentException e) {
             defineObsProperty("error_config", e.getMessage());
         }
@@ -86,8 +88,9 @@ public class Configuracion extends Artifact {
         if (!(holgura > 0 && Double.isFinite(holgura))) {
             throw new IllegalArgumentException("holgura debe ser un número mayor que 0: " + holgura);
         }
+        boolean grabar = leerOpcion(propiedades, "grabar", List.of("false", "true")).equals("true");
         return new Parametros(estrategia, variante, reparto, permutaciones, heterogeneidad, semilla, unidades, focos,
-                fallos, holgura);
+                fallos, holgura, grabar);
     }
 
     /** Lee una de las opciones {@code validas}; la primera es el valor por defecto. */
