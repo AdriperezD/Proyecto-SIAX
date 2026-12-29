@@ -28,6 +28,8 @@ $ B_(n+1) = sum_(k=0)^n binom(n, k) B_k, quad B_0 = 1, $ <eq-bell>
 
 y crece más deprisa que cualquier exponencial ($B_8 = 4140$, $B_20 approx "5,2" dot 10^13$). Este crecimiento es lo que obliga a comparar algoritmos exactos que exploran el espacio de forma inteligente con algoritmos aproximados.
 
+*Coaliciones solapadas.* Existen modelos en los que un agente puede estar en varias coaliciones a la vez y repartir entre ellas su esfuerzo o sus recursos @chalkiadakis2011. Aquí no se usan, porque una unidad no puede estar en dos focos al mismo tiempo: en cada momento pertenece como mucho a una coalición, aunque puede atender focos distintos en momentos distintos. Permitirlas complicaría el modelo. La solución dejaría de ser una partición, habría que decidir cuánto aporta cada agente a cada coalición y el espacio de búsqueda sería mayor. También sería más difícil definir la estabilidad, porque un agente podría desviarse solo en parte: abandonar una coalición y seguir en las demás.
+
 === Superaditividad y por qué no se cumple en este problema
 
 Un juego es *superaditivo* si unir dos coaliciones disjuntas nunca empeora el resultado: $v(C union D) >= v(C) + v(D)$ para todo $C inter D = emptyset$. En un juego superaditivo la gran coalición $A$ es siempre una estructura óptima y el problema CSG desaparece. Este problema no es superaditivo por dos motivos propios del dominio:
@@ -61,7 +63,11 @@ El *valor de Shapley* @shapley1953 responde a cuánto aporta cada agente: es la 
 
 $ phi_i (v) = sum_(S subset.eq N without {i}) (|S|! thin (n - |S| - 1)!)/(n!) thin (v(S union {i}) - v(S)). $ <eq-shapley>
 
-Es el único reparto que cumple a la vez eficiencia (reparte todo el valor), simetría (agentes que aportan lo mismo reciben lo mismo), jugador nulo (quien no aporta no recibe) y aditividad. No siempre está en el núcleo. La condición más conocida que lo garantiza es que el juego sea _convexo_, es decir, si la contribución marginal de un agente nunca disminuye al crecer la coalición a la que se une @chalkiadakis2011. Un juego convexo es también superaditivo, así que este no lo es y la garantía no se aplica. Aun así, el valor de Shapley premia a los miembros cuyos subgrupos tienen buenas alternativas, por lo que cabe esperar que reduzca el incentivo para desviarse. Eso es lo que contrasta la hipótesis H3. Su cálculo exacto requiere considerar $n!$ órdenes, por lo que en general se aproxima promediando las contribuciones marginales de $m$ órdenes elegidos al azar @rozemberczki2022.
+Es el único reparto que cumple a la vez eficiencia (reparte todo el valor), simetría (agentes que aportan lo mismo reciben lo mismo), jugador nulo (quien no aporta no recibe) y aditividad. No siempre está en el núcleo. La condición más conocida que lo garantiza es que el juego sea _convexo_, es decir, si la contribución marginal de un agente nunca disminuye al crecer la coalición a la que se une @chalkiadakis2011. Un juego convexo es también superaditivo, así que este no lo es y la garantía no se aplica. Aun así, el valor de Shapley premia a los miembros cuyos subgrupos tienen buenas alternativas, por lo que cabe esperar que reduzca el incentivo para desviarse. Eso es lo que contrasta la hipótesis H3. Su cálculo exacto requiere considerar $n!$ órdenes, por lo que en general se aproxima promediando las contribuciones marginales de varios órdenes elegidos al azar @rozemberczki2022.
+
+=== Nucléolo
+
+El *nucléolo* parte del descontento de cada coalición $S$ con un reparto $x$, que es lo que le falta para igualar lo que conseguiría por su cuenta, $v(S) - sum_(i in S) x_i$. Es la imputación que minimiza el mayor descontento; entre las que empatan, minimiza el segundo mayor, y así sucesivamente. Es único y pertenece al núcleo siempre que este no está vacío @chalkiadakis2011. No se incluye en la comparación porque el enunciado pide los criterios igualitario, proporcional y de Shapley, pero se propone como mejora en el Capítulo VIII.
 
 == Modelo formal del problema <sec-modelo>
 
