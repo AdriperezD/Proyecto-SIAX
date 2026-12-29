@@ -28,6 +28,7 @@ Todos los parámetros son opcionales porque tienen un valor por defecto y se pas
 | `focos` | Entero ≥ 1 | `3` | Número total de focos de emergencia, que aparecen de forma escalonada. |
 | `fallos` | Número entre 0 y 1 | `0` | Probabilidad de que una unidad se averíe en cada viaje. |
 | `holgura` | Número > 0 | `1` | Factor que multiplica el margen entre la aparición de cada foco y su plazo, que se sortea entre 5 y 20 instantes. Con menos de 1 hay más presión temporal. |
+| `grabar` | `true`, `false` | `false` | Guarda una [repetición visual](#repetición-visual) de la ejecución. |
 
 IDP e IP suponen un valor por coalición, `v(C)`, pero aquí depende también del foco, `v(C, t)`. Por eso cada uno tiene tres versiones:
 
@@ -58,6 +59,16 @@ Además, `resultados/eventos/` contiene, con el mismo nombre, un CSV con el deta
 En `resultados/perfiles/`, también con el mismo nombre, está el perfil _anytime_: cómo mejora la solución durante cada búsqueda. Tiene una fila por solución de más valor que la anterior, con los milisegundos que tarda en encontrarse (`ms`), su `valor`, la `cota` (lo máximo que podía valer el óptimo según lo explorado hasta entonces) y la duración total, `ms_busqueda`. `formacion` numera las búsquedas de la ejecución. Las estrategias sin soluciones intermedias tienen una sola fila por búsqueda.
 
 Si algún parámetro no es válido o se produce un error, el programa termina con código de salida 1.
+
+## Repetición visual
+
+```bash
+./gradlew run -Pestrategia=ip_anytime_adaptado -Pfocos=5 -Psemilla=30 -Pgrabar=true
+```
+
+Con `-Pgrabar=true`, la ejecución guarda además `resultados/repeticiones/<mismo nombre que el CSV>.html`, una página que la reproduce paso a paso: el mapa, las coaliciones, las averías y el estado de los focos. Se abre con doble clic en cualquier navegador, sin conexión a internet.
+
+Es solo una ayuda visual que no interviene en los experimentos: un agente `observador` anota lo que publica el entorno, sin enviar mensajes ni tomar decisiones, y la tarea `experimentos` no admite este parámetro. No uses ejecuciones grabadas para medir tiempos, porque el observador también consume procesador.
 
 ## Docker
 

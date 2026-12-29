@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<!-- Repetición visual de una ejecución. La clase Repeticion sustituye el hueco de DATOS por los de la ejecución. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coaliciones de Rescate: repetición</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px 20px; font: 18px/1.35 system-ui, sans-serif; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 24px; margin: 0; }
+  h2 { font-size: 19px; margin: 14px 0 4px; }
+  #configuracion { margin: 2px 0 10px; color: #444; font-size: 16px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(460px, 1fr); gap: 24px; }
+  #mapa { display: block; width: 100%; max-height: calc(100vh - 235px); }
+  #controles { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+  #controles button, #controles select { font: inherit; padding: 5px 12px; }
+  #reproducir { width: 8em; }
+  #tiempo { flex: 1; min-width: 160px; }
+  #resumen { display: flex; flex-wrap: wrap; gap: 6px 28px; }
+  #resumen b { font-size: 26px; }
+  #leyenda { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 16px; margin-top: 6px; }
+  #leyenda svg { width: 24px; height: 24px; vertical-align: middle; margin-right: 4px; }
+  #nota { font-size: 15px; color: #444; }
+  table { border-collapse: collapse; width: 100%; font-size: 17px; }
+  th, td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid #ccc; vertical-align: top; }
+  #sucesos { margin: 0; padding: 0; list-style: none; height: 250px; overflow-y: auto; border: 1px solid #ccc; }
+  #sucesos li { padding: 2px 8px; }
+  #sucesos li.actual { background: #fff1b8; font-weight: 600; }
+  svg text { font-family: system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; font-weight: 700; }
+  .rejilla { stroke: #e2e2e2; }
+  .union { stroke: #333; stroke-width: 3; stroke-dasharray: 8 5; }
+  .etiqueta { font-size: 20px; fill: #111; stroke: #fff; stroke-width: 4; paint-order: stroke; }
+  @media (max-width: 1000px) { main { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<h1>Coaliciones de Rescate</h1>
+<div id="configuracion"></div>
+<div id="controles">
+  <button id="reproducir">▶ Reproducir</button>
+  <button id="retroceder">◀ Retroceder</button>
+  <button id="avanzar">Avanzar ▶</button>
+  <label>Velocidad
+    <select id="velocidad">
+      <option value="2000">0,5×</option>
+      <option value="1000" selected>1×</option>
+      <option value="500">2×</option>
+      <option value="250">4×</option>
+    </select>
+  </label>
+  <input id="tiempo" type="range" min="0" value="0" aria-label="Instante">
+</div>
+<main>
+  <div>
+    <svg id="mapa" role="img" aria-label="Mapa de la zona"></svg>
+    <div id="leyenda"></div>
+    <div id="nota">La letra de cada unidad es su especialidad principal; en las coaliciones, entre paréntesis, la que aporta.</div>
+  </div>
+  <div>
+    <div id="resumen"></div>
+    <h2>Focos</h2>
+    <table>
+      <thead><tr><th>Foco</th><th>Valor</th><th>Requisitos</th><th>Plazo</th><th>Estado</th><th>Coalición</th></tr></thead>
+      <tbody id="focos"></tbody>
+    </table>
+    <h2>Qué va ocurriendo</h2>
+    <ul id="sucesos"></ul>
+  </div>
+</main>
+<script>
+const DATOS = {"configuracion":{"estrategia":"ip_anytime_adaptado","reparto":"igualitario","permutaciones":1000,"heterogeneidad":"polivalentes","semilla":1,"unidades":8,"focos":5,"fallos":0.3,"holgura":1.0},"dimensiones":[20.0,20.0],"unidades":{"u1":{"vel":2.0,"cap":[4.0,1.0,0.0,2.0,1.0]},"u2":{"vel":1.0,"cap":[1.0,1.0,1.0,4.0,0.0]},"u3":{"vel":2.0,"cap":[2.0,5.0,2.0,1.0,2.0]},"u4":{"vel":1.0,"cap":[0.0,2.0,1.0,5.0,0.0]},"u5":{"vel":1.0,"cap":[0.0,0.0,2.0,1.0,5.0]},"u6":{"vel":1.0,"cap":[0.0,0.0,5.0,2.0,1.0]},"u7":{"vel":2.0,"cap":[1.0,4.0,1.0,2.0,2.0]},"u8":{"vel":2.0,"cap":[1.0,0.0,2.0,4.0,2.0]}},"focos":{"t3":{"req":[3.0,0.0,0.0,0.0,1.0],"plazo":23.0,"x":3.0,"y":3.0,"estado":"resuelto","valor":10.0},"t2":{"req":[2.0,1.0,0.0,1.0,0.0],"plazo":18.0,"x":4.0,"y":1.0,"estado":"caducado","valor":2.0},"t5":{"req":[3.0,0.0,0.0,3.0,2.0],"plazo":13.0,"x":6.0,"y":6.0,"estado":"caducado","valor":10.0},"t4":{"req":[0.0,1.0,0.0,0.0,1.0],"plazo":13.0,"x":5.0,"y":17.0,"estado":"resuelto","valor":4.0},"t1":{"req":[0.0,2.0,0.0,1.0,1.0],"plazo":14.0,"x":5.0,"y":18.0,"estado":"resuelto","valor":8.0}},"instantes":[{"posiciones":{"u1":[14.0,6.0],"u2":[14.0,12.0],"u3":[14.0,19.0],"u4":[6.0,3.0],"u5":[17.0,17.0],"u6":[13.0,16.0],"u7":[0.0,11.0],"u8":[8.0,19.0]},"sucesos":[{"tipo":"ronda","ronda":1.0},{"tipo":"aparece","foco":"t1"},{"tipo":"coalicion","miembros":[["u3","bombero"],["u7","excarcelacion"],["u8","dron"]],"foco":"t1"}]},{"posiciones":{"u7":[2.0,11.0],"u8":[6.0,19.0],"u3":[12.0,19.0],"u1":[14.0,6.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0],"u6":[13.0,16.0]},"sucesos":[]},{"posiciones":{"u7":[2.0,11.0],"u8":[6.0,19.0],"u3":[12.0,19.0],"u1":[14.0,6.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0],"u6":[13.0,16.0]},"sucesos":[{"tipo":"averia","unidad":"u8"},{"tipo":"disolucion","foco":"t1"},{"tipo":"ronda","ronda":2.0},{"tipo":"coalicion","miembros":[["u3","bombero"],["u6","excarcelacion"],["u7","dron"]],"foco":"t1"}]},{"posiciones":{"u6":[12.0,16.0],"u7":[4.0,11.0],"u3":[10.0,19.0],"u8":[6.0,19.0],"u1":[14.0,6.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[]},{"posiciones":{"u6":[11.0,16.0],"u7":[5.0,12.0],"u3":[8.0,19.0],"u8":[6.0,19.0],"u1":[14.0,6.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[{"tipo":"ronda","ronda":3.0},{"tipo":"aparece","foco":"t2"},{"tipo":"aparece","foco":"t3"}]},{"posiciones":{"u6":[10.0,16.0],"u7":[5.0,14.0],"u3":[6.0,19.0],"u8":[6.0,19.0],"u1":[14.0,6.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[]},{"posiciones":{"u6":[9.0,16.0],"u7":[5.0,16.0],"u3":[5.0,18.0],"u8":[6.0,19.0],"u1":[14.0,6.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[]},{"posiciones":{"u6":[8.0,16.0],"u7":[5.0,18.0],"u3":[5.0,18.0],"u8":[6.0,19.0],"u1":[14.0,6.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[{"tipo":"ronda","ronda":4.0},{"tipo":"aparece","foco":"t4"},{"tipo":"aparece","foco":"t5"}]},{"posiciones":{"u6":[7.0,16.0],"u7":[5.0,18.0],"u3":[5.0,18.0],"u8":[6.0,19.0],"u1":[14.0,6.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[]},{"posiciones":{"u6":[6.0,16.0],"u7":[5.0,18.0],"u3":[5.0,18.0],"u8":[6.0,19.0],"u1":[14.0,6.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[]},{"posiciones":{"u6":[5.0,16.0],"u7":[5.0,18.0],"u3":[5.0,18.0],"u8":[6.0,19.0],"u1":[14.0,6.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[]},{"posiciones":{"u6":[5.0,17.0],"u7":[5.0,18.0],"u3":[5.0,18.0],"u8":[6.0,19.0],"u1":[14.0,6.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[]},{"posiciones":{"u6":[5.0,18.0],"u7":[5.0,18.0],"u3":[5.0,18.0],"u8":[6.0,19.0],"u1":[14.0,6.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[{"tipo":"cierre","foco":"t1"},{"tipo":"ronda","ronda":5.0},{"tipo":"coalicion","miembros":[["u1","sanitario"],["u3","dron"]],"foco":"t3"},{"tipo":"coalicion","miembros":[["u6","dron"],["u7","bombero"]],"foco":"t4"}]},{"posiciones":{"u6":[5.0,17.0],"u7":[5.0,17.0],"u1":[12.0,6.0],"u3":[3.0,18.0],"u8":[6.0,19.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[{"tipo":"cierre","foco":"t4"},{"tipo":"ronda","ronda":6.0},{"tipo":"cierre","foco":"t5"}]},{"posiciones":{"u1":[10.0,6.0],"u3":[3.0,16.0],"u6":[5.0,17.0],"u7":[5.0,17.0],"u8":[6.0,19.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[]},{"posiciones":{"u1":[8.0,6.0],"u3":[3.0,14.0],"u6":[5.0,17.0],"u7":[5.0,17.0],"u8":[6.0,19.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[]},{"posiciones":{"u1":[6.0,6.0],"u3":[3.0,12.0],"u6":[5.0,17.0],"u7":[5.0,17.0],"u8":[6.0,19.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[]},{"posiciones":{"u1":[4.0,6.0],"u3":[3.0,10.0],"u6":[5.0,17.0],"u7":[5.0,17.0],"u8":[6.0,19.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[]},{"posiciones":{"u1":[3.0,5.0],"u3":[3.0,8.0],"u6":[5.0,17.0],"u7":[5.0,17.0],"u8":[6.0,19.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[{"tipo":"cierre","foco":"t2"}]},{"posiciones":{"u1":[3.0,3.0],"u3":[3.0,6.0],"u6":[5.0,17.0],"u7":[5.0,17.0],"u8":[6.0,19.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[]},{"posiciones":{"u3":[3.0,4.0],"u1":[3.0,3.0],"u6":[5.0,17.0],"u7":[5.0,17.0],"u8":[6.0,19.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[]},{"posiciones":{"u3":[3.0,3.0],"u1":[3.0,3.0],"u6":[5.0,17.0],"u7":[5.0,17.0],"u8":[6.0,19.0],"u2":[14.0,12.0],"u4":[6.0,3.0],"u5":[17.0,17.0]},"sucesos":[{"tipo":"cierre","foco":"t3"}]}]};
+
+// Las especialidades, en el orden de los vectores de capacidades y de requisitos.
+const ESPECIALIDADES = [
+  { letra: "S", rol: "sanitario", nombre: "sanitaria", color: "#0060a0" },
+  { letra: "B", rol: "bombero", nombre: "extinción", color: "#b84300" },
+  { letra: "K", rol: "canino", nombre: "canina", color: "#6b5000" },
+  { letra: "X", rol: "excarcelacion", nombre: "excarcelación", color: "#7b3f98" },
+  { letra: "D", rol: "dron", nombre: "aérea", color: "#00735a" },
+];
+const ESTADOS = {
+  pendiente: { simbolo: "!", fondo: "#fff", tinta: "#b00020", trazo: "" },
+  asignado: { simbolo: "➜", fondo: "#ffe08a", tinta: "#1a1a1a", trazo: "6 3" },
+  resuelto: { simbolo: "✓", fondo: "#1b7a34", tinta: "#fff", trazo: "" },
+  caducado: { simbolo: "✕", fondo: "#555", tinta: "#fff", trazo: "" },
+};
+const CASILLA = 40;
+const [ANCHO, ALTO] = DATOS.dimensiones;
+const ULTIMO = DATOS.instantes.length - 1;
+const $ = id => document.getElementById(id);
+
+// Situación al final del instante dado: se obtiene repasando todos los sucesos desde el principio.
+function situacion(instante) {
+  const s = { ronda: 0, focos: {}, averiadas: new Set(), valor: 0, resueltos: 0, caducados: 0, textos: [] };
+  for (let tau = 0; tau <= instante; tau++) {
+    for (const suceso of DATOS.instantes[tau].sucesos) {
+      s.textos.push({ tau, texto: aplicar(suceso, s) });
+    }
+  }
+  return s;
+}
+
+// Aplica un suceso a la situación y devuelve el texto que lo cuenta.
+function aplicar(suceso, s) {
+  const id = suceso.foco;
+  const foco = DATOS.focos[id];
+  switch (suceso.tipo) {
+    case "aparece":
+      s.focos[id] = { estado: "pendiente", miembros: [] };
+      return `Aparece ${id}: valor ${foco.valor}, plazo ${foco.plazo}`;
+    case "ronda":
+      s.ronda = suceso.ronda;
+      return `Se abre la ronda ${suceso.ronda}`;
+    case "coalicion":
+      s.focos[id] = { estado: "asignado", miembros: suceso.miembros };
+      return `Coalición para ${id}: ${coalicion(suceso.miembros)}`;
+    case "averia":
+      s.averiadas.add(suceso.unidad);
+      return `Se avería ${suceso.unidad}`;
+    case "disolucion":
+      s.focos[id] = { estado: "pendiente", miembros: [] };
+      return `Se disuelve la coalición de ${id}, que vuelve a estar pendiente`;
+    case "cierre":
+      s.focos[id] = { estado: foco.estado, miembros: [] };
+      if (foco.estado === "resuelto") {
+        s.resueltos++;
+        s.valor += foco.valor;
+        return `${id} resuelto: +${foco.valor}`;
+      }
+      s.caducados++;
+      return `${id} caducado`;
+  }
+}
+
+const coalicion = miembros =>
+  miembros.map(([id, rol]) => `${id} (${ESPECIALIDADES.find(e => e.rol === rol).letra})`).join(", ");
+const vector = v => ESPECIALIDADES.map((e, i) => v[i] > 0 ? e.letra + v[i] : "").filter(Boolean).join(" ");
+const principal = cap => ESPECIALIDADES[cap.indexOf(Math.max(...cap))];
+
+function dibujoFoco(x, y, estado) {
+  const e = ESTADOS[estado];
+  return `<rect x="${x - 18}" y="${y - 18}" width="36" height="36" rx="4" fill="${e.fondo}" stroke="${e.tinta === "#fff" ? "#111" : e.tinta}"
+    stroke-width="4" stroke-dasharray="${e.trazo}"/><text x="${x}" y="${y}" font-size="24" fill="${e.tinta}">${e.simbolo}</text>`;
+}
+
+function dibujoUnidad(x, y, especialidad, averiada) {
+  return `<circle cx="${x}" cy="${y}" r="13" fill="${averiada ? "#777" : especialidad.color}" stroke="#fff" stroke-width="2"/>
+    <text x="${x}" y="${y}" font-size="16" fill="#fff">${especialidad.letra}</text>`
+    + (averiada ? `<path d="M${x - 14} ${y - 14}L${x + 14} ${y + 14}M${x + 14} ${y - 14}L${x - 14} ${y + 14}"
+      stroke="#d00000" stroke-width="5"/>` : "");
+}
+
+function dibujarMapa(instante, s) {
+  const centro = c => c * CASILLA + CASILLA / 2;
+  let rejilla = "", uniones = "", focos = "", unidades = "", etiquetas = "";
+  for (let i = 0; i <= ANCHO; i++) rejilla += `<path class="rejilla" d="M${i * CASILLA} 0V${ALTO * CASILLA}"/>`;
+  for (let i = 0; i <= ALTO; i++) rejilla += `<path class="rejilla" d="M0 ${i * CASILLA}H${ANCHO * CASILLA}"/>`;
+
+  // Las unidades que comparten casilla se reparten alrededor de su centro. Si hay un foco, solo por encima, porque
+  // debajo está su etiqueta.
+  const ocupantes = {};
+  for (const f of Object.keys(s.focos)) ocupantes[[DATOS.focos[f].x, DATOS.focos[f].y]] = { foco: true, ids: [] };
+  const posiciones = DATOS.instantes[instante].posiciones;
+  for (const [id, casilla] of Object.entries(posiciones)) (ocupantes[casilla] ??= { ids: [] }).ids.push(id);
+  const punto = id => {
+    const { foco, ids } = ocupantes[posiciones[id]];
+    const [x, y] = posiciones[id].map(centro);
+    if (!foco && ids.length === 1) return [x, y];
+    const parte = ids.indexOf(id) / (foco ? Math.max(ids.length - 1, 1) : ids.length);
+    const angulo = Math.PI * (1 + parte * (foco ? 1 : 2));
+    const radio = foco ? 34 : 17;
+    return [x + radio * Math.cos(angulo), y + radio * Math.sin(angulo)];
+  };
+
+  for (const [id, { estado, miembros }] of Object.entries(s.focos)) {
+    const f = DATOS.focos[id];
+    const x = centro(f.x), y = centro(f.y);
+    for (const [unidad] of miembros) {
+      const [ux, uy] = punto(unidad);
+      uniones += `<path class="union" d="M${ux} ${uy}L${x} ${y}"/>`;
+    }
+    focos += dibujoFoco(x, y, estado);
+    const abierto = estado === "pendiente" || estado === "asignado";
+    const lineas = abierto ? [`${id} · valor ${f.valor}`, `${vector(f.req)} · plazo ${f.plazo}`] : [id];
+    lineas.forEach((linea, i) => {
+      etiquetas += `<text class="etiqueta" x="${x}" y="${y + 32 + 21 * i}">${linea}</text>`;
+    });
+  }
+  for (const id of Object.keys(posiciones)) {
+    const [x, y] = punto(id);
+    const { cap, vel } = DATOS.unidades[id];
+    unidades += `<g><title>${id}: capacidades ${vector(cap)}, velocidad ${vel}</title>
+      ${dibujoUnidad(x, y, principal(cap), s.averiadas.has(id))}
+      <text class="etiqueta" x="${x + (x < centro(posiciones[id][0]) ? -24 : 24)}" y="${y - 15}">${id}</text></g>`;
+  }
+  $("mapa").innerHTML = rejilla + uniones + focos + etiquetas + unidades;
+}
+
+function dibujarPanel(instante, s) {
+  const total = Object.values(DATOS.focos).reduce((suma, f) => suma + f.valor, 0);
+  $("resumen").innerHTML = `<span>Instante <b>${instante}</b> de ${ULTIMO}</span><span>Ronda <b>${s.ronda}</b></span>
+    <span>Valor <b>${s.valor}</b> de ${total}</span>
+    <span>Resueltos <b>${s.resueltos}</b></span><span>Caducados <b>${s.caducados}</b></span>`;
+  $("focos").innerHTML = Object.entries(s.focos).map(([id, { estado, miembros }]) => {
+    const f = DATOS.focos[id];
+    return `<tr><td>${id}</td><td>${f.valor}</td><td>${vector(f.req)}</td><td>${f.plazo}</td>
+      <td>${ESTADOS[estado].simbolo} ${estado}</td><td>${coalicion(miembros) || "–"}</td></tr>`;
+  }).join("");
+  $("sucesos").innerHTML = s.textos.map(({ tau, texto }) =>
+    `<li class="${tau === instante ? "actual" : ""}">${tau}: ${texto}</li>`).join("");
+  $("sucesos").scrollTop = $("sucesos").scrollHeight;
+}
+
+let actual = 0;
+let reloj = null;
+
+function mostrar(instante) {
+  actual = Math.min(Math.max(instante, 0), ULTIMO);
+  const s = situacion(actual);
+  dibujarMapa(actual, s);
+  dibujarPanel(actual, s);
+  $("tiempo").value = actual;
+  if (actual === ULTIMO) pausar();
+}
+
+function pausar() {
+  clearInterval(reloj);
+  reloj = null;
+  $("reproducir").textContent = "▶ Reproducir";
+}
+
+function reproducir() {
+  if (actual === ULTIMO) mostrar(0);
+  clearInterval(reloj);
+  reloj = setInterval(() => mostrar(actual + 1), Number($("velocidad").value));
+  $("reproducir").textContent = "⏸ Pausar";
+}
+
+$("reproducir").onclick = () => reloj ? pausar() : reproducir();
+$("avanzar").onclick = () => { pausar(); mostrar(actual + 1); };
+$("retroceder").onclick = () => { pausar(); mostrar(actual - 1); };
+$("velocidad").onchange = () => { if (reloj) reproducir(); };
+$("tiempo").oninput = () => { pausar(); mostrar(Number($("tiempo").value)); };
+
+$("tiempo").max = ULTIMO;
+// Con un margen para lo que se dibuja alrededor de las casillas del borde.
+$("mapa").setAttribute("viewBox", `-75 -50 ${ANCHO * CASILLA + 150} ${ALTO * CASILLA + 105}`);
+$("configuracion").textContent = Object.entries(DATOS.configuracion).map(([k, v]) => `${k}: ${v}`).join(" · ");
+const icono = dibujo => `<svg viewBox="-20 -20 40 40">${dibujo}</svg>`;
+$("leyenda").innerHTML = ESPECIALIDADES.map(e => `<span>${icono(dibujoUnidad(0, 0, e, false))}${e.nombre}</span>`).join("")
+  + `<span>${icono(dibujoUnidad(0, 0, ESPECIALIDADES[0], true))}averiada</span>`
+  + Object.keys(ESTADOS).map(e => `<span>${icono(dibujoFoco(0, 0, e))}foco ${e}</span>`).join("");
+mostrar(0);
+</script>
+</body>
+</html>

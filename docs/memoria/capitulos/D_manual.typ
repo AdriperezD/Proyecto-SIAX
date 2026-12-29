@@ -34,6 +34,7 @@ Los parámetros se indican con `-P<parámetro>=<valor>` y todos son opcionales. 
     [`focos`], [Entero desde 1 (*3*)], [Número total de focos de la simulación.],
     [`fallos`], [Número entre 0 y 1 (*0*)], [Probabilidad de que una unidad se averíe en cada viaje.],
     [`holgura`], [Número mayor que 0 (*1*)], [Factor que multiplica el margen de los plazos. Con menos de 1 hay más presión temporal.],
+    [`grabar`], [`true`, *`false`*], [Guarda una repetición visual de la ejecución.],
   ),
   caption: [Parámetros de una ejecución.],
 ) <tab-parametros>
@@ -85,6 +86,18 @@ Repetir una configuración sustituye sus ficheros. En el principal, tras las col
 ) <tab-columnas>
 
 Las columnas que empiezan por `suma` acumulan un valor por reparto o por ronda. El ratio medio respecto al óptimo se obtiene dividiendo `suma_ratio_optimo` entre `rondas_con_optimo`; el tamaño medio de los mensajes, dividiendo `bytes_mensajes` entre `mensajes`; el índice de Gini medio se obtiene dividiendo `suma_gini` entre `focos_resueltos - repartos_con_pago_negativo`; y el error medio, dividiendo `suma_error_shapley` entre `focos_resueltos`.
+
+== Repetición visual
+
+Con `-Pgrabar=true`, la ejecución guarda además una página HTML en `resultados/repeticiones/`, con el mismo nombre que el CSV:
+
+#ejemplo[
+```
+./gradlew run -Pestrategia=ip_anytime_adaptado -Pfocos=5 -Psemilla=30 -Pgrabar=true
+```
+]
+
+La página se abre en cualquier navegador, sin conexión a internet, y reproduce la ejecución ya terminada: el mapa, las coaliciones, las averías y el estado de los focos en cada instante. Es solo una ayuda visual que no interviene en los experimentos: el agente `observador` anota lo que publica el entorno, sin enviar mensajes ni tomar decisiones, y la tarea `experimentos` no admite este parámetro. Las ejecuciones grabadas no deben usarse para medir tiempos, porque el observador también consume procesador.
 
 == Repetir los experimentos
 
