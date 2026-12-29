@@ -46,17 +46,20 @@ METRICAS = {
 }
 LOGARITMICAS = {"ms_enumeracion", "ms_busqueda", "ms_primera_solucion", "kib_busqueda"}
 
-# Cada opción conserva su color y su marcador en todas las figuras, aunque falten otras.
+# Cada opción conserva su color y su marcador en todas las figuras, aunque falten otras. Las variantes de IDP comparten
+# color, igual que las de IP, y se distinguen por el marcador.
 ORDEN = {
-    "estrategia": ["exhaustiva", "voraz", "contract_net", "aleatoria", "idp", "ip_anytime"],
+    "estrategia": ["exhaustiva", "voraz", "contract_net", "aleatoria", "idp", "ip_anytime",
+                   "idp_foco_a_foco", "idp_adaptado", "ip_anytime_foco_a_foco", "ip_anytime_adaptado"],
     "reparto": ["igualitario", "proporcional", "shapley", "shapley_aproximado"],
     "heterogeneidad": ["polivalentes", "especializadas"],
 }
-COLORES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]
-MARCADORES = ["o", "s", "^", "D", "v", "P"]
+COLORES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#ee7fac", "#ee7fac", "#008a17", "#008a17"]
+MARCADORES = ["o", "s", "^", "D", "v", "P", "<", ">", "X", "*"]
 
 # Estrategias cuya solución final es el óptimo de la ronda: solo en ellas el perfil mide la calidad respecto a él.
-EXACTAS = ["exhaustiva", "idp", "ip_anytime"]
+EXACTAS = ["exhaustiva", "idp", "ip_anytime", "idp_adaptado", "ip_anytime_adaptado"]
+TRAZOS = ["-", "--", "-.", ":", ":"]
 # H2: el 90 % del óptimo en menos del 5 % del tiempo de búsqueda.
 CALIDAD_H2 = 90
 TIEMPO_H2 = 5
@@ -283,7 +286,7 @@ def dibujar_perfiles(tabla, curvas, destino):
             if len(suyas) > 0:
                 k = ORDEN["estrategia"].index(opcion)
                 lineas[opcion], = ax.plot(TIEMPOS, suyas.mean(axis=0), color=COLORES[k], linewidth=2,
-                                          linestyle=["-", "--", "-."][EXACTAS.index(opcion)])
+                                          linestyle=TRAZOS[EXACTAS.index(opcion)])
         ax.set_xscale("log")
         ax.set_xticks([0.1, 1, TIEMPO_H2, 100], ["0,1", "1", str(TIEMPO_H2), "100"])
         ax.set_xticks([], minor=True)
@@ -295,7 +298,7 @@ def dibujar_perfiles(tabla, curvas, destino):
     figura.supxlabel("Tiempo de búsqueda (%)", fontsize=9)
     figura.supylabel("Calidad respecto al óptimo (%)", fontsize=9)
     figura.legend([lineas[o] for o in opciones], [o.replace("_", " ") for o in opciones], loc="outside upper center",
-                  ncols=len(opciones), frameon=False, fontsize=9)
+                  ncols=min(3, len(opciones)), frameon=False, fontsize=9)
     figura.savefig(destino, metadata={"Date": None})
     plt.close(figura)
 
