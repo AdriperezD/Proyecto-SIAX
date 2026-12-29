@@ -7,14 +7,14 @@
 #import "plantilla.typ": *
 
 #show: memoria.with(
-  titulo: "Coaliciones de Rescate — Memoria (versión revisada)",
+  titulo: "Coaliciones de Rescate — Memoria",
   autores: ("Adrián Pérez Domínguez", "David Rodríguez Dagas", "Gabriel Macías Santiago"),
 )
 
 #portada(
   titulo: "COALICIONES DE RESCATE",
   subtitulo: [Sistema Multiagente para la respuesta a una catástrofe urbana \ mediante la formación de coaliciones de equipos de rescate],
-  asignatura: [Proyecto de Sistemas basados en agentes, 4º curso de GRIA],
+  asignatura: [Proyecto de Sistemas basados en agentes, 4º curso de GRIA \ Curso académico 2026-2027],
   coordinador: [Gabriel Macías Santiago],
   miembros: [Adrián Pérez Domínguez, David Rodríguez Dagas y Gabriel Macías Santiago],
   fecha: [Fecha de entrega: 4 de enero],
