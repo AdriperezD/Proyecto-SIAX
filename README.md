@@ -19,7 +19,7 @@ Todos los parámetros son opcionales porque tienen un valor por defecto y se pas
 
 | Parámetro | Valores aceptados | Por defecto | Descripción |
 | --- | --- | --- | --- |
-| `estrategia` | `voraz`, `exhaustiva`, `idp`, `ip_anytime`, `aleatoria`, `contract_net` | `voraz` | Algoritmo de formación de coaliciones. |
+| `estrategia` | `voraz`, `exhaustiva`, `idp`, `idp_foco_a_foco`, `idp_adaptado`, `ip_anytime`, `ip_anytime_foco_a_foco`, `ip_anytime_adaptado`, `aleatoria`, `contract_net` | `voraz` | Algoritmo de formación de coaliciones. |
 | `reparto` | `igualitario`, `proporcional`, `shapley`, `shapley_aproximado` | `igualitario` | Criterio con el que cada coalición se reparte el valor de su foco. |
 | `permutaciones` | Entero ≥ 1 | `1000` | Órdenes que muestrea `shapley_aproximado`; no afecta al resto. |
 | `heterogeneidad` | `polivalentes`, `especializadas` | `polivalentes` | Unidades con varios roles posibles o con uno solo. |
@@ -29,14 +29,22 @@ Todos los parámetros son opcionales porque tienen un valor por defecto y se pas
 | `fallos` | Número entre 0 y 1 | `0` | Probabilidad de que una unidad se averíe en cada viaje. |
 | `holgura` | Número > 0 | `1` | Factor que multiplica el margen entre la aparición de cada foco y su plazo, que se sortea entre 5 y 20 instantes. Con menos de 1 hay más presión temporal. |
 
-Las estrategias `idp` e `ip_anytime` obtienen el óptimo de cada ronda. Admiten como máximo 26 elementos por ronda, entre unidades que pueden atender algún foco y focos atendibles; con más, la ejecución se detiene con un error. Son viables con 8 y 15 unidades; con 25 casi siempre superan ese máximo o tardan demasiado.
+IDP e IP suponen un valor por coalición, `v(C)`, pero aquí depende también del foco, `v(C, t)`. Por eso cada uno tiene tres versiones:
+
+| IDP | IP | Planteamiento | ¿Óptimo de la ronda? |
+| --- | --- | --- | --- |
+| `idp` | `ip_anytime` | Algoritmo original, con los focos como jugadores de un único juego junto con las unidades. | Sí |
+| `idp_foco_a_foco` | `ip_anytime_foco_a_foco` | Algoritmo original en cada foco por separado, de mayor a menor valor. Obtiene la misma asignación que `voraz`. | No |
+| `idp_adaptado` | `ip_anytime_adaptado` | Algoritmo adaptado para trabajar con `v(C, t)`. | Sí |
+
+Su tamaño está limitado; si una ronda lo supera, la ejecución se detiene con un error. `idp` e `ip_anytime` admiten 26 elementos entre unidades que pueden atender algún foco y focos atendibles; las versiones foco a foco, 25 unidades por foco; `idp_adaptado`, una tabla de 2^27 valores ((focos − 1) · 2^unidades), e `ip_anytime_adaptado`, 64 unidades.
 
 La ejecución termina sola cuando no queda ningún foco activo ni por aparecer. Las métricas se guardan en `resultados/<estrategia>_<reparto>_<heterogeneidad>_s<semilla>_u<unidades>_f<focos>_m<permutaciones>_p<fallos>_h<holgura>.csv`; repetir una configuración sobrescribe su fichero. Las columnas `suma_*` acumulan un valor por reparto o por ronda. Las medias se obtienen así:
 
 - **Porcentaje del valor conseguido:** `100 * valor_total / valor_focos`, donde `valor_focos` suma el valor de todos los focos, resueltos o no.
 - **Ratio respecto al óptimo:** `suma_ratio_optimo / rondas_con_optimo`. En cada ronda compara el valor de los focos asignados con el máximo que se podía asignar con las unidades libres y los focos pendientes de ese momento. No se cuentan las rondas en las que ningún foco era atendible, ni las de `rondas_sin_optimo`, cuyo óptimo exige demasiado cómputo.
 - **Tamaño de los mensajes:** `bytes_mensajes / mensajes`. Se cuentan los bytes del contenido, sin la performativa, el emisor ni el receptor.
-- **Tiempo hasta la primera solución:** `ms_primera_solucion / rondas`. Es la parte de `ms_busqueda` que pasa hasta que la estrategia tiene una solución completa que podría devolver; para contar desde el inicio de la ronda hay que sumarle `ms_enumeracion`. Solo `exhaustiva` e `ip_anytime` tienen soluciones antes de terminar; en las demás coincide con `ms_busqueda`.
+- **Tiempo hasta la primera solución:** `ms_primera_solucion / rondas`. Es la parte de `ms_busqueda` que pasa hasta que la estrategia tiene una solución completa que podría devolver; para contar desde el inicio de la ronda hay que sumarle `ms_enumeracion`. Solo `exhaustiva` y las tres versiones de `ip_anytime` tienen soluciones antes de terminar; en las demás coincide con `ms_busqueda`.
 - **Gini:** `suma_gini / (focos_resueltos - repartos_con_pago_negativo)`, porque el índice no está definido con pagos negativos.
 - **Estabilidad interna:** `repartos_en_nucleo_interno / focos_resueltos`, la proporción de repartos en los que ningún subgrupo de la coalición ganaría más por su cuenta.
 - **Error de Shapley:** `suma_error_shapley / focos_resueltos`. Solo tiene sentido con `shapley_aproximado`; con los demás criterios vale 0.
@@ -103,7 +111,7 @@ Admite varios CSV a la vez y compara las estrategias, o el parámetro que se ind
 - `comparaciones.csv`: cada par de estrategias con las semillas que comparten, porque se enfrentan al mismo escenario. Incluye la prueba de Wilcoxon, su valor p corregido con Holm entre los pares de la misma métrica y configuración, y el tamaño del efecto (correlación biserial por rangos: de -1 a 1, positivo si la primera obtiene valores mayores).
 - Una figura SVG por métrica, con la media y su intervalo. `--eje` elige el parámetro del eje horizontal.
 
-Con `--perfiles`, que se puede combinar con los CSV de totales, analiza además los perfiles _anytime_ de una carpeta. Usa todos los que contiene, también los de tandas anteriores, pero solo los de `exhaustiva`, `idp` e `ip_anytime`, cuya solución final es el óptimo de la ronda. No cuentan las rondas sin focos atendibles. Deja:
+Con `--perfiles`, que se puede combinar con los CSV de totales, analiza además los perfiles _anytime_ de una carpeta. Usa todos los que contiene, también los de tandas anteriores, pero solo los de las estrategias cuya solución final es el óptimo de la ronda: `exhaustiva`, `idp`, `idp_adaptado`, `ip_anytime` e `ip_anytime_adaptado`. No cuentan las rondas sin focos atendibles. Deja:
 
 - `resumen_perfiles.csv`: las mismas estadísticas para las tres medidas de H2, calculadas en cada ejecución. `porcentaje_rondas_h2` es el porcentaje de rondas que alcanzan el 90 % del óptimo en menos del 5 % de su tiempo de búsqueda; `porcentaje_tiempo_ronda`, la media entre rondas del porcentaje de tiempo que tardan en alcanzarlo, y `porcentaje_tiempo_total`, ese mismo tiempo sumado en todas las rondas entre el tiempo total de búsqueda. En este último pesan más las rondas largas.
 - `perfil_anytime.svg`: la calidad media de la mejor solución según el porcentaje de tiempo de búsqueda transcurrido.
