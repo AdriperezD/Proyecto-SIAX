@@ -33,14 +33,6 @@
 // ---------- Justificación (prueba) ----------
 #let justificacion(cuerpo) = [_Justificación._ #cuerpo #h(1fr) $square$]
 
-// ---------- Hueco pendiente de redactar ----------
-// No debe quedar ninguno en la versión final.
-#let pendiente(cuerpo) = block(
-  fill: rgb("#fff3c4"), stroke: 1.2pt + rojo, inset: (x: 9pt, y: 7pt), radius: 3pt, width: 100%,
-  above: 1.1em, below: 1.1em,
-  [#text(fill: rojo, weight: "bold")[PENDIENTE.] #cuerpo],
-)
-
 // ---------- Numeración de encabezados ----------
 // Nivel 1: «Capítulo I.»   Niveles 2 y 3: «1.1», «2.2.3»
 #let num-capitulo(..n) = {
