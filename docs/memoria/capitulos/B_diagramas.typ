@@ -8,7 +8,7 @@ Los diagramas de clases recogen el código Java del sistema. Omiten los detalles
 
 La @fig-uml-modelo muestra el modelo del dominio y las estrategias de formación de coaliciones. `Factibilidad` reúne la comprobación que comparten todas ellas: la acción interna `formar` la usa para enumerar las coaliciones minimales y se las pasa a la estrategia elegida, que solo decide cuáles se asignan. `Optimo` parte de las mismas coaliciones para calcular el valor máximo de la ronda, pero no es una estrategia.
 
-#pendiente[Añadir a la @fig-uml-modelo las clases de IDP e IP cuando existan.]
+Las clases de IDP e IP corresponden a las versiones de la @tab-versiones. `Ronda` prepara los datos de la ronda y `JuegoConjunto` los convierte en un juego con los focos como jugadores. `FocoAFoco` recibe al crearse el algoritmo que aplica, el de `Idp` o el de `IpAnytime`. El símbolo `~` indica que un elemento solo es visible dentro del paquete.
 
 #figure(
   image("../figuras/uml_modelo.svg", width: 100%),

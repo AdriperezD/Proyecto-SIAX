@@ -45,7 +45,7 @@ El error se divide aproximadamente entre $sqrt(10)$ cada vez que se multiplican 
 
 == Repetición de los experimentos
 
-Las métricas de todas las ejecuciones están en `experimentos/resultados/`, con un CSV por tanda. Proceden de la versión `ab79d3d` del repositorio. Cada tanda sustituye a `resultados/experimentos.csv`, por lo que hay que copiarlo antes de lanzar la siguiente.
+Las métricas de todas las ejecuciones están en `experimentos/resultados/`, con un CSV por tanda. Proceden de la versión `ab79d3d` del repositorio, salvo las de IDP e IP, que son de la `c03d5dc`. Cada tanda sustituye a `resultados/experimentos.csv`, por lo que hay que copiarlo antes de lanzar la siguiente.
 
 Comparación de estrategias (`e1_exhaustiva_u8`, `e1_resto`, `e1_exhaustiva_u15` y `e1_exhaustiva_u25`):
 
@@ -78,6 +78,21 @@ Tiempos y memoria (`tiempos_u8` y `tiempos_u25`), de una en una:
 ```
 ]
 
+Versiones de IDP e IP (`variantes_u8`, `variantes_u15` y `variantes_u25`), también de una en una:
+
+#ejemplo[
+```
+./gradlew experimentos -Punidades=8 -Pfocos=15 -Psemilla=1-20 -Plimite=120 \
+    -Pestrategia=idp,idp_foco_a_foco,idp_adaptado,ip_anytime,\
+ip_anytime_foco_a_foco,ip_anytime_adaptado
+
+./gradlew experimentos -Punidades=25 -Pfocos=15 -Psemilla=1-20 -Plimite=120 \
+    -Pestrategia=idp_adaptado,ip_anytime_adaptado
+```
+]
+
+Con 15 unidades se usa el primer comando con `-Punidades=15`. Los perfiles de IP que se guardan en `resultados/perfiles/` están reunidos en `perfiles/variantes_ip.csv`.
+
 Condiciones adversas (`e2_holgura`, `e2_fallos` y `e2_especializadas`). La configuración base es la de `tiempos_u8`. El comando es el mismo, con uno de estos parámetros cada vez:
 
 #ejemplo[
@@ -109,7 +124,7 @@ Estabilidad del reparto (`h3_u8` y `h3_u15`) y error del valor de Shapley aproxi
 ```
 ]
 
-De las 1690 ejecuciones, una se interrumpió por un error de concurrencia interno de CArtAgO y se repitió. Una ejecución interrumpida no exporta métricas, por lo que no afecta a los resultados. Otras 8, todas de la exhaustiva con 25 unidades, superaron el límite de tiempo.
+De las 1690 ejecuciones de la versión `ab79d3d`, una se interrumpió por un error de concurrencia interno de CArtAgO y se repitió. Una ejecución interrumpida no exporta métricas, por lo que no afecta a los resultados. Otras 8, todas de la exhaustiva con 25 unidades, superaron el límite de tiempo. De las 280 de IDP e IP, lo superaron 9: 4 de IP original con 15 unidades y 5 de IDP adaptado con 25. Las 40 de las versiones originales con 25 unidades se lanzaron antes, con la versión `81f99d0`, y no terminó ninguna, por lo que no tienen CSV.
 
 Las figuras y las pruebas estadísticas del Capítulo VII se obtienen con estos comandos, desde `experimentos/resultados/`:
 
@@ -117,6 +132,11 @@ Las figuras y las pruebas estadísticas del Capítulo VII se obtienen con estos 
 ```
 uv run ../analizar.py e1_exhaustiva_u8.csv e1_resto.csv \
     e1_exhaustiva_u15.csv --salida analisis/e1
+uv run ../analizar.py tiempos_u8.csv tiempos_u25.csv \
+    e1_exhaustiva_u15.csv e1_exhaustiva_u25.csv \
+    variantes_u8.csv variantes_u15.csv variantes_u25.csv \
+    --salida analisis/idp_ip
+uv run ../analizar.py --perfiles perfiles --salida analisis/perfiles
 uv run ../analizar.py tiempos_u8.csv e2_holgura.csv --salida analisis/holgura
 uv run ../analizar.py tiempos_u8.csv e2_holgura.csv \
     --comparar holgura --eje estrategia --salida analisis/holgura_base
@@ -125,4 +145,4 @@ uv run ../analizar.py h3_u8.csv --comparar reparto \
 ```
 ]
 
-El segundo compara las estrategias en cada condición y el tercero, cada condición con la base. Con las averías y la heterogeneidad se hace igual.
+El segundo y el tercero corresponden a H1 y H2. El cuarto compara las estrategias en cada condición y el quinto, cada condición con la base. Con las averías y la heterogeneidad se hace igual.

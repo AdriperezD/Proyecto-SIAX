@@ -48,14 +48,11 @@ El método recorre en profundidad un foco por nivel (`csg/Exhaustiva.java`). `op
 private void asignarDesde(int k, double valor, double llegada) {
     if (k == focos.size()) {
         if (mejora(valor, llegada)) {
-            boolean primera = mejor == null;
             mejorValor = valor;
             mejorUnidades = ocupadas.cardinality();
             mejorLlegada = llegada;
             mejor = parcial.clone();
-            if (primera) {
-                primeraSolucion.run();
-            }
+            progreso.mejora(valor, Double.POSITIVE_INFINITY);
         }
         return;
     }
@@ -84,17 +81,24 @@ Contract Net invoca esta misma estrategia con un solo foco (`csg/Voraz.java`).
 
 #ejemplo[
 ```java
+static final Comparator<Foco> ORDEN_FOCOS =
+        Comparator.comparingDouble(Foco::w).reversed().thenComparing(Foco::id);
+
+static Comparator<Coalicion> preferencia(Foco t) {
+    // El instante actual no afecta al orden, así que se usa 0.
+    return Comparator.<Coalicion>comparingInt(c -> c.miembros().size())
+            .thenComparingDouble(c -> Factibilidad.llegada(c, t, 0));
+}
+
 public Map<Foco, Coalicion> formar(Map<Foco, List<Coalicion>> minimales) {
     List<Foco> focos = new ArrayList<>(minimales.keySet());
-    focos.sort(Comparator.comparingDouble(Foco::w).reversed().thenComparing(Foco::id));
+    focos.sort(ORDEN_FOCOS);
     Set<String> ocupadas = new HashSet<>();
     Map<Foco, Coalicion> asignacion = new LinkedHashMap<>();
     for (Foco t : focos) {
-        // El instante actual no afecta al orden, así que se usa 0.
         minimales.get(t).stream()
                 .filter(c -> c.miembros().stream().noneMatch(m -> ocupadas.contains(m.unidad().id())))
-                .min(Comparator.<Coalicion>comparingInt(c -> c.miembros().size())
-                        .thenComparingDouble(c -> Factibilidad.llegada(c, t, 0)))
+                .min(preferencia(t))
                 .ifPresent(c -> {
                     asignacion.put(t, c);
                     for (AgenteConRol m : c.miembros()) {

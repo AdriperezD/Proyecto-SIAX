@@ -25,7 +25,7 @@ Los parámetros se indican con `-P<parámetro>=<valor>` y todos son opcionales. 
   table(
     columns: (0.85fr, 1.35fr, 1.8fr),
     table.header[Parámetro][Valores][Descripción],
-    [`estrategia`], [*`voraz`*, `exhaustiva`, `aleatoria`, `contract_net`], [Algoritmo de formación de coaliciones. Con `contract_net` se usa la variante descentralizada y con el resto, la centralizada.],
+    [`estrategia`], [*`voraz`*, `exhaustiva`, `idp`, `idp_foco_a_foco`, `idp_adaptado`, `ip_anytime`, `ip_anytime_foco_a_foco`, `ip_anytime_adaptado`, `aleatoria`, `contract_net`], [Algoritmo de formación de coaliciones. Las versiones de IDP e IP son las de la @tab-versiones. Con `contract_net` se usa la variante descentralizada y con el resto, la centralizada.],
     [`reparto`], [*`igualitario`*, `proporcional`, `shapley`, `shapley_aproximado`], [Criterio de reparto del valor de cada foco.],
     [`permutaciones`], [Entero desde 1 (*1000*)], [Órdenes que muestrea `shapley_aproximado`. No afecta al resto.],
     [`heterogeneidad`], [*`polivalentes`*, `especializadas`], [Unidades con varios roles posibles o con uno solo.],
@@ -37,8 +37,6 @@ Los parámetros se indican con `-P<parámetro>=<valor>` y todos son opcionales. 
   ),
   caption: [Parámetros de una ejecución.],
 ) <tab-parametros>
-
-#pendiente[Añadir `idp` e `ip_anytime` a las estrategias. El sistema ya reconoce los nombres, pero termina con un error porque no están implementadas.]
 
 Durante la ejecución, la terminal muestra las rondas, las coaliciones formadas, los desplazamientos, las averías y los repartos. El programa termina solo cuando no queda ningún foco activo ni por aparecer. Si un parámetro no es válido o se produce un error, muestra el motivo y Gradle indica que la ejecución ha fallado.
 
@@ -52,7 +50,12 @@ exhaustiva_igualitario_polivalentes_s7_u6_f3_m1000_p0_h1.csv
 ```
 ]
 
-Repetir una configuración sustituye su fichero. Tras las columnas de configuración aparecen las de la @tab-columnas.
+Con el mismo nombre se guardan otros dos ficheros con el detalle de la ejecución:
+
+- `resultados/eventos/`: una fila por evento y métrica, con el instante de la simulación, el agente que lo registra y lo que aporta.
+- `resultados/perfiles/`: una fila por cada solución que encuentra una búsqueda, con los milisegundos que tarda, su valor y la cota del óptimo en ese momento.
+
+Repetir una configuración sustituye sus ficheros. En el principal, tras las columnas de configuración aparecen las de la @tab-columnas.
 
 #figure(
   table(
@@ -113,7 +116,7 @@ uv run experimentos/analizar.py h3.csv --comparar reparto \
 ```
 ]
 
-En el directorio de salida, `resultados/analisis/` por defecto, deja `resumen.csv`, con la media y el intervalo de cada métrica; `comparaciones.csv`, con las pruebas de Wilcoxon, y una figura SVG por métrica. Avisa si alguna configuración tiene menos de 20 ejecuciones o si le faltan semillas.
+En el directorio de salida, `resultados/analisis/` por defecto, deja `resumen.csv`, con la media y el intervalo de cada métrica; `comparaciones.csv`, con las pruebas de Wilcoxon, y una figura SVG por métrica. Con `--perfiles <directorio>` analiza también los perfiles _anytime_ y deja `resumen_perfiles.csv`, con las medidas de H2, y la figura `perfil_anytime.svg`. Avisa si alguna configuración tiene menos de 20 ejecuciones o si le faltan semillas.
 
 == Pruebas
 
