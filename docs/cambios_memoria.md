@@ -10,12 +10,28 @@ La memoria se actualiza de una vez al final del proyecto. Aquí se anota cada di
 - [x] **Existencia de un reparto estable** (_Medida de la estabilidad_). Añadir la métrica y cómo se calcula: el núcleo de una solución de valor `V` no está vacío si y solo si el mínimo pago total que satisface a todas las coaliciones minimales es `V`.
 - [x] **Índice de Gini** (_Medida de la estabilidad_). Precisar que se calcula dentro de cada coalición y que se excluyen, contándolas aparte, las que tienen algún pago negativo.
 - [x] **Error de Shapley aproximado** (_Medida de la estabilidad_). Definirlo: media de `|x_i - phi_i|` entre los miembros de la coalición, dividida entre `w_t`.
-- [ ] **IDP e IP** (_Superaditividad_). Dice que siguen siendo válidos, pero suponen un valor fijo `v(C)` y aquí depende del foco, `v(C, t)`. El profesor pide considerar todos los focos y comparar todas las posibles respuestas, así que cada algoritmo tiene tres versiones:
+- [x] **IDP e IP** (_Superaditividad_). Dice que siguen siendo válidos, pero suponen un valor fijo `v(C)` y aquí depende del foco, `v(C, t)`. El profesor pide considerar todos los focos y comparar todas las posibles respuestas, así que cada algoritmo tiene tres versiones:
   - **Focos como jugadores** (`idp`, `ip_anytime`): solo vale más que 0 la unión de un foco con una de sus coaliciones minimales. Así `v(C)` es fijo, el algoritmo no se modifica y se alcanza el óptimo de la ronda.
   - **Foco a foco** (`idp_foco_a_foco`, `ip_anytime_foco_a_foco`): el algoritmo original en cada foco por separado. No se modifica, pero solo es óptimo dentro de cada foco. Obtiene la misma asignación que la voraz, porque todas las coaliciones de un foco valen `w_t`.
   - **Adaptado** (`idp_adaptado`, `ip_anytime_adaptado`): trabaja directamente con `v(C, t)` y alcanza el óptimo de la ronda. IDP rellena una tabla de focos por conjuntos de unidades. IP añade a cada subespacio qué foco atiende la coalición de cada tamaño, como Präntare y Heintz.
-  - **H1 y H2:** hay que indicar con qué versión se contrastan. Faltan los experimentos.
-  - **25 unidades:** `idp` e `ip_anytime` casi nunca son viables, porque su coste es exponencial en unidades más focos.
+
+## Capítulos 6 y 7: experimentos
+
+- [x] **H1 y H2.** Se contrastan con las versiones adaptadas, elegidas después de ver una prueba piloto; hay que decirlo. Con las originales tampoco se confirman. Los datos son `experimentos/resultados/variantes_u8.csv`, `variantes_u15.csv` y `variantes_u25.csv`, de la versión `c03d5dc`.
+- [x] **Soluciones empatadas.** Las estrategias exactas pueden diferir en el valor total: la calidad se compara con el ratio por ronda.
+
+- [x] **H2 e IP adaptado.** Falla porque casi todo el tiempo es preparación (máscaras y ordenación): la primera solución aparece de mediana al 87, 95 y 99 % del tiempo de la ronda con 8, 15 y 25 unidades.
+- [x] **IDP adaptado** no es el IDP original: decirlo al contrastar H1. Indicar también cuántas ejecuciones terminan, porque las que faltan son las más difíciles.
+- [x] **IP original.** `IpAnytime` prueba también conjuntos de tamaño incorrecto, así que sus tiempos son mayores de lo necesario.
+- [x] **25 unidades.** `idp` e `ip_anytime` casi nunca son viables, porque su coste es exponencial en unidades más focos.
+
+## Anexos
+
+- [x] **Anexo A.** El código citado de la exhaustiva y de la voraz es el actual.
+- [x] **Anexo D.** Nombres de estrategia de las versiones de IDP e IP.
+- [x] **Anexo D.** Los CSV de `eventos/` y `perfiles/`.
+- [x] **Anexo B.** Clases de IDP e IP. `uml_modelo.svg` muestra `primeraSolucion: Runnable` y `uml_artefactos.svg`, `registrar(evento)` sin el instante.
+- [x] **Anexo C.** Tandas `variantes_*`, de la versión `c03d5dc`.
 
 ## Capítulo 4: diseño
 
@@ -62,34 +78,34 @@ Diseño de la evaluación:
 - [x] Tasa de fallo de unidades: probabilidad de que una unidad se averíe en cada viaje. La avería es permanente y su instante es uniforme entre la salida y la llegada. El sorteo depende de la semilla, la unidad y el número de viaje.
 - [x] Como las coaliciones son minimales, perder a cualquier miembro impide siempre resolver el foco en ese intento. Ninguna estrategia añade miembros de reserva, así que la robustez depende de que quede plazo y unidades para formar otra coalición.
 
-- [ ] **Holgura de los plazos** (_Diseño de la evaluación_). Concretar la presión temporal: es un factor (`holgura`, por defecto 1) que multiplica el margen sorteado entre 5 y 20 instantes, redondeado a un entero de al menos 1. Con la misma semilla solo cambian los plazos.
-- [ ] **Ratio respecto al óptimo** (_Diseño de la evaluación_). Se mide por ronda: valor de los focos asignados entre el óptimo de esa ronda, aunque la coalición se disuelva después. Se excluyen las rondas con óptimo 0.
-- [ ] **Óptimo de referencia** (`tab-tecnicas` y número de unidades). La memoria dice que lo da la enumeración exhaustiva, pero no termina en un tiempo razonable en muchas rondas de 25 unidades. Lo calcula `Optimo`, una búsqueda exacta con poda que solo devuelve el valor y no es una estrategia. Los tests comprueban que coincide con la exhaustiva. Si supera un número fijo de estados, la ronda se cuenta en `rondas_sin_optimo`.
-- [ ] **Tamaño de los mensajes** (métricas). Añadirlo: bytes del contenido del mensaje, sin performativa, emisor ni receptor.
-- [ ] **Tiempo hasta la primera solución** (métricas). Definirlo: tiempo de búsqueda, sin la enumeración, hasta tener una solución completa que se podría devolver. Solo la exhaustiva e IP tienen alguna antes de terminar; en las demás coincide con el tiempo de búsqueda.
-- [ ] **Memoria** (métricas). Definirla: bytes que reserva el hilo durante la búsqueda, sin la enumeración. Es una cota superior de la memoria ocupada a la vez, porque incluye lo que se libera antes de terminar. De cada ejecución se guarda el máximo entre sus búsquedas. En Contract Net es la de un solo iniciador, no la suma.
-- [ ] **Perfil _anytime_** (métricas). Implementado. `formar` devuelve una lista de `solucion(Ms, Valor, Cota)` y `exportar` la escribe en `perfiles/<nombre>.csv`. H2 se obtiene de ese fichero: en IP, el último valor de cada formación es el óptimo de la ronda. Se mide de dos formas, en cada ronda y sobre el tiempo total de la ejecución, porque una sola ronda muy larga domina el total. Las calcula `analizar.py --perfiles`, que también dibuja el perfil. Falta añadirlo al capítulo 6 y al anexo D.
-- [ ] `CalculadoraShapley` (`tab-artefactos`): añadir `calcularOptimo(r)`, que usa `lanzador` al final de la ejecución para no interferir en los tiempos medidos.
+- [x] **Holgura de los plazos** (_Diseño de la evaluación_). Concretar la presión temporal: es un factor (`holgura`, por defecto 1) que multiplica el margen sorteado entre 5 y 20 instantes, redondeado a un entero de al menos 1. Con la misma semilla solo cambian los plazos.
+- [x] **Ratio respecto al óptimo** (_Diseño de la evaluación_). Se mide por ronda: valor de los focos asignados entre el óptimo de esa ronda, aunque la coalición se disuelva después. Se excluyen las rondas con óptimo 0.
+- [x] **Óptimo de referencia** (`tab-tecnicas` y número de unidades). La memoria dice que lo da la enumeración exhaustiva, pero no termina en un tiempo razonable en muchas rondas de 25 unidades. Lo calcula `Optimo`, una búsqueda exacta con poda que solo devuelve el valor y no es una estrategia. Los tests comprueban que coincide con la exhaustiva. Si supera un número fijo de estados, la ronda se cuenta en `rondas_sin_optimo`.
+- [x] **Tamaño de los mensajes** (métricas). Añadirlo: bytes del contenido del mensaje, sin performativa, emisor ni receptor.
+- [x] **Tiempo hasta la primera solución** (métricas). Definirlo: tiempo de búsqueda, sin la enumeración, hasta tener una solución completa que se podría devolver. Solo la exhaustiva e IP tienen alguna antes de terminar; en las demás coincide con el tiempo de búsqueda.
+- [x] **Memoria** (métricas). Definirla: bytes que reserva el hilo durante la búsqueda, sin la enumeración. Es una cota superior de la memoria ocupada a la vez, porque incluye lo que se libera antes de terminar. De cada ejecución se guarda el máximo entre sus búsquedas. En Contract Net es la de un solo iniciador, no la suma.
+- [x] **Perfil _anytime_** (métricas). Implementado. `formar` devuelve una lista de `solucion(Ms, Valor, Cota)` y `exportar` la escribe en `perfiles/<nombre>.csv`. H2 se obtiene de ese fichero: en IP, el último valor de cada formación es el óptimo de la ronda. Se mide de dos formas, en cada ronda y sobre el tiempo total de la ejecución, porque una sola ronda muy larga domina el total. Las calcula `analizar.py --perfiles`, que también dibuja el perfil. Falta añadirlo al anexo D.
+- [x] `CalculadoraShapley` (`tab-artefactos`): añadir `calcularOptimo(r)`, que usa `lanzador` al final de la ejecución para no interferir en los tiempos medidos.
 
-- [ ] **CSV por evento** (`tab-artefactos`). Lo exige el anexo A.3 del enunciado. `registrar(evento, tau)` recibe también el instante, y `exportar(fichero)` escribe, además de los totales, `eventos/<nombre>.csv`, con una fila por evento y métrica. `ZonaCatastrofe` publica `cierre(t, tau)`, el instante en que se cierra cada foco (su plazo, si caduca).
+- [x] **CSV por evento** (`tab-artefactos`). Lo exige el anexo A.3 del enunciado. `registrar(evento, tau)` recibe también el instante, y `exportar(fichero)` escribe, además de los totales, `eventos/<nombre>.csv`, con una fila por evento y métrica. `ZonaCatastrofe` publica `cierre(t, tau)`, el instante en que se cierra cada foco (su plazo, si caduca).
 
 ## Capítulo 5: implementación
 
-Redactado según el código. Quedan huecos marcados con `#pendiente` en el propio capítulo y en el anexo D (estrategias IDP e IP). Al completarlos todos hay que retirar también la función `pendiente` de `plantilla.typ`:
+Redactado según el código. No quedan huecos `#pendiente` en el propio capítulo. Al completar los del resto de la memoria hay que retirar también la función `pendiente` de `plantilla.typ`:
 
 - [x] Organización en Moise.
 - [x] Averías de unidades.
-- [ ] IDP e IP _anytime_: `Idp`, `IpAnytime` y `JuegoConjunto` (focos como jugadores), `FocoAFoco`, `IdpAdaptado` e `IpAnytimeAdaptado`. `Ronda` reúne los datos que comparten. Las óptimas desempatan como la exhaustiva, restando a cada valor una cantidad que en total no llega a 1, así que exigen valores `w_t` enteros; las de foco a foco, como la voraz. `ip_anytime` recibe además como cota global la suma del valor máximo de cada foco.
+- [x] IDP e IP _anytime_: `Idp`, `IpAnytime` y `JuegoConjunto` (focos como jugadores), `FocoAFoco`, `IdpAdaptado` e `IpAnytimeAdaptado`. `Ronda` reúne los datos que comparten. Las óptimas desempatan como la exhaustiva, restando a cada valor una cantidad que en total no llega a 1, así que exigen valores `w_t` enteros; las de foco a foco, como la voraz. `ip_anytime` recibe además como cota global la suma del valor máximo de cada foco.
 
-- [ ] La acción interna `formar` devuelve `computo(Enumeracion, Perfil, Busqueda, Bytes)` en lugar de `tiempos(Enumeracion, Busqueda)`, y `EstrategiaCSG` tiene un segundo método que avisa de cada solución intermedia, no solo de la primera. La medición por repeticiones también se aplica al perfil y a la memoria.
-- [ ] **Empates completos.** Las estrategias exactas pueden elegir soluciones distintas con el mismo valor, unidades y suma de llegadas. Eso cambia las unidades libres en las rondas siguientes, así que su `valor_total` puede diferir aunque todas alcancen el óptimo en cada ronda.
-- [ ] Añadir `Optimo` y el registro del tamaño en el plan `enviar`. En `tab-generacion`, el margen de 5 a 20 instantes se multiplica por `holgura`.
+- [x] La acción interna `formar` devuelve `computo(Enumeracion, Perfil, Busqueda, Bytes)` en lugar de `tiempos(Enumeracion, Busqueda)`, y `EstrategiaCSG` tiene un segundo método que avisa de cada solución intermedia, no solo de la primera. La medición por repeticiones también se aplica al perfil y a la memoria.
+- [x] **Empates completos.** Las estrategias exactas pueden elegir soluciones distintas con el mismo valor, unidades y suma de llegadas. Eso cambia las unidades libres en las rondas siguientes, así que su `valor_total` puede diferir aunque todas alcancen el óptimo en cada ronda.
+- [x] Añadir `Optimo` y el registro del tamaño en el plan `enviar`. En `tab-generacion`, el margen de 5 a 20 instantes se multiplica por `holgura`.
 
 ## Anexo D: manual
 
-- [ ] Añadir el parámetro `holgura`, las columnas `bytes_mensajes`, `ms_primera_solucion`, `bytes_busqueda_maximo`, `rondas_con_optimo`, `rondas_sin_optimo` y `suma_ratio_optimo`, y el sufijo `_h<holgura>` del nombre del CSV. Las columnas `suma_*` ya no son todas por reparto.
+- [x] Añadir el parámetro `holgura`, las columnas `bytes_mensajes`, `ms_primera_solucion`, `bytes_busqueda_maximo`, `rondas_con_optimo`, `rondas_sin_optimo` y `suma_ratio_optimo`, y el sufijo `_h<holgura>` del nombre del CSV. Las columnas `suma_*` ya no son todas por reparto.
 - [x] Añadir la columna `valor_focos`, con la que se obtiene el porcentaje del valor conseguido, y el script `experimentos/analizar.py`, con las pruebas estadísticas que aplica.
-- [ ] Explicar el CSV por evento de `resultados/eventos/` y sus columnas.
+- [x] Explicar el CSV por evento de `resultados/eventos/` y sus columnas.
 
 ## Capítulos 7 y 8: resultados y discusión
 
