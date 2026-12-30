@@ -68,7 +68,7 @@ Si algún parámetro no es válido o se produce un error, el programa termina co
 
 Con `-Pgrabar=true`, la ejecución se añade además a `resultados/repeticiones.html`, una página que la reproduce paso a paso: el mapa, las coaliciones, las averías y el estado de los focos. Se abre con doble clic en cualquier navegador, sin conexión a internet.
 
-La página reúne todas las ejecuciones grabadas y permite elegir cuál ver: primero el escenario (semilla, unidades, focos, fallos y holgura) y después la estrategia. Al cambiar de estrategia se mantiene el instante, para comparar qué hace cada una en el mismo momento. Repetir una configuración sustituye su grabación, y para empezar de cero basta con borrar el fichero. No lances a la vez varias ejecuciones con `-Pgrabar=true`, porque una podría borrar la grabación de otra.
+La página reúne todas las ejecuciones grabadas y permite elegir cuál ver: primero el escenario (semilla, unidades, focos, fallos y holgura) y después la estrategia. Al cambiar de estrategia se mantiene el instante, para comparar qué hace cada una en el mismo momento. La barra espaciadora y la flecha derecha avanzan un instante, y la izquierda retrocede. Repetir una configuración sustituye su grabación, y para empezar de cero basta con borrar el fichero. No lances a la vez varias ejecuciones con `-Pgrabar=true`, porque una podría borrar la grabación de otra.
 
 `docs/repeticiones.html` es un ejemplo ya grabado con las diez estrategias en dos escenarios de 8 unidades y 5 focos: sin averías (semilla 30) y con averías (semilla 11, `-Pfallos=0.3`).
 

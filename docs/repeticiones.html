@@ -70,8 +70,8 @@
 </div>
 <div id="controles">
   <button id="reproducir">▶ Reproducir</button>
-  <button id="retroceder">◀ Retroceder</button>
-  <button id="avanzar">Avanzar ▶</button>
+  <button id="retroceder" title="Flecha izquierda">◀ Retroceder</button>
+  <button id="avanzar" title="Barra espaciadora o flecha derecha">Avanzar ▶</button>
   <label>Velocidad
     <select id="velocidad">
       <option value="2000">0,5×</option>
@@ -512,6 +512,20 @@ $("reproducir").onclick = () => reproduciendo ? pausar() : reproducir();
 $("avanzar").onclick = () => { pausar(); avanzar(); };
 $("retroceder").onclick = () => { pausar(); mostrar(actual - 1); };
 $("tiempo").oninput = () => { pausar(); mostrar(Number($("tiempo").value)); };
+
+// Teclado: la barra espaciadora y la flecha derecha avanzan, y la izquierda retrocede.
+const TECLAS = { " ": "avanzar", ArrowRight: "avanzar", ArrowLeft: "retroceder" };
+document.addEventListener("keydown", e => {
+  const boton = TECLAS[e.key];
+  // Con una lista enfocada, las teclas son para elegir en ella; con Alt, Ctrl o Cmd, son atajos del navegador.
+  if (!boton || e.target.tagName === "SELECT" || e.altKey || e.ctrlKey || e.metaKey) return;
+  e.preventDefault();
+  // Sin quitar el foco, la barra espaciadora pulsaría también el último botón usado.
+  document.activeElement.blur();
+  if (!(e.key === " " && e.repeat)) $(boton).click();
+});
+// Después de elegir en una lista, las teclas vuelven a mover la simulación.
+document.querySelectorAll("select").forEach(lista => lista.addEventListener("change", () => lista.blur()));
 
 // ---- Selección de la ejecución ----
 
