@@ -68,10 +68,21 @@ class RepeticionTest {
 
     @Test
     void laPaginaContieneLosDatos() throws Exception {
-        assertThrows(IllegalStateException.class, repeticion::html);
+        assertThrows(IllegalStateException.class, () -> repeticion.html(""));
         anotar("cierre(t1, 0)", "foco(t1, [1, 0, 0, 0, 0], 5, 3, 9, 6, resuelto)");
-        String html = repeticion.html();
-        assertTrue(html.contains("const DATOS = " + repeticion.datos() + ";"));
+        String html = repeticion.html("");
+        assertTrue(html.contains("\n" + repeticion.datos() + ",\n"));
         assertFalse(html.contains("/*DATOS*/"));
+    }
+
+    @Test
+    void laPaginaAcumulaEjecucionesSinRepetirConfiguracion() throws Exception {
+        anotar("cierre(t1, 0)", "foco(t1, [1, 0, 0, 0, 0], 5, 3, 9, 6, resuelto)");
+        Repeticion otra = new Repeticion(Map.of("estrategia", "idp"), 1, 0);
+        String pagina = repeticion.html(otra.html(""));
+        assertTrue(pagina.contains(otra.datos()));
+        assertTrue(pagina.contains(repeticion.datos()));
+        // Volver a grabar la misma configuración sustituye la ejecución que había.
+        assertEquals(pagina, repeticion.html(pagina));
     }
 }

@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import jason.NoValueException;
 import jason.asSyntax.ListTerm;
@@ -16,14 +17,16 @@ import jason.asSyntax.NumberTerm;
 import jason.asSyntax.Term;
 
 /**
- * Sucesos de una ejecución agrupados por instante, para repetirla en una página HTML. El tiempo de la simulación avanza
+ * Sucesos de una ejecución agrupados por instante, para repetirla en una página HTML junto a otras ejecuciones. El tiempo de la simulación avanza
  * de uno en uno desde 0, así que la posición de cada grupo en la lista es su instante.
  */
 public final class Repeticion {
 
-    /** Plantilla de la página y texto de ella que se sustituye por los datos. */
+    /** Plantilla de la página y texto de ella que se sustituye por los datos, con una línea por ejecución. */
     private static final String PLANTILLA = "repeticion.html";
-    private static final String HUECO = "/*DATOS*/null";
+    private static final String HUECO = "/*DATOS*/";
+    /** Comienzo de los datos de una ejecución, por el que se reconocen sus líneas en una página ya escrita. */
+    private static final String COMIENZO = "{\"configuracion\":";
 
     /** Avance de la grabación: qué se ha anotado ya. */
     public enum Fase {
@@ -145,16 +148,23 @@ public final class Repeticion {
         }
     }
 
-    /** Página HTML que reproduce la ejecución, con los datos dentro. */
-    public String html() throws IOException {
+    /**
+     * Página HTML que reproduce esta ejecución y las que ya contenía {@code anterior}, otra página como esta o un texto
+     * vacío. Si ya tenía una con la misma configuración, la sustituye.
+     */
+    public String html(String anterior) throws IOException {
         if (fase() != Fase.COMPLETA) {
             throw new IllegalStateException("la grabación no está completa: " + fase());
         }
+        String misma = COMIENZO + json(configuracion) + ",";
+        String ejecuciones = Stream.concat(
+                anterior.lines().filter(linea -> linea.startsWith(COMIENZO) && !linea.startsWith(misma)),
+                Stream.of(datos() + ",")).sorted().collect(Collectors.joining("\n"));
         try (InputStream plantilla = Repeticion.class.getResourceAsStream(PLANTILLA)) {
             if (plantilla == null) {
                 throw new IOException("falta la plantilla " + PLANTILLA);
             }
-            return new String(plantilla.readAllBytes(), StandardCharsets.UTF_8).replace(HUECO, datos());
+            return new String(plantilla.readAllBytes(), StandardCharsets.UTF_8).replace(HUECO, ejecuciones);
         }
     }
 

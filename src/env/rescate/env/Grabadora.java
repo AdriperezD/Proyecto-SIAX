@@ -1,6 +1,7 @@
 package rescate.env;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -14,7 +15,7 @@ import jason.asSyntax.parser.ParseException;
 
 /**
  * Grabadora de la repetición visual, que solo existe con {@code grabar=true}. Acumula en una {@link Repeticion} los
- * sucesos que anota el agente observador y al terminar la escribe como página HTML.
+ * sucesos que anota el agente observador y al terminar la añade a la página HTML de repeticiones.
  */
 public class Grabadora extends Artifact {
 
@@ -52,16 +53,15 @@ public class Grabadora extends Artifact {
     }
 
     /**
-     * Escribe la página en el subdirectorio {@code repeticiones} del CSV de la ejecución, con su mismo nombre, y
-     * devuelve su ruta. Falla si no se puede escribir.
+     * Añade la ejecución a {@code repeticiones.html}, en el directorio de su CSV, y devuelve la ruta de la página. La
+     * crea si no existe. Falla si no se puede leer o escribir.
      */
     @OPERATION
     void escribirRepeticion(String csv, OpFeedbackParam<String> ruta) {
-        Path totales = Path.of(csv);
-        String nombre = totales.getFileName().toString().replaceFirst("\\.csv$", "");
-        Path fichero = totales.resolveSibling("repeticiones").resolve(nombre + ".html");
+        Path fichero = Path.of(csv).resolveSibling("repeticiones.html");
         try {
-            Metricas.escribir(fichero, repeticion.html());
+            String anterior = Files.exists(fichero) ? Files.readString(fichero) : "";
+            Metricas.escribir(fichero, repeticion.html(anterior));
         } catch (IOException e) {
             failed("no se ha podido escribir " + fichero + ": " + e);
         }
