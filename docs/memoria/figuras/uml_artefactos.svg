@@ -123,6 +123,6 @@
 <line x1="665" y1="716" x2="950" y2="716" stroke="#6c8ebf"/>
 <text x="672" y="733" font-size="13" text-anchor="start">+ fase(): Fase</text>
 <text x="672" y="750" font-size="13" text-anchor="start">+ anotar(suceso: Literal)</text>
-<text x="672" y="767" font-size="13" text-anchor="start">+ html(): String</text>
+<text x="672" y="767" font-size="13" text-anchor="start">+ html(anterior: String): String</text>
 <text x="658" y="703" font-size="13" text-anchor="end">1</text>
 </svg>

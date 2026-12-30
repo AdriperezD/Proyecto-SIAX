@@ -306,7 +306,7 @@ La @tab-artefactos enumera las operaciones y las propiedades observables.
 
     [`Grabadora` (opcional)],
     [`grabacion(Fase)`: indica si ya están anotados las unidades, los cierres y los datos de los focos.],
-    [`anotar(suceso)`: guarda un suceso de la zona; falla si no llega en orden. \ `escribirRepeticion(csv)`: escribe la página HTML que reproduce la ejecución.],
+    [`anotar(suceso)`: guarda un suceso de la zona; falla si no llega en orden. \ `escribirRepeticion(csv)`: añade la ejecución a la página HTML que reúne las grabadas.],
   ),
   caption: [Propiedades observables y operaciones de los artefactos.],
 ) <tab-artefactos>

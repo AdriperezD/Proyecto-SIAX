@@ -34,7 +34,7 @@ Los parámetros se indican con `-P<parámetro>=<valor>` y todos son opcionales. 
     [`focos`], [Entero desde 1 (*3*)], [Número total de focos de la simulación.],
     [`fallos`], [Número entre 0 y 1 (*0*)], [Probabilidad de que una unidad se averíe en cada viaje.],
     [`holgura`], [Número mayor que 0 (*1*)], [Factor que multiplica el margen de los plazos. Con menos de 1 hay más presión temporal.],
-    [`grabar`], [`true`, *`false`*], [Guarda una repetición visual de la ejecución.],
+    [`grabar`], [`true`, *`false`*], [Añade la ejecución a la repetición visual.],
   ),
   caption: [Parámetros de una ejecución.],
 ) <tab-parametros>
@@ -89,7 +89,7 @@ Las columnas que empiezan por `suma` acumulan un valor por reparto o por ronda. 
 
 == Repetición visual
 
-Con `-Pgrabar=true`, la ejecución guarda además una página HTML en `resultados/repeticiones/`, con el mismo nombre que el CSV:
+Con `-Pgrabar=true`, la ejecución se añade además a `resultados/repeticiones.html`, una página que reproduce paso a paso las ejecuciones grabadas:
 
 #ejemplo[
 ```
@@ -97,9 +97,13 @@ Con `-Pgrabar=true`, la ejecución guarda además una página HTML en `resultado
 ```
 ]
 
-La página se abre en cualquier navegador, sin conexión a internet, y reproduce la ejecución ya terminada: el mapa, las coaliciones, las averías y el estado de los focos en cada instante. Es solo una ayuda visual que no interviene en los experimentos: el agente `observador` anota lo que publica el entorno, sin enviar mensajes ni tomar decisiones, y la tarea `experimentos` no admite este parámetro. Las ejecuciones grabadas no deben usarse para medir tiempos, porque el observador también consume procesador.
+La página se abre en cualquier navegador, sin conexión a internet, y muestra el mapa, las coaliciones, las averías y el estado de los focos en cada instante. Dos selectores permiten elegir el escenario (semilla, unidades, focos, fallos y holgura) y la estrategia. Al cambiar de estrategia se mantiene el instante, para comparar qué hace cada una en el mismo momento.
 
-En `docs/repeticiones/` hay tres ejemplos ya grabados, con 8 unidades y 5 focos: IP adaptado y Contract Net ante el mismo escenario (semilla 30) e IP adaptado con averías (semilla 11 y `fallos` 0,3).
+Repetir una configuración sustituye su grabación, y para empezar de cero basta con borrar el fichero. No se deben lanzar a la vez varias ejecuciones con este parámetro, porque una podría borrar la grabación de otra.
+
+La repetición es solo una ayuda visual que no interviene en los experimentos: el agente `observador` anota lo que publica el entorno, sin enviar mensajes ni tomar decisiones, y la tarea `experimentos` no admite este parámetro. Las ejecuciones grabadas no deben usarse para medir tiempos, porque el observador también consume procesador.
+
+`docs/repeticiones.html` es un ejemplo ya grabado con las diez estrategias en dos escenarios de 8 unidades y 5 focos: sin averías (semilla 30) y con averías (semilla 11 y `fallos` 0,3).
 
 == Repetir los experimentos
 
