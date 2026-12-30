@@ -28,7 +28,7 @@ Todos los parámetros son opcionales porque tienen un valor por defecto y se pas
 | `focos` | Entero ≥ 1 | `3` | Número total de focos de emergencia, que aparecen de forma escalonada. |
 | `fallos` | Número entre 0 y 1 | `0` | Probabilidad de que una unidad se averíe en cada viaje. |
 | `holgura` | Número > 0 | `1` | Factor que multiplica el margen entre la aparición de cada foco y su plazo, que se sortea entre 5 y 20 instantes. Con menos de 1 hay más presión temporal. |
-| `grabar` | `true`, `false` | `false` | Guarda una [repetición visual](#repetición-visual) de la ejecución. |
+| `grabar` | `true`, `false` | `false` | Añade la ejecución a la [repetición visual](#repetición-visual). |
 
 IDP e IP suponen un valor por coalición, `v(C)`, pero aquí depende también del foco, `v(C, t)`. Por eso cada uno tiene tres versiones:
 
@@ -66,9 +66,11 @@ Si algún parámetro no es válido o se produce un error, el programa termina co
 ./gradlew run -Pestrategia=ip_anytime_adaptado -Pfocos=5 -Psemilla=30 -Pgrabar=true
 ```
 
-Con `-Pgrabar=true`, la ejecución guarda además `resultados/repeticiones/<mismo nombre que el CSV>.html`, una página que la reproduce paso a paso: el mapa, las coaliciones, las averías y el estado de los focos. Se abre con doble clic en cualquier navegador, sin conexión a internet.
+Con `-Pgrabar=true`, la ejecución se añade además a `resultados/repeticiones.html`, una página que la reproduce paso a paso: el mapa, las coaliciones, las averías y el estado de los focos. Se abre con doble clic en cualquier navegador, sin conexión a internet.
 
-En `docs/repeticiones/` hay tres ejemplos ya grabados, con 8 unidades y 5 focos: IP adaptado y Contract Net ante el mismo escenario (semilla 30) e IP adaptado con averías (semilla 11, `-Pfallos=0.3`).
+La página reúne todas las ejecuciones grabadas y permite elegir cuál ver: primero el escenario (semilla, unidades, focos, fallos y holgura) y después la estrategia. Al cambiar de estrategia se mantiene el instante, para comparar qué hace cada una en el mismo momento. Repetir una configuración sustituye su grabación, y para empezar de cero basta con borrar el fichero. No lances a la vez varias ejecuciones con `-Pgrabar=true`, porque una podría borrar la grabación de otra.
+
+`docs/repeticiones.html` es un ejemplo ya grabado con las diez estrategias en dos escenarios de 8 unidades y 5 focos: sin averías (semilla 30) y con averías (semilla 11, `-Pfallos=0.3`).
 
 Es solo una ayuda visual que no interviene en los experimentos: un agente `observador` anota lo que publica el entorno, sin enviar mensajes ni tomar decisiones, y la tarea `experimentos` no admite este parámetro. No uses ejecuciones grabadas para medir tiempos, porque el observador también consume procesador.
 
