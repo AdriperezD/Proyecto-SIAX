@@ -124,7 +124,7 @@ Estabilidad del reparto (`h3_u8` y `h3_u15`) y error del valor de Shapley aproxi
 ```
 ]
 
-De las 1690 ejecuciones de la versión `ab79d3d`, una se interrumpió por un error de concurrencia interno de CArtAgO y se repitió. Una ejecución interrumpida no exporta métricas, por lo que no afecta a los resultados. Otras 8, todas de la exhaustiva con 25 unidades, superaron el límite de tiempo. De las 280 de IDP e IP, lo superaron 9: 4 de IP original con 15 unidades y 5 de IDP adaptado con 25. Las 40 de las versiones originales con 25 unidades se lanzaron antes, con la versión `81f99d0`, y no terminó ninguna, por lo que no tienen CSV.
+De las 1670 ejecuciones de la versión `ab79d3d`, una se interrumpió por un error de concurrencia interno de CArtAgO y se repitió. Una ejecución interrumpida no exporta métricas, por lo que no afecta a los resultados. Otras 8, todas de la exhaustiva con 25 unidades, superaron el límite de tiempo. De las 280 de IDP e IP, lo superaron 9: 4 de IP original con 15 unidades y 5 de IDP adaptado con 25. Las 40 de las versiones originales con 25 unidades se lanzaron antes, con la versión `81f99d0`, y no terminó ninguna, por lo que no tienen CSV.
 
 Las figuras y las pruebas estadísticas del Capítulo VII se obtienen con estos comandos, desde `experimentos/resultados/`:
 
