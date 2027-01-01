@@ -51,7 +51,7 @@ norm plazo:
 
 Cada agente comprometido con una misión queda obligado a cumplir su objetivo mientras esté habilitado, y la obligación se incumple si antes se añade el hecho `vencido(S,A)`. El hecho incluye al agente para poder señalar a una unidad averiada sin que incumplan sus compañeros.
 
-*Disolución de la coalición.* Tras asignar el foco, quien ha creado el grupo ejecuta en paralelo el plan `supervisar_coalicion`, que realiza la disolución descrita en el Capítulo IV. Para declarar un vencimiento añade `vencido(S,A)` a la organización, y Moise señala cada obligación incumplida, que se registra en la métrica `obligaciones_incumplidas`. El Anexo A detalla los pasos.
+*Disolución de la coalición.* Quien ha creado el grupo ejecuta en paralelo el plan `supervisar_coalicion`, que realiza la disolución descrita en el Capítulo IV. El Anexo A detalla los pasos.
 
 === Agentes Jason
 
@@ -176,8 +176,6 @@ El plan `cumplir` realiza el objetivo y lo comunica a la organización con `goal
 *Tratamiento de fallos.* La barrera temporal necesita a todas las unidades, así que un error de programa en una de ellas dejaría la simulación esperando para siempre. Por eso los planes principales tienen un plan de fallo que muestra el error y detiene la ejecución con código de salida 1.
 
 *Averías.* A diferencia de un error de programa, una avería es un suceso del dominio y no detiene la ejecución. La unidad averiada deja de ofrecerse y de moverse, pero su agente sigue terminando los instantes para que el tiempo avance.
-
-La disolución la inicia la zona al avanzar el tiempo, antes de publicar el nuevo instante: devuelve la tarea a `pendiente`, cancela los viajes de los demás miembros y los deja libres. Por eso la ronda siguiente no espera a que los agentes disuelvan el grupo (Anexo A).
 
 === Eventos
 
