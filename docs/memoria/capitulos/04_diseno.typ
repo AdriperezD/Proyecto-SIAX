@@ -8,9 +8,9 @@ En cada ronda, el sistema ejecuta el siguiente ciclo:
 
 + La zona abre la ronda y lo notifica a los agentes.
 + Se forman las coaliciones. En la variante centralizada lo hace el centro de coordinación con uno de los algoritmos de CSG; en la descentralizada, las propias unidades mediante Contract Net.
-+ Cada coalición se materializa como un grupo Moise, en el que sus miembros adoptan su rol y se comprometen con las misiones del foco.
++ Cada coalición se materializa como un grupo Moise.
 + Los miembros se desplazan y el líder atiende el foco, que comprueba la cobertura y el plazo.
-+ Cuando han concluido todas las coaliciones de la ronda, se reparte el valor y se comprueba la estabilidad, que depende de los pagos de todas ellas.
++ Cuando han concluido todas las coaliciones, se reparte el valor y se comprueba la estabilidad.
 
 Las rondas pueden solaparse: mientras unas coaliciones se desplazan, las unidades libres pueden formar otras en una ronda posterior. Ambas variantes comparten el entorno, la organización y la comprobación de factibilidad, de modo que las diferencias observadas se deben solo a cómo se forman las coaliciones.
 
@@ -37,7 +37,7 @@ La @fig-arquitectura muestra el sistema en las tres dimensiones de JaCaMo. Los *
   caption: [Agentes del sistema.],
 ) <tab-agentes>
 
-La unidad es autónoma en ambas variantes: aunque en la centralizada recibe la asignación, es ella la que adopta el rol, se compromete con las misiones y se desplaza. Hay además un agente auxiliar, `lanzador`, que crea los artefactos y los demás agentes, exporta las métricas al terminar y, en la variante descentralizada, solicita el reparto. Opcionalmente, un agente `observador` y un artefacto `Grabadora` registran la ejecución para reproducirla después en una página web (Anexo D); son una ayuda visual que no interviene en la simulación ni en los experimentos.
+La unidad es autónoma en ambas variantes: aunque en la centralizada recibe la asignación, es ella la que adopta el rol, se compromete con las misiones y se desplaza. Hay además un agente auxiliar, `lanzador`, que crea los artefactos y los demás agentes, exporta las métricas al terminar y, en la variante descentralizada, solicita el reparto.
 
 == Entorno
 
@@ -97,7 +97,15 @@ Cada `Coalicion_k` de la @fig-organizacion se crea y se disuelve dinámicamente.
 
 == Justificación de las decisiones de diseño
 
-Las técnicas vienen fijadas por el enunciado, así que lo que hay que justificar es el diseño de la comparación. La teoría predice que ninguna domina en todos los criterios: los métodos exactos garantizan el óptimo pero no escalan, el _anytime_ y la heurística responden pronto sin garantías completas, y la coordinación descentralizada evita depender de un centro a costa de más mensajes. La @tab-tecnicas resume el papel de cada técnica y la hipótesis que permite contrastar.
+Las técnicas vienen fijadas por el enunciado, así que lo que hay que justificar es el diseño de la comparación. La teoría predice que ninguna domina en todos los criterios: los métodos exactos garantizan el óptimo pero no escalan, el _anytime_ y la heurística responden pronto sin garantías completas, y la coordinación descentralizada evita depender de un centro a costa de más mensajes. El modelo de programación entera de CFSTP @ramchurn2010 no se implementa, porque sus autores indican que incluso con 4 agentes y 7 tareas tarda más de dos horas en resolverse.
+
+Hay además tres decisiones de diseño con base teórica:
+
+- *Búsqueda sobre coaliciones minimales.* La Propiedad 1 garantiza que restringir la búsqueda a coaliciones minimales no pierde el óptimo. Por eso todos los algoritmos se alimentan de la misma lista de coaliciones minimales factibles, lo que reduce drásticamente el espacio y hace la comparación justa.
+- *Tres versiones de IDP y de IP.* Ambos suponen un valor por coalición, $v(C)$, y aquí depende también del foco. Se comparan las tres formas de resolverlo del Capítulo II (@tab-versiones), para ver cuánto influye la representación del problema. IDP adaptado conserva la idea de la programación dinámica, pero no las divisiones que caracterizan a IDP.
+- *Coaliciones como grupos Moise.* Representar las coaliciones como grupos con roles y misiones permite expresar el plazo del foco como plazo de una obligación y tratar los fallos de unidades como violaciones normativas, algo que una partición de agentes no puede expresar.
+
+La @tab-tecnicas resume el papel de cada técnica y la hipótesis que permite contrastar.
 
 #figure(
   table(
@@ -114,12 +122,6 @@ Las técnicas vienen fijadas por el enunciado, así que lo que hay que justifica
   caption: [Papel de cada técnica en la comparación.],
 ) <tab-tecnicas>
 
-Además de las técnicas, hay tres decisiones de diseño con base teórica:
-
-- *Búsqueda sobre coaliciones minimales.* La Propiedad 1 garantiza que restringir la búsqueda a coaliciones minimales no pierde el óptimo. Por eso todos los algoritmos se alimentan de la misma lista de coaliciones minimales factibles, lo que reduce drásticamente el espacio y hace la comparación justa.
-- *Tres versiones de IDP y de IP.* Ambos suponen un valor por coalición, $v(C)$, y aquí depende también del foco. En lugar de elegir una sola forma de resolverlo, se comparan las tres del Capítulo II (@tab-versiones). Así se ve cuánto influye la forma de representar el problema. Hay que tener en cuenta que IDP adaptado conserva la idea de la programación dinámica, pero no las divisiones en dos ni la forma de omitirlas que caracterizan a IDP.
-- *Coaliciones como grupos Moise.* Representar las coaliciones como grupos con roles y misiones permite expresar el plazo del foco como plazo de una obligación y tratar los fallos de unidades como violaciones normativas, algo que una partición de agentes no puede expresar.
-
 #figure(
   table(
     columns: (1fr, 1.5fr, 1.5fr, 1fr),
@@ -132,5 +134,3 @@ Además de las técnicas, hay tres decisiones de diseño con base teórica:
 ) <tab-versiones>
 
 La versión foco a foco obtiene la misma asignación que la voraz. Todas las coaliciones que resuelven un foco valen $w_t$, así que dentro de cada foco solo decide el desempate, que es el mismo. Se incluye para comprobar que la dificultad no está en elegir la coalición de un foco, sino en repartir las unidades entre varios.
-
-El modelo de programación entera de CFSTP @ramchurn2010 se mantiene solo como referencia formal y no se implementa, porque sus autores indican que incluso con 4 agentes y 7 tareas tarda más de dos horas en resolverse.
