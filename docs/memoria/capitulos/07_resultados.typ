@@ -131,7 +131,7 @@ Solo hay obligaciones incumplidas cuando hay averías: de media, entre 2,0 y 2,1
 
 === Estabilidad del reparto (H3) <sec-resultados-h3>
 
-La @tab-h3-nucleo muestra los resultados del escenario de la @sec-escenario-h3, sumando las 30 semillas. Las unidades con incentivo son la media por ronda, y el incentivo máximo, la media de los máximos de cada ejecución con algún reparto.
+#block(sticky: true)[La @tab-h3-nucleo muestra los resultados del escenario de la @sec-escenario-h3, sumando las 30 semillas. Las unidades con incentivo son la media por ronda, y el incentivo máximo, la media de los máximos de cada ejecución con algún reparto.]
 
 #figure(
   table(
