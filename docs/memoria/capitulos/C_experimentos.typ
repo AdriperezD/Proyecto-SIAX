@@ -45,9 +45,9 @@ El error se divide aproximadamente entre $sqrt(10)$ cada vez que se multiplican 
 
 == Repetición de los experimentos
 
-Las métricas de todas las ejecuciones están en `experimentos/resultados/`, con un CSV por tanda. Proceden de la versión `ab79d3d` del repositorio, salvo las de IDP e IP, que son de la `c03d5dc`. Cada tanda sustituye a `resultados/experimentos.csv`, por lo que hay que copiarlo antes de lanzar la siguiente.
+Las métricas de todas las ejecuciones están en `experimentos/resultados/`, con un CSV por tanda. Proceden de la versión `ab79d3d` del repositorio, salvo las de IDP e IP, que son de la `c03d5dc`, y las de `e1_ip_anytime_adaptado`, de la `7e2bbc2`. Cada tanda sustituye a `resultados/experimentos.csv`, por lo que hay que copiarlo antes de lanzar la siguiente.
 
-Comparación de estrategias (`e1_exhaustiva_u8`, `e1_resto`, `e1_exhaustiva_u15` y `e1_exhaustiva_u25`):
+Comparación de estrategias (`e1_exhaustiva_u8`, `e1_resto`, `e1_exhaustiva_u15`, `e1_exhaustiva_u25` y `e1_ip_anytime_adaptado`):
 
 #ejemplo[
 ```
@@ -63,6 +63,10 @@ Comparación de estrategias (`e1_exhaustiva_u8`, `e1_resto`, `e1_exhaustiva_u15`
 
 ./gradlew experimentos -Pestrategia=exhaustiva -Punidades=25 \
     -Pfocos=15 -Psemilla=1-20 -Plimite=120
+
+./gradlew experimentos -Pestrategia=ip_anytime_adaptado \
+    -Punidades=8,15,25 -Pfocos=5,15,30 -Psemilla=1-20 \
+    -Pparalelo=4 -Plimite=120
 ```
 ]
 
@@ -126,12 +130,17 @@ Estabilidad del reparto (`h3_u8` y `h3_u15`) y error del valor de Shapley aproxi
 
 De las 1670 ejecuciones de la versión `ab79d3d`, una se interrumpió por un error de concurrencia interno de CArtAgO y se repitió. Una ejecución interrumpida no exporta métricas, por lo que no afecta a los resultados. Otras 8, todas de la exhaustiva con 25 unidades, superaron el límite de tiempo. De las 280 de IDP e IP, lo superaron 9: 4 de IP original con 15 unidades y 5 de IDP adaptado con 25. Las 40 de las versiones originales con 25 unidades se lanzaron antes, con la versión `81f99d0`, y no terminó ninguna, por lo que no tienen CSV.
 
+Las 180 ejecuciones de `e1_ip_anytime_adaptado` terminaron todas. Se añadieron al final, en otro equipo y varias a la vez, por lo que sus tiempos y su memoria no se usan en ninguna tabla. El resto de métricas no depende del equipo: las 60 ejecuciones con 15 focos, que también están en `variantes_u8`, `variantes_u15` y `variantes_u25`, dan exactamente los mismos valores.
+
 Las figuras y las pruebas estadísticas del Capítulo VII se obtienen con estos comandos, desde `experimentos/resultados/`:
 
 #ejemplo[
 ```
 uv run ../analizar.py e1_exhaustiva_u8.csv e1_resto.csv \
     e1_exhaustiva_u15.csv --salida analisis/e1
+uv run ../analizar.py e1_exhaustiva_u8.csv e1_resto.csv \
+    e1_exhaustiva_u15.csv e1_ip_anytime_adaptado.csv \
+    --salida analisis/e1_figuras
 uv run ../analizar.py tiempos_u8.csv tiempos_u25.csv \
     e1_exhaustiva_u15.csv e1_exhaustiva_u25.csv \
     variantes_u8.csv variantes_u15.csv variantes_u25.csv \
@@ -145,4 +154,4 @@ uv run ../analizar.py h3_u8.csv --comparar reparto \
 ```
 ]
 
-El segundo y el tercero corresponden a H1 y H2. El cuarto compara las estrategias en cada condición y el quinto, cada condición con la base. Con las averías y la heterogeneidad se hace igual.
+Del primero salen las pruebas de la comparación de estrategias y del segundo, sus figuras, que incluyen IP adaptado. El tercero y el cuarto corresponden a H1 y H2. El quinto compara las estrategias en cada condición y el sexto, cada condición con la base. Con las averías y la heterogeneidad se hace igual.

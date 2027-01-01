@@ -53,7 +53,7 @@ IDP e IP tienen tres versiones (@tab-versiones). Las dos hipótesis se contrasta
 
 === Variables
 
-- *Estrategia* (variable que se compara): exhaustiva, voraz, Contract Net, aleatoria y las tres versiones de IDP e IP. Las de IDP e IP se ejecutan solo con 15 focos y, con 25 unidades, solo la original y la adaptada.
+- *Estrategia* (variable que se compara): exhaustiva, voraz, Contract Net, aleatoria y las tres versiones de IDP e IP. IP adaptado se ejecuta con todos los tamaños. Las demás versiones de IDP e IP, solo con 15 focos y, con 25 unidades, solo la original y la adaptada.
 - *Número de unidades*: 8, 15 y 25. La exhaustiva se ejecuta con 8 y con 15. Con 25 su tiempo se dispara en muchas rondas, por lo que se ejecuta solo con 15 focos. Con 15 y con 25 tiene un límite de 120 segundos por ejecución, incluido el arranque, para medir en cuántas termina. Las versiones de IDP e IP tienen ese mismo límite con todos los tamaños.
 - *Número de focos*: 5, 15 y 30.
 - *Valores fijos*: unidades polivalentes, reparto igualitario, holgura 1 y ninguna avería.

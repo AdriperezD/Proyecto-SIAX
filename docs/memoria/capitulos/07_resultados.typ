@@ -8,6 +8,8 @@ Los corchetes indican el intervalo de confianza al 95 %. Los valores p están co
 
 === Comparación de estrategias <sec-resultados-estrategias>
 
+De las versiones de IDP e IP, este apartado solo incluye IP adaptado, la única que alcanza el óptimo de la ronda y termina todas las ejecuciones con los tres tamaños. Sirve de referencia óptima con 25 unidades, donde la exhaustiva no es viable. Las demás se comparan en la @sec-resultados-idp-ip: las originales e IDP adaptado no terminan todas las ejecuciones con 25 unidades, y las versiones foco a foco obtienen lo mismo que la voraz. Las pruebas estadísticas se hacen entre las otras cuatro estrategias, porque el ratio de IP adaptado es siempre 1, igual que el de la exhaustiva.
+
 #figure(
   image("../figuras/resultados_valor.svg", width: 100%),
   caption: [Porcentaje del valor de los focos que consigue cada estrategia: media de 20 semillas e intervalo de confianza al 95 %.],
@@ -20,7 +22,9 @@ Los corchetes indican el intervalo de confianza al 95 %. Los valores p están co
 
 *Calidad.* La @fig-valor muestra el valor conseguido y la @fig-ratio, la calidad de cada ronda. La voraz y Contract Net obtienen de media entre el 97 % y el 100 % del óptimo de la ronda. La diferencia con la exhaustiva es significativa con 8 unidades y 30 focos ($p$~=~0,012) y con 15 unidades y 15 o 30 focos ($p$~=~0,047 y $p$~<~0,001). En el valor total, en cambio, ninguna diferencia entre las tres es significativa ($p$~≥~0,22).
 
-La aleatoria es peor que todas las demás con 15 y con 30 focos, sea cual sea el número de unidades ($p$~≤~0,017), con diferencias de entre 4 y 13 puntos del valor. Con 5 focos solo es significativa su diferencia con la exhaustiva con 15 unidades ($p$~=~0,006), y con 25 unidades todas las estrategias resuelven todos los focos.
+IP adaptado alcanza el óptimo de todas las rondas en las 180 ejecuciones. Con 8 y con 15 unidades consigue un valor medio muy parecido al de la exhaustiva, a menos de un punto. Con 25 unidades, la voraz y Contract Net quedan a menos de medio punto de él: el 98,9 % del valor frente al 99,4 % con 30 focos.
+
+La aleatoria es peor que la exhaustiva, la voraz y Contract Net con 15 y con 30 focos, sea cual sea el número de unidades ($p$~≤~0,017), con diferencias de entre 4 y 13 puntos del valor. Con 5 focos solo es significativa su diferencia con la exhaustiva con 15 unidades ($p$~=~0,006), y con 25 unidades todas las estrategias resuelven todos los focos.
 
 #figure(
   image("../figuras/resultados_mensajes.svg", width: 100%),
