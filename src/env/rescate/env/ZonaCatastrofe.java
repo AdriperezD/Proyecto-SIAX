@@ -136,8 +136,8 @@ public class ZonaCatastrofe extends Artifact {
      * @param fallos probabilidad de que una unidad se averíe en cada viaje
      * @param holgura factor por el que se multiplica la holgura de los plazos ({@link #crearFocos})
      */
-    void init(int semilla, int unidades, String heterogeneidad, double fallos, double holgura) {
-        numeroUnidades = unidades;
+    void init(int semilla, int numeroUnidades, String heterogeneidad, double fallos, double holgura) {
+        this.numeroUnidades = numeroUnidades;
         this.fallos = fallos;
         this.holgura = holgura;
         this.semilla = semilla;
@@ -148,7 +148,7 @@ public class ZonaCatastrofe extends Artifact {
         defineObsProperty("instante", 0.0);
         defineObsProperty("ronda", 0, 0.0);
         defineObsProperty("focos_por_aparecer", 0);
-        for (Unidad u : crearUnidades(unidades, semilla, heterogeneidad.equals("especializadas"))) {
+        for (Unidad u : crearUnidades(numeroUnidades, semilla, heterogeneidad.equals("especializadas"))) {
             defineObsProperty("unidad", new Atom(u.id()), u.cap(), u.pos().x(), u.pos().y(), u.vel());
         }
     }
