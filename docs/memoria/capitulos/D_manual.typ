@@ -97,7 +97,7 @@ Con `-Pgrabar=true`, la ejecución se añade además a `resultados/repeticiones.
 ```
 ]
 
-La página se abre en cualquier navegador, sin conexión a internet, y muestra el mapa, las coaliciones, las averías y el estado de los focos en cada instante. Dos selectores permiten elegir el escenario (semilla, unidades, focos, fallos y holgura) y la estrategia. Al cambiar de estrategia se mantiene el instante, para comparar qué hace cada una en el mismo momento.
+La página se abre en cualquier navegador, sin conexión a internet, y muestra el mapa, las coaliciones, las averías y el estado de los focos en cada instante. Dos selectores permiten elegir el escenario (semilla, unidades, focos, fallos y holgura) y la estrategia. Al cambiar de estrategia se mantiene el instante, para comparar qué hace cada una en el mismo momento. La simulación se puede recorrer con los botones o con el teclado: la barra espaciadora y la flecha derecha avanzan, y la flecha izquierda retrocede.
 
 Repetir una configuración sustituye su grabación, y para empezar de cero basta con borrar el fichero. No se deben lanzar a la vez varias ejecuciones con este parámetro, porque una podría borrar la grabación de otra.
 
