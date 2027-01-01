@@ -25,13 +25,12 @@ Los escenarios varían el número de unidades y de focos, la estrategia, el crit
 
 === Métricas <sec-metricas>
 
-Las métricas de estabilidad, la equidad y el error del valor de Shapley aproximado se definen en la @sec-estabilidad. De las demás, cuatro necesitan una definición precisa:
+Las métricas de estabilidad, la equidad y el error del valor de Shapley aproximado se definen en la @sec-estabilidad. De las demás, cinco necesitan una definición precisa:
 
 - *Ratio respecto al óptimo.* Es el valor de los focos asignados en una ronda dividido entre el máximo que se podía asignar con sus unidades libres y sus focos pendientes. Cuentan los focos asignados aunque después se averíe una unidad, porque se evalúa la decisión y no la suerte posterior. Se excluyen las rondas en las que ningún foco era atendible. El máximo se obtiene con una búsqueda exacta con poda que no es una de las estrategias comparadas; si supera un número fijo de estados, la ronda queda sin óptimo y se cuenta aparte.
 - *Tiempo hasta la primera solución.* Es el tiempo de búsqueda, sin la enumeración de coaliciones, hasta que la estrategia dispone de una solución completa que podría devolver si se interrumpiera. No dice nada de su calidad. En la voraz, la aleatoria e IDP, que no tienen ninguna antes, coincide con el tiempo total.
 - *Memoria.* Son los bytes que reserva el hilo que ejecuta la búsqueda, también sin la enumeración. Incluye lo que se libera antes de terminar, por lo que es una cota superior de la memoria ocupada a la vez. A cambio, no depende del recolector de basura de Java ni de los demás agentes. De cada ejecución se guarda la búsqueda que más reserva. En Contract Net es la de un solo iniciador.
 - *Tamaño de los mensajes.* Son los bytes del contenido, sin la performativa, el emisor ni el receptor.
-
 - *Perfil _anytime_.* Es la calidad de la mejor solución encontrada, respecto al óptimo de la ronda, según el porcentaje de tiempo de búsqueda transcurrido. H2 se mide en cada ronda, con el porcentaje de tiempo que se tarda en alcanzar el 90 % del óptimo. El tiempo de búsqueda incluye la preparación de los datos propia de cada estrategia. No cuentan las rondas en las que ningún foco era atendible.
 
 === Análisis estadístico <sec-analisis-estadistico>
@@ -66,7 +65,7 @@ Las ejecuciones que superan el límite no tienen métricas. Como suelen ser las 
 
 === Métricas
 
-Porcentaje del valor total que se consigue, porcentaje de focos resueltos en plazo y las cuatro métricas de la @sec-metricas, además del tiempo de enumeración y de búsqueda y del número de mensajes.
+Porcentaje del valor total que se consigue, porcentaje de focos resueltos en plazo y las cinco métricas de la @sec-metricas, además del tiempo de enumeración y de búsqueda y del número de mensajes.
 
 == Escenario 2: condiciones adversas <sec-escenario-adversas>
 
