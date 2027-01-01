@@ -127,7 +127,7 @@ Solo hay obligaciones incumplidas cuando hay averías: de media, entre 2,0 y 2,1
 
 === Estabilidad del reparto (H3) <sec-resultados-h3>
 
-La @tab-h3-nucleo muestra los resultados del escenario de la @sec-escenario-h3, sumando las 30 semillas. Las unidades con incentivo son la media por ronda, y el incentivo máximo, la media de los máximos de cada ejecución.
+La @tab-h3-nucleo muestra los resultados del escenario de la @sec-escenario-h3, sumando las 30 semillas. Las unidades con incentivo son la media por ronda, y el incentivo máximo, la media de los máximos de cada ejecución con algún reparto.
 
 #figure(
   table(
@@ -139,9 +139,9 @@ La @tab-h3-nucleo muestra los resultados del escenario de la @sec-escenario-h3, 
     [Proporcional], [74 (33,9 %)], [58,7 %], [3,31], [5,74],
     [Shapley], [77 (35,3 %)], [61,1 %], [3,25], [5,54],
     table.cell(colspan: 5)[_Especializadas: 109 rondas; en 104 (95,4 %) existe algún reparto estable_],
-    [Igualitario], [29 (26,6 %)], [27,9 %], [2,78], [4,00],
-    [Proporcional], [29 (26,6 %)], [27,9 %], [2,78], [4,00],
-    [Shapley], [29 (26,6 %)], [27,9 %], [2,78], [4,01],
+    [Igualitario], [29 (26,6 %)], [27,9 %], [2,78], [4,14],
+    [Proporcional], [29 (26,6 %)], [27,9 %], [2,78], [4,14],
+    [Shapley], [29 (26,6 %)], [27,9 %], [2,78], [4,14],
   ),
   caption: [Pertenencia al núcleo e incentivo para desviarse según el criterio de reparto (8 unidades, 15 focos, estrategia exhaustiva).],
 ) <tab-h3-nucleo>
