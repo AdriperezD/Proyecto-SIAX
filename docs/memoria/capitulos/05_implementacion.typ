@@ -2,7 +2,7 @@
 
 = Diseño de la implementación <cap-implementacion>
 
-Este capítulo describe cómo se ha llevado a código el diseño del Capítulo IV. Primero se presenta la arquitectura y el papel de cada dimensión de JaCaMo; después, los agentes, los mensajes que intercambian y los artefactos que utilizan. Al final se detallan los algoritmos de formación, el reparto del valor y las pruebas, y se resume la correspondencia entre el modelo formal y el código.
+Este capítulo describe cómo se ha llevado a código el diseño del Capítulo IV. Los detalles menos necesarios para seguirlo están en el Anexo A.
 
 == Arquitectura JaCaMo
 
@@ -51,15 +51,15 @@ norm plazo:
 
 Cada agente comprometido con una misión queda obligado a cumplir su objetivo mientras esté habilitado, y la obligación se incumple si antes se añade el hecho `vencido(S,A)`. El hecho incluye al agente para poder señalar a una unidad averiada sin que incumplan sus compañeros.
 
-*Disolución de la coalición.* Tras asignar el foco, quien ha creado el grupo ejecuta en paralelo el plan `supervisar_coalicion`, que realiza la disolución descrita en el Capítulo IV. Para declarar un vencimiento añade `vencido(S,A)` a la organización. Moise emite entonces una señal `oblUnfulfilled` por cada obligación de la norma `plazo` que seguía activa, y el agente la registra en la métrica `obligaciones_incumplidas`. Después destruye el esquema, porque hasta entonces Moise no permite que los miembros dejen sus roles, espera a que los dejen con el plan `abandonar_coalicion` y destruye el grupo. El `lanzador` no exporta las métricas hasta que se han disuelto todas las coaliciones.
+*Disolución de la coalición.* Tras asignar el foco, quien ha creado el grupo ejecuta en paralelo el plan `supervisar_coalicion`, que realiza la disolución descrita en el Capítulo IV. Para declarar un vencimiento añade `vencido(S,A)` a la organización, y Moise señala cada obligación incumplida, que se registra en la métrica `obligaciones_incumplidas`. El Anexo A detalla los pasos.
 
 === Agentes Jason
 
-El agente `unidad_rescate` del diseño se implementa con un fichero por variante, `unidad_centralizada.asl` y `unidad_descentralizada.asl`. Ambos incluyen `unidad_comun.asl`, que contiene todo lo que no depende de cómo se forman las coaliciones: entrar en la zona, desplazarse, atender el foco y sincronizarse con el tiempo. Cada variante define únicamente el objetivo `ofrecerse(R)`, es decir, qué hace una unidad libre al abrirse una ronda. De este modo, las diferencias entre variantes quedan aisladas en ese plan.
+El agente `unidad_rescate` del diseño se implementa con un fichero por variante, `unidad_centralizada.asl` y `unidad_descentralizada.asl`. Ambos incluyen `unidad_comun.asl`, que contiene todo lo que no depende de cómo se forman las coaliciones: entrar en la zona, desplazarse, atender el foco y sincronizarse con el tiempo. Cada variante define únicamente el objetivo `ofrecerse(R)`, es decir, qué hace una unidad libre al abrirse una ronda.
 
-Otros cinco ficheros agrupan planes compartidos: `contract_net.asl` contiene la negociación, `organizacion.asl` la creación de los grupos y la adopción de roles, `reparto.asl` el reparto del valor de una ronda, que usan `centro_coordinacion` y `lanzador`, `coaliciones.asl` las reglas que indican qué coaliciones siguen vigentes y qué unidades no están disponibles, y `mensajeria.asl` el envío de mensajes. Todos los mensajes pasan por el plan `enviar`, que registra cada uno, con el tamaño de su contenido, antes de enviarlo, por lo que el recuento no depende de que cada plan se acuerde de hacerlo.
+Otros cinco ficheros agrupan planes compartidos (Anexo A). Todos los mensajes pasan por el plan `enviar`, que registra cada uno, con el tamaño de su contenido, antes de enviarlo.
 
-Con el parámetro `grabar`, `lanzador` crea además el agente `observador`. Este anota en el artefacto `Grabadora` lo que publica la zona, para reproducir después la ejecución en una página web (Anexo D). No envía mensajes ni toma decisiones, por lo que no influye en el resultado.
+Con el parámetro `grabar` se crea además el agente `observador`, que registra la ejecución para reproducirla en una página web (Anexo D). No envía mensajes ni toma decisiones, por lo que no influye en el resultado.
 
 === Artefactos CArtAgO
 
@@ -86,11 +86,9 @@ La zona es una cuadrícula de $20 times 20$ casillas en la que las unidades y lo
   caption: [Rangos con los que se generan las unidades y los focos.],
 ) <tab-generacion>
 
-El tiempo es discreto y lo gobierna la zona. Cada unidad invoca `avanzarTiempo` cuando ha terminado sus acciones en el instante actual, y solo cuando lo han hecho todas se abre una ronda o se pasa al instante siguiente. Esta barrera tiene dos consecuencias. La primera es que el resultado no depende del orden en que la plataforma ejecute los agentes. La segunda es que el tiempo de cómputo de los algoritmos no consume tiempo de simulación: se mide por separado y no hace vencer plazos. Cuando no quedan focos activos ni por aparecer, las unidades dejan de invocar `avanzarTiempo` y el tiempo se detiene mientras se hacen los últimos repartos.
+El tiempo es discreto y lo gobierna la zona. Cada unidad invoca `avanzarTiempo` cuando ha terminado sus acciones en el instante actual, y solo cuando lo han hecho todas se abre una ronda o se pasa al instante siguiente. Esta barrera tiene dos consecuencias. La primera es que el resultado no depende del orden en que la plataforma ejecute los agentes. La segunda es que el tiempo de cómputo de los algoritmos no consume tiempo de simulación: se mide por separado y no hace vencer plazos.
 
-Al pasar de $tau$ a $tau + 1$, la zona cierra primero los focos cuyo plazo ha vencido, después publica las unidades que se averían y disuelve sus coaliciones, mueve las demás unidades en camino y por último publica el nuevo instante. La posición de una unidad que salió en el instante $s$ se obtiene avanzando $floor(vel_i dot (tau - s))$ casillas desde su origen. Como los plazos son enteros, observar la llegada en el primer instante entero posterior no altera si se cumple la @eq-llegada.
-
-La avería se sortea al salir, con la probabilidad `fallos`. Si toca, se elige también al azar en cuál de los instantes del viaje ocurre, y la unidad se queda donde estaba en el instante anterior. Cada sorteo usa un generador propio, creado a partir de la semilla, la unidad y su número de viaje, de modo que el resultado no depende del orden en que salen las unidades.
+Las unidades se mueven en cada instante según su velocidad. Como los plazos son enteros, observar la llegada en el primer instante entero posterior no altera si se cumple la @eq-llegada. La avería se sortea al salir, con la probabilidad `fallos`, y el resultado no depende del orden en que salen las unidades. El Anexo A detalla el orden de los cambios en cada instante y el sorteo.
 
 == Modelo de agentes
 
@@ -175,11 +173,11 @@ El plan `cumplir` realiza el objetivo y lo comunica a la organización con `goal
 
 *Coordinación con el tiempo.* Moise procesa las obligaciones de forma asíncrona, mientras que la simulación avanza por instantes. Para que un foco se atienda en el mismo instante en que llega el último miembro, ninguna unidad de la coalición termina ese instante hasta haber cumplido su último objetivo: `informar` para el líder e `intervenir` para el resto. Así, el retardo de la organización no hace perder instantes de simulación.
 
-*Tratamiento de fallos.* La barrera temporal necesita a todas las unidades, así que un error de programa en una de ellas dejaría la simulación esperando para siempre. Por eso los planes principales tienen un plan de fallo que muestra el error y detiene la ejecución con código de salida 1. De esta forma, una ejecución errónea nunca se confunde con un resultado.
+*Tratamiento de fallos.* La barrera temporal necesita a todas las unidades, así que un error de programa en una de ellas dejaría la simulación esperando para siempre. Por eso los planes principales tienen un plan de fallo que muestra el error y detiene la ejecución con código de salida 1.
 
 *Averías.* A diferencia de un error de programa, una avería es un suceso del dominio y no detiene la ejecución. La unidad averiada deja de ofrecerse y de moverse, pero su agente sigue terminando los instantes para que el tiempo avance.
 
-La disolución la inicia la zona al avanzar el tiempo, antes de publicar el nuevo instante. Publica `averiada(I)` e invoca `anularAsignacion` en la tarea afectada, que vuelve a `pendiente` e invoca a su vez `liberarCoalicion`. Con ella, la zona cancela los viajes de los demás miembros y publica `coalicion_fallida(R, T, Averiadas)`. Las unidades se consideran libres desde ese momento, así que la ronda siguiente no espera a que los agentes disuelvan el grupo.
+La disolución la inicia la zona al avanzar el tiempo, antes de publicar el nuevo instante: devuelve la tarea a `pendiente`, cancela los viajes de los demás miembros y los deja libres. Por eso la ronda siguiente no espera a que los agentes disuelvan el grupo (Anexo A).
 
 === Eventos
 
@@ -228,7 +226,7 @@ Los agentes se comunican con las performativas `tell` y `achieve` de Jason. La p
   caption: [Mensajes de cada variante.],
 ) <tab-mensajes>
 
-En la variante centralizada, cada unidad libre envía un mensaje y recibe otro, y hay uno más por coalición para nombrar al líder. En la descentralizada, cada anuncio se envía a todas las unidades libres y todas responden, por lo que el número de mensajes crece con el producto de unidades libres y focos, y aumenta con cada vuelta. Los mensajes que un iniciador se dirigiría a sí mismo se resuelven añadiendo la creencia directamente y no se cuentan.
+En la variante centralizada, cada unidad libre envía un mensaje y recibe otro, y hay uno más por coalición para nombrar al líder. En la descentralizada, cada anuncio se envía a todas las unidades libres y todas responden, por lo que el número de mensajes crece con el producto de unidades libres y focos, y aumenta con cada vuelta. Los mensajes de un iniciador a sí mismo no se envían ni se cuentan.
 
 También en la variante centralizada se espera a todas las respuestas antes de decidir. El coordinador sabe cuántas esperar porque percibe qué unidades no están disponibles, bien por formar parte de una coalición vigente o bien por estar averiadas:
 
@@ -319,11 +317,11 @@ Tres aspectos afectan a la corrección:
 - *Atención de un foco.* `atender` recibe la coalición, exige que cada miembro figure en la asignada con el mismo rol y que esté en la casilla del foco, y evalúa la @eq-cobertura y la @eq-llegada con los datos de la zona, no con los que aporte el agente.
 - *Fallo explícito.* Una operación invocada en un estado no válido falla y activa el plan de fallo del agente. No hay correcciones silenciosas.
 
-El ciclo de vida de un foco es *pendiente* → *asignado* → *resuelto*. Un foco pendiente o asignado pasa a *caducado* si vence su plazo, y uno asignado vuelve a pendiente si se avería algún miembro de su coalición. `atender` también lo devolvería a pendiente, o a caducado si no queda plazo, si la coalición no fuera factible, pero eso no llega a ocurrir porque solo se invoca con la coalición completa.
+El ciclo de vida de un foco es *pendiente* → *asignado* → *resuelto*. Un foco pendiente o asignado pasa a *caducado* si vence su plazo, y uno asignado vuelve a pendiente si se avería algún miembro de su coalición.
 
 === Observables
 
-El orden en que se publican las propiedades de la @tab-artefactos forma parte del diseño. La zona retira `foco_activo(T)` o publica `coalicion_fallida(R, T, Averiadas)` antes de anunciar la ronda siguiente, para que ninguna unidad se considere ocupada con una coalición que ya ha concluido, y actualiza `focos_por_aparecer` después de publicar los focos nuevos, para que `lanzador` no dé por terminada la simulación antes de tiempo.
+Las propiedades de la @tab-artefactos se publican en un orden fijo, para que ningún agente decida con información a medio actualizar (Anexo A).
 
 == Algoritmos de formación de coaliciones
 
@@ -348,9 +346,9 @@ public interface EstrategiaCSG {
 
 El segundo método permite medir el perfil _anytime_, es decir, cómo mejora la solución con el tiempo. Una estrategia que dispone de soluciones antes de terminar, como la exhaustiva o IP, avisa a `progreso` cada vez que encuentra una mejor, con su valor y con una cota superior del óptimo si la calcula. La primera marca el tiempo hasta la primera solución.
 
-Con esta interfaz, ninguna estrategia puede usar otra noción de factibilidad ni otra lista de coaliciones. El tiempo de enumeración, común a todas, y el de búsqueda se miden por separado. Las primeras ejecuciones de un código en Java son mucho más lentas que las siguientes, porque todavía no se ha compilado, y en instancias pequeñas ese arranque ocultaría la diferencia entre algoritmos. Por eso cada cálculo se repite durante 100 ms, entre 5 y 1000 veces, se descarta la primera mitad de las medidas y se registra la mediana del resto. Si se alcanza un segundo no se repite más. El instante de cada solución intermedia y la memoria se toman en las mismas repeticiones y con la misma mediana.
+Con esta interfaz, ninguna estrategia puede usar otra noción de factibilidad ni otra lista de coaliciones. El tiempo de enumeración, común a todas, y el de búsqueda se miden por separado. Cada cálculo se repite varias veces y se registra la mediana, para que no influya el arranque de Java (Anexo A).
 
-La acción devuelve la asignación y el término `computo(Enumeracion, Perfil, Busqueda, Bytes)`, que el agente registra en el recolector. `Perfil` es la lista de soluciones encontradas, cada una con su instante, su valor y su cota. La última es la devuelta, y es la única en las estrategias que no tienen ninguna hasta terminar. Si la estrategia no calcula cota, se anota la suma de los valores de los focos atendibles.
+La acción devuelve la asignación y las medidas del cómputo, que el agente registra en el recolector.
 
 *Enumeración de coaliciones minimales.* Se descartan primero las unidades que no llegan a tiempo por sí solas. Es suficiente, porque la coalición llega con su último miembro (@eq-llegada). Con las restantes se cubren una a una las especialidades requeridas, añadiendo unidades hasta alcanzar cada requisito. Un grupo es minimal si, en cada especialidad, retirar al miembro que menos aporta deja el requisito sin cubrir.
 
@@ -374,24 +372,22 @@ Las versiones que usan tablas tienen un tamaño máximo, y la ejecución se deti
 
 *Soluciones empatadas.* Dos soluciones de una ronda pueden coincidir en valor, número de unidades y suma de llegadas, y cada algoritmo exacto puede devolver una distinta. Todas son óptimas, pero dejan libres unidades diferentes, así que las rondas siguientes y el valor total de la ejecución pueden no coincidir.
 
-*Óptimo de referencia.* La clase `Optimo` calcula el valor máximo de una ronda, sin devolver las coaliciones. Recorre los focos de mayor a menor valor y poda de dos formas: abandona una combinación si ni atendiendo todos los focos restantes superaría a la mejor, y no repite un foco con las mismas unidades ocupadas si ya llegó a él con igual o más valor. Renuncia tras explorar 2 millones de estados, un número y no un tiempo para que las rondas sin óptimo sean las mismas en cualquier máquina.
+*Óptimo de referencia.* La clase `Optimo` calcula el valor máximo de una ronda, sin devolver las coaliciones, mediante una búsqueda exacta con poda (Anexo A).
 
 == Reparto y estabilidad
 
 Los repartos y el núcleo se calculan con la situación que `abrirRonda` guardó al abrirse la ronda, una sola vez y con los pagos de todas sus coaliciones. Si una coalición se disuelve por una avería, el valor de su foco se reparte en la ronda en la que se resuelva, si llega a resolverse.
 
-El valor de Shapley se aplica al juego interno de la coalición. Los subgrupos se representan con máscaras de bits, y cada uno vale lo que el mejor foco que podría resolver por su cuenta (@eq-caracteristica). La versión exacta calcula las contribuciones marginales de todos los subgrupos, y la aproximada promedia las de `m` órdenes elegidos al azar, con una semilla que depende de la ejecución y del foco.
+El valor de Shapley y la estabilidad interna (@eq-nucleo-interno) usan el mismo juego interno de la coalición. Los subgrupos se representan con máscaras de bits, y cada uno vale lo que el mejor foco que podría resolver por su cuenta (@eq-caracteristica). La versión exacta calcula las contribuciones marginales de todos los subgrupos, y la aproximada promedia las de `m` órdenes elegidos al azar, con una semilla que depende de la ejecución y del foco.
 
-El problema lineal de la @eq-pago-minimo, que determina si existe algún reparto estable, se resuelve con el método símplex revisado sobre su dual. El dual tiene una restricción por unidad, y no una por coalición, por lo que el tamaño de la matriz no depende del número de coaliciones, que puede ser muy grande.
-
-La estabilidad interna (@eq-nucleo-interno) usa el mismo juego interno que el valor de Shapley y, por tanto, el mismo valor para cada subgrupo.
+El problema lineal de la @eq-pago-minimo, que determina si existe algún reparto estable, se resuelve con el método símplex revisado sobre su dual (Anexo A).
 
 == Pruebas
 
-La implementación se comprueba en dos niveles:
+La implementación se comprueba en dos niveles, cuyo contenido se detalla en el Anexo A:
 
-- *Pruebas unitarias* (JUnit 5) de la lógica Java: factibilidad y enumeración, estrategias, óptimo de referencia, medición del cómputo, repartos y estabilidad, generación del escenario, sorteo de averías, ciclo de vida de los focos, configuración y métricas. Varias usan como caso el ejemplo del Capítulo I, cuya solución se conoce.
-- *Pruebas de agentes* (JaCaMo), que ejecutan los artefactos y las acciones internas desde agentes Jason: la elección de los participantes y del iniciador en Contract Net, la apertura de rondas, las reglas de la organización, la disolución de las coaliciones, las averías, la asignación y atención de focos, el reparto y la exportación de métricas.
+- *Pruebas unitarias* (JUnit 5) de la lógica Java. Varias usan como caso el ejemplo del Capítulo I, cuya solución se conoce.
+- *Pruebas de agentes* (JaCaMo), que ejecutan los artefactos y las acciones internas desde agentes Jason.
 
 == Correspondencia entre el modelo y el código
 

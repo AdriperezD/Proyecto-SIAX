@@ -186,7 +186,7 @@ La @tab-h3-interna recoge las medidas que se calculan en cada coalición por sep
 
 La voraz solo pierde valor cuando atender primero el foco más valioso ocupa unidades que habrían resuelto otros focos de más valor en conjunto. Esos conflictos son poco frecuentes: en 128 de las 180 ejecuciones alcanza el óptimo en todas las rondas. Cuando ocurren, la pérdida no siempre se traslada al total, porque el óptimo de una ronda no tiene en cuenta los focos que aparecerán después. Por eso, con 8 unidades y 5 focos, la exhaustiva consigue incluso algo menos de valor que la voraz (76,9 % frente a 78,2 %), aunque la diferencia no es significativa.
 
-Contract Net obtiene exactamente el mismo valor que la voraz en 177 de las 180 ejecuciones. Es coherente con su diseño, porque cada iniciador elige con el mismo criterio que la voraz. Prescindir del centro no cuesta valor en este dominio, pero sí mensajes.
+Contract Net obtiene exactamente el mismo valor que la voraz en 177 de las 180 ejecuciones. Es coherente con su diseño, porque cada iniciador elige con el mismo criterio que la voraz.
 
 === Por qué importa más la representación que el algoritmo
 
@@ -201,7 +201,7 @@ La exhaustiva parte con ventaja frente a las versiones originales porque tambié
 
 === Por qué IP adaptado no se comporta como un algoritmo _anytime_
 
-Casi todo su tiempo es preparación: representar las coaliciones minimales, agruparlas por tamaño y ordenarlas. La primera solución no aparece hasta el 87 %, el 95 % y el 99 % del tiempo de la ronda (medianas con 8, 15 y 25 unidades), y a partir de ahí la búsqueda termina enseguida. No hay, por tanto, un periodo largo en el que convenga interrumpirla.
+Casi todo su tiempo es preparación: representar las coaliciones minimales, agruparlas por tamaño y ordenarlas. La primera solución no aparece hasta el 87 %, el 95 % y el 99 % del tiempo de la ronda (medianas con 8, 15 y 25 unidades), y a partir de ahí la búsqueda termina enseguida.
 
 === Qué limita el resultado en condiciones adversas
 
@@ -209,11 +209,11 @@ La elección de la estrategia importa cuando hay alternativas entre las que eleg
 
 Con unidades especializadas ocurre lo contrario. La voraz alcanza el óptimo en todas las rondas y consigue el mismo valor que la exhaustiva en 18 de las 20 semillas, y el mismo que la aleatoria en 14. Lo que limita el resultado son las unidades disponibles, no el algoritmo.
 
-Con averías, en cambio, las decisiones sí son distintas: el ratio de la aleatoria sigue en torno a 0,87, frente al 0,99 de la voraz. Pero parte de las coaliciones se disuelve antes de llegar, de modo que el valor final depende menos de haber elegido bien. Con 20 semillas, la diferencia que queda no se distingue del azar.
+Con averías, en cambio, las decisiones sí son distintas: el ratio de la aleatoria sigue en torno a 0,87, frente al 0,99 de la voraz. Pero parte de las coaliciones se disuelve antes de llegar, de modo que el valor final depende menos de haber elegido bien. La diferencia que queda no es significativa.
 
 === Por qué el valor de Shapley apenas mejora la estabilidad
 
-Los tres criterios obtienen casi los mismos resultados. Hay tres causas.
+Los tres criterios obtienen casi los mismos resultados, por tres causas.
 
 *Shapley suele coincidir con el igualitario.* Ocurre en el 90,6 % de los repartos con unidades polivalentes y en el 96,7 % con especializadas. Las coaliciones son minimales, así que casi nunca hay un subgrupo que pueda resolver un foco por su cuenta. Sin esas alternativas, todos los miembros son igual de imprescindibles y el valor de Shapley les da lo mismo.
 
@@ -223,7 +223,7 @@ Los tres criterios obtienen casi los mismos resultados. Hay tres causas.
   *Ejemplo.* Un incendio de valor 6 necesita un sanitario y un bombero, y a tiempo solo pueden llegar un bombero $b$ y dos sanitarios iguales, $s_1$ y $s_2$. Se forma ${s_1, b}$. Ninguno de los dos puede resolver el foco solo, así que Shapley da 3 a cada uno, igual que el criterio igualitario. Pero ${s_2, b}$ también puede resolverlo y recibe $0 + 3 < 6$, por lo que bloquea el reparto. El único reparto estable es $x_b = 6$, $x_(s_1) = x_(s_2) = 0$: como los sanitarios son intercambiables, compiten entre ellos y todo el valor es para la unidad escasa.
 ]
 
-El núcleo premia la escasez de una unidad en toda la zona, mientras que el juego interno solo mide lo imprescindible que es dentro de su coalición. El valor de Shapley de ese juego no puede saber que $s_1$ es sustituible.
+El núcleo premia la escasez de una unidad en toda la zona, mientras que el juego interno solo mide lo imprescindible que es dentro de su coalición.
 
 *A veces no existe ningún reparto estable.* Con unidades polivalentes sucede en 92 de las 218 rondas (42,2 %). Con especializadas solo ocurre en 5 de 109. Una unidad polivalente puede formar parte de más coaliciones alternativas, de modo que hay más grupos que satisfacer a la vez con el mismo valor.
 
@@ -236,7 +236,7 @@ Donde más se nota la ventaja de Shapley es dentro de la coalición. Con unidade
 *H1 no se confirma.*
 
 - *Tiempo:* IDP adaptado es más rápido que la exhaustiva con 15 unidades, pero unas 3 veces y no varios órdenes de magnitud. IDP original no la mejora con ningún tamaño.
-- *Memoria:* IDP necesita mucha más que la exhaustiva, como predice la teoría, pero no se puede afirmar que lo limite antes que el tiempo. A IDP adaptado lo detiene el tiempo en las 5 ejecuciones que no termina. Con las versiones originales de IDP e IP y 25 unidades ocurren ambas cosas: de las 40 ejecuciones, 26 superan el límite de tiempo y 14, el máximo de 26 jugadores, que se fija para acotar la memoria que ocupa la tabla.
+- *Memoria:* IDP necesita mucha más que la exhaustiva, como predice la teoría, pero no se puede afirmar que lo limite antes que el tiempo. A IDP adaptado lo detiene el tiempo en las 5 ejecuciones que no termina. Con las versiones originales y 25 unidades ocurren ambas cosas: 26 ejecuciones superan el límite de tiempo y 14, el de jugadores, que acota la memoria de la tabla.
 
 La ventaja teórica de IDP se da frente a la enumeración de todas las particiones, cuyo número crece según la @eq-bell. Aquí, la Propiedad 1 reduce también el trabajo de la exhaustiva, que solo combina coaliciones minimales. Además, IDP adaptado no es el algoritmo de Rahwan y Jennings, sino otra programación dinámica, por lo que su resultado no se puede extender a IDP en general.
 
@@ -265,6 +265,4 @@ Tampoco contradice la teoría: la garantía de que el valor de Shapley pertenece
 
 === Comportamientos emergentes
 
-Contract Net muestra un comportamiento emergente, aunque limitado. Ningún agente coordina al conjunto: cada iniciador elige la coalición de su foco sin conocer lo que eligen los demás, y cada unidad decide qué oferta acepta. Aun así, el valor total es el mismo que el de la voraz centralizada en 177 de las 180 ejecuciones. El resultado global surge de esas decisiones locales, sin que nadie lo calcule.
-
-En parte es así por diseño, porque cada iniciador elige con el mismo criterio que la voraz. La coincidencia muestra que ese criterio se puede descentralizar casi sin cambiar el resultado, no que las unidades desarrollen una estrategia nueva.
+Contract Net muestra un comportamiento emergente, aunque limitado. Cada iniciador elige la coalición de su foco sin conocer lo que eligen los demás, y cada unidad decide qué oferta acepta. Aun así, el valor total coincide con el de la voraz centralizada en 177 de las 180 ejecuciones. En parte es por diseño, porque el criterio de elección es el mismo, pero muestra que se puede descentralizar casi sin cambiar el resultado.
