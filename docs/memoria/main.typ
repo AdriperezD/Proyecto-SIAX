@@ -41,6 +41,7 @@
   show "y others": "et al."
   show ", y ": " y "
   show "Eds.,": "Eds."
+  show "technical report": "informe técnico"
   show regex("n\.º (29|122021)"): m => "art. " + m.text
   show regex("\. en Synthesis"): ", ser. Synthesis"
   show "». 20": "», 20"
