@@ -274,40 +274,45 @@ La @tab-responsabilidades recoge la responsabilidad de cada artefacto. La lógic
 
 === Operaciones
 
-La @tab-artefactos enumera las operaciones y las propiedades observables.
+La @tab-operaciones enumera las operaciones e indica quién las invoca. Las que invoca la zona o una tarea son operaciones enlazadas.
 
-// La tabla ocupa más de una página.
-#show figure.where(label: <tab-artefactos>): set block(breakable: true)
+// La tabla puede ocupar más de una página.
+#show figure.where(label: <tab-operaciones>): set block(breakable: true)
 #figure(
   table(
-    columns: (auto, 1.4fr, 2fr),
-    table.header[Artefacto][Propiedades observables][Operaciones],
-    [`Configuracion`],
-    [Una por parámetro (@tab-parametros) y `variante`, o `error_config(M)` si alguno no es válido.],
-    [—],
-
-    [`ZonaCatastrofe`],
-    [`dimensiones(Ancho, Alto)`, `instante(Tau)`, `ronda(R, Tau)`, `focos_por_aparecer(N)`, `unidad(I, Cap, X, Y, Vel)`, `foco_activo(T)`, `coalicion_asignada(R, T, C)`, `coalicion_fallida(R, T, Averiadas)`, `averiada(I)` y `cierre(T, Tau)`, el instante en que se resuelve o caduca un foco.],
-    [`moverUnidad(i, destino)`: pone en camino a la unidad $i$, que puede averiarse durante el viaje; falla si ya está averiada. \ `programarFocos(n)`: sortea en qué instantes aparecen los $n$ focos de la simulación. \ `avanzarTiempo(i)`: indica que la unidad $i$ ha terminado en el instante actual; cuando lo han hecho todas, abre una ronda si corresponde o, si no, avanza el tiempo. \ `cerrarFoco(t, libera)`: la invoca la tarea al resolverse o caducar y retira `foco_activo(t)` y publica `cierre`; `libera` indica si había una coalición asignada, cuyas unidades quedan libres. \ `publicarCoalicion(t, coalicion)`: la invoca la tarea al asignarse y publica `coalicion_asignada`. \ `liberarCoalicion(t)`: la invoca la tarea al volver a estar pendiente; detiene a las unidades de la coalición y publica `coalicion_fallida`. \ `consultarUnidades(ids)`: la invoca la tarea y devuelve el instante actual y el estado de esas unidades.],
-
-    [`Tarea`],
-    [`foco(T, Req, X, Y, Dl, W)` y `estado(T, E)`: pendiente, asignado, resuelto o caducado.],
-    [`asignar(coalicion)`: reserva un foco pendiente para una coalición; falla si ya está asignado o si su plazo ha vencido. \ `atender(coalicion)`: falla si algún miembro no ha llegado a la casilla del foco; si están todos, comprueba la cobertura y la llegada en plazo. Si se cumplen, marca el foco como resuelto; si no, lo devuelve a pendiente mientras quede plazo y, si no queda, lo marca como caducado. \ `caducar(tau)`: la invoca la zona al avanzar el tiempo y marca como caducado un foco pendiente o asignado cuyo plazo ha vencido. \ `anularAsignacion()`: la invoca la zona cuando se avería un miembro de la coalición y devuelve el foco a pendiente. \ `consultarPendiente(tau)`: la invoca la zona al decidir si abre una ronda e indica si el foco sigue pendiente y le queda plazo.],
-
-    [`CalculadoraShapley`],
-    [Ninguna: devuelve sus resultados como parámetros de salida.],
-    [`abrirRonda(r, unidades, focos, tau)`: guarda las unidades libres y los focos pendientes al abrirse la ronda $r$. \ `repartir(r, coalicion, foco, criterio, m)`: calcula el reparto igualitario, proporcional, Shapley exacto o Shapley con `m` permutaciones. \ `comprobarNucleo(r, pagos)`: aplica la Propiedad 2 a los pagos de todas las coaliciones de la ronda e indica si existe algún reparto estable. \ `comprobarNucleoInterno(r, coalicion, foco, pagos)`: comprueba la estabilidad interna de una coalición. \ `calcularGini(pagos)` y `calcularErrorShapley(r, coalicion, foco, pagos)`: miden el reparto de una coalición. \ `calcularOptimo(r)`: devuelve el valor óptimo de la ronda $r$. La usa `lanzador` al final de la ejecución, para no interferir en los tiempos medidos.],
-
-    [`Recolector`],
-    [Una propiedad por métrica, con su valor acumulado.],
-    [`registrar(evento, tau)`: acumula un evento ocurrido en el instante `tau`. \ `exportar(fichero)`: escribe un CSV con los totales de la ejecución, otro con una fila por evento y métrica, y otro con el perfil _anytime_ de cada búsqueda.],
-
-    [`Grabadora` (opcional)],
-    [`grabacion(Fase)`: indica si ya están anotados las unidades, los cierres y los datos de los focos.],
-    [`anotar(suceso)`: guarda un suceso de la zona; falla si no llega en orden. \ `escribirRepeticion(csv)`: añade la ejecución a la página HTML que reúne las grabadas.],
+    columns: (1.45fr, 0.85fr, 2fr),
+    stroke: lineas-grupo,
+    table.header[Operación][La invoca][Efecto],
+    fila-grupo(3)[`ZonaCatastrofe`],
+    [`programarFocos(n)`], [`lanzador`], [Sortea cuándo aparecen los $n$ focos.],
+    [`moverUnidad(i, destino)`], [Unidad], [Pone en camino a la unidad; falla si está averiada.],
+    [`avanzarTiempo(i)`], [Unidad], [Indica que la unidad ha terminado el instante.],
+    [`publicarCoalicion(t, coalicion)`], [`Tarea`], [Anuncia la coalición asignada al foco.],
+    [`liberarCoalicion(t)`], [`Tarea`], [Detiene a la coalición y la declara fallida.],
+    [`cerrarFoco(t, libera)`], [`Tarea`], [Retira el foco y libera a su coalición, si la tenía.],
+    [`consultarUnidades(ids)`], [`Tarea`], [Devuelve el instante y el estado de esas unidades.],
+    fila-grupo(3)[`Tarea`],
+    [`asignar(coalicion)`], [Quien forma la coalición], [Reserva el foco; falla si no está pendiente o ha vencido.],
+    [`atender(coalicion)`], [Líder], [Resuelve el foco si se cumplen la cobertura y el plazo.],
+    [`caducar(tau)`], [Zona], [Cierra el foco si su plazo ha vencido.],
+    [`anularAsignacion()`], [Zona], [Devuelve el foco a pendiente tras una avería.],
+    [`consultarPendiente(tau)`], [Zona], [Indica si el foco sigue pendiente y en plazo.],
+    fila-grupo(3)[`CalculadoraShapley`],
+    [`abrirRonda(r, unidades, focos, tau)`], [Centro o unidad libre], [Guarda la situación al abrirse la ronda.],
+    [`repartir(r, coalicion, foco, criterio, m)`], [Quien reparte], [Calcula los pagos; `m` son las permutaciones de Shapley aproximado.],
+    [`comprobarNucleo(r, pagos)`], [Quien reparte], [Aplica la Propiedad 2 e indica si existe un reparto estable.],
+    [`comprobarNucleoInterno(r, coalicion, foco, pagos)`], [Quien reparte], [Comprueba la estabilidad dentro de la coalición.],
+    [`calcularGini(pagos)`, \ `calcularErrorShapley(r, coalicion, foco, pagos)`], [Quien reparte], [Miden la equidad y el error de un reparto.],
+    [`calcularOptimo(r)`], [`lanzador`], [Calcula el óptimo de la ronda, al final de la ejecución para no interferir en los tiempos.],
+    fila-grupo(3)[`Recolector`],
+    [`registrar(evento, tau)`], [Todos], [Acumula un evento en las métricas.],
+    [`exportar(fichero)`], [`lanzador`], [Escribe los CSV de totales, de eventos y de perfiles _anytime_.],
+    fila-grupo(3)[`Grabadora` (opcional)],
+    [`anotar(suceso)`], [`observador`], [Guarda un suceso de la zona; falla si no llega en orden.],
+    [`escribirRepeticion(csv)`], [`lanzador`], [Añade la ejecución a la página HTML.],
   ),
-  caption: [Propiedades observables y operaciones de los artefactos.],
-) <tab-artefactos>
+  caption: [Operaciones de los artefactos. Quien reparte es el centro o, en la variante descentralizada, `lanzador`.],
+) <tab-operaciones>
 
 Tres aspectos afectan a la corrección:
 
@@ -319,7 +324,33 @@ El ciclo de vida de un foco es *pendiente* → *asignado* → *resuelto*. Un foc
 
 === Observables
 
-Las propiedades de la @tab-artefactos se publican en un orden fijo, para que ningún agente decida con información a medio actualizar (Anexo A).
+La @tab-observables recoge las propiedades observables. `CalculadoraShapley` no tiene ninguna, porque devuelve sus resultados como parámetros de salida.
+
+#figure(
+  table(
+    columns: (1.5fr, 2fr),
+    stroke: lineas-grupo,
+    table.header[Propiedad][Significado],
+    fila-grupo(2)[`ZonaCatastrofe`],
+    [`dimensiones(Ancho, Alto)`], [Tamaño de la cuadrícula.],
+    [`instante(Tau)`, `ronda(R, Tau)`], [Instante actual y última ronda abierta.],
+    [`unidad(I, Cap, X, Y, Vel)`, `averiada(I)`], [Datos y posición de cada unidad, y si está averiada.],
+    [`focos_por_aparecer(N)`, `foco_activo(T)`], [Focos que faltan por aparecer y focos sin cerrar.],
+    [`coalicion_asignada(R, T, C)`], [La coalición `C` atiende `T` desde la ronda `R`.],
+    [`coalicion_fallida(R, T, Averiadas)`], [Esa coalición se ha disuelto por una avería.],
+    [`cierre(T, Tau)`], [Instante en que se resuelve o caduca el foco.],
+    fila-grupo(2)[`Tarea`],
+    [`foco(T, Req, X, Y, Dl, W)`], [Requisitos, posición, plazo y valor del foco.],
+    [`estado(T, E)`], [Pendiente, asignado, resuelto o caducado.],
+    fila-grupo(2)[Otros artefactos],
+    [`Configuracion`], [Una por parámetro (@tab-parametros) y `variante`, o `error_config(M)` si alguno no es válido.],
+    [`Recolector`], [Una por métrica, con su valor acumulado.],
+    [`Grabadora`: `grabacion(Fase)`], [Qué datos de la ejecución están ya anotados.],
+  ),
+  caption: [Propiedades observables de los artefactos.],
+) <tab-observables>
+
+Las propiedades se publican en un orden fijo, para que ningún agente decida con información a medio actualizar (Anexo A).
 
 == Algoritmos de formación de coaliciones
 

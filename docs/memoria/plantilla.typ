@@ -30,6 +30,15 @@
   text(size: 11pt, cuerpo),
 )
 
+// ---------- Tablas agrupadas: filas con el nombre de cada grupo y solo líneas horizontales ----------
+#let lineas-grupo = (x: none, y: 0.5pt + luma(215))
+#let fila-grupo(columnas, cuerpo) = table.cell(
+  colspan: columnas,
+  fill: rgb("#fbf3f4"),
+  inset: (x: 5pt, y: 7pt),
+  text(weight: "bold", underline(offset: 2pt, cuerpo)),
+)
+
 // ---------- Justificación (prueba) ----------
 #let justificacion(cuerpo) = [_Justificación._ #cuerpo #h(1fr) $square$]
 
