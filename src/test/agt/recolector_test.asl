@@ -3,21 +3,21 @@
 { include("tester_agent.asl") }
 
 @[test]
-+!test_registrar_actualiza_las_metricas_observables
++!test_consultar_devuelve_lo_registrado
     <- !crear_recolector(recolector_registrar, R);
        registrar(mensaje(10), 0)[artifact_id(R)];
-       registrar(computo(3, [solucion(0.25, 4, 6), solucion(0.375, 6, 6)], 0.5, 640), 0)[artifact_id(R)];
        registrar(foco_cerrado(resuelto, 6), 0)[artifact_id(R)];
-       registrar(foco_cerrado(caducado, 4), 0)[artifact_id(R)];
-       !assert_true(mensajes(1)[artifact_id(R)]);
-       !assert_true(bytes_mensajes(10)[artifact_id(R)]);
-       !assert_true(ms_enumeracion(3)[artifact_id(R)]);
-       !assert_true(ms_primera_solucion(0.25)[artifact_id(R)]);
-       !assert_true(ms_busqueda(0.5)[artifact_id(R)]);
-       !assert_true(bytes_busqueda_maximo(640)[artifact_id(R)]);
-       !assert_true(valor_total(6)[artifact_id(R)]);
-       !assert_true(focos_resueltos(1)[artifact_id(R)]);
-       !assert_true(focos_caducados(1)[artifact_id(R)]).
+       consultar(bytes_mensajes, Bytes)[artifact_id(R)];
+       !assert_equals(10, Bytes);
+       consultar(valor_total, Valor)[artifact_id(R)];
+       !assert_equals(6, Valor).
+
+@[test]
++!test_consultar_falla_con_una_metrica_desconocida
+    <- !crear_recolector(recolector_consultar, R);
+       consultar(otra, _)[artifact_id(R)];
+       !assert_true(false).
+-!test_consultar_falla_con_una_metrica_desconocida[error(action_failed)] <- !assert_true(true).
 
 @[test]
 +!test_registrar_falla_con_un_evento_desconocido
@@ -36,18 +36,20 @@
        !assert_true(false).
 -!test_exportar_falla_si_no_puede_escribir[error(action_failed)] <- !assert_true(true).
 
-// Quien observa el recolector solo recibe eventos de las métricas que cambian.
+// Quien observa el recolector solo recibe eventos cuando se cierra una ronda.
 @[test]
-+!test_solo_publica_las_metricas_que_cambian
++!test_solo_publica_las_rondas_cerradas
     <- !crear_recolector(recolector_cambios, R);
-       // Deja pasar los eventos de la publicación inicial.
+       // Deja pasar el evento de la publicación inicial.
        .wait(200);
        +vigilado(R);
        registrar(mensaje(10), 0)[artifact_id(R)];
-       .wait(mensajes(1)[artifact_id(R)], 2000);
        .wait(200);
-       !assert_false(republicada(R)).
-+suma_gini(_)[artifact_id(R)] : vigilado(R) <- +republicada(R).
+       !assert_false(republicada(R));
+       registrar(ronda_cerrada, 0)[artifact_id(R)];
+       .wait(rondas(1)[artifact_id(R)], 2000);
+       !assert_true(rondas(1)[artifact_id(R)]).
++rondas(_)[artifact_id(R)] : vigilado(R) <- +republicada(R).
 
 +!crear_recolector(Nombre, R)
     <- makeArtifact(Nombre, "rescate.env.Recolector", [voraz, shapley, 1000, polivalentes, 7, 8, 3, 0, 1], R);

@@ -16,7 +16,9 @@
        !enviar(Yo, tell, aceptada(1, 2, t3, sanitario));
        // Las listas y los números con decimales se escriben completos (25 bytes): prueba([[u1,2.5],[u2,0]]).
        !enviar(Yo, tell, prueba([[u1, 2.5], [u2, 0]]));
-       .wait(mensajes(2), 2000);
-       !assert_true(bytes_mensajes(51));
+       consultar(mensajes, Mensajes);
+       !assert_equals(2, Mensajes);
+       consultar(bytes_mensajes, Bytes);
+       !assert_equals(51, Bytes);
        .wait(aceptada(1, 2, t3, sanitario), 2000);
        !assert_true(prueba([[u1, 2.5], [u2, 0]])).

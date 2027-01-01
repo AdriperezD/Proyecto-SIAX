@@ -22,7 +22,7 @@
        !lograr(t1, informar);
        !abandonar_coalicion(1, t1);
        .wait(not group(_, _, _), 2000);
-       !assert_true(obligaciones_incumplidas(0));
+       !comprobar_incumplidas(0);
        // Foco caducado mientras se interviene: solo se incumple intervenir.
        !formar(t2);
        !lograr(t2, desplazarse);
@@ -30,16 +30,20 @@
        +estado(t2, caducado);
        !abandonar_coalicion(1, t2);
        .wait(not group(_, _, _), 2000);
-       !assert_true(obligaciones_incumplidas(1));
+       !comprobar_incumplidas(1);
        // Coalición disuelta de camino porque se ha averiado: incumple desplazarse.
        .my_name(Yo);
        !formar(t3);
        !disolver_de_camino(t3, [Yo]);
-       !assert_true(obligaciones_incumplidas(2));
+       !comprobar_incumplidas(2);
        // Si la averiada es otra, no incumple nada aunque tampoco haya llegado.
        !formar(t4);
        !disolver_de_camino(t4, []);
-       !assert_true(obligaciones_incumplidas(2)).
+       !comprobar_incumplidas(2).
+
++!comprobar_incumplidas(N)
+    <- consultar(obligaciones_incumplidas, Incumplidas);
+       !assert_equals(N, Incumplidas).
 
 +!disolver_de_camino(T, Averiadas)
     <- .wait(obligation(_, _, done(_, desplazarse, _), vencido(_, _)), 2000);

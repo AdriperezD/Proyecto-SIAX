@@ -7,13 +7,15 @@ import java.util.Map;
 
 import cartago.Artifact;
 import cartago.OPERATION;
+import cartago.OpFeedbackParam;
 import jason.asSyntax.ASSyntax;
 import jason.asSyntax.parser.ParseException;
 
 /**
- * Recolector de las métricas de una ejecución. Publica cada una como una propiedad observable con su
- * nombre, por ejemplo {@code valor_total(V)}, y al terminar exporta un CSV con los totales, otro con lo que ha aportado
- * cada evento y otro con el perfil <em>anytime</em> de cada formación de coaliciones.
+ * Recolector de las métricas de una ejecución. Solo publica {@code rondas(N)}, el número de rondas cerradas, porque es
+ * la única a cuyos cambios se reacciona; las demás se leen con {@link #consultar}. Al terminar exporta un CSV con los
+ * totales, otro con lo que ha aportado cada evento y otro con el perfil <em>anytime</em> de cada formación de
+ * coaliciones.
  */
 public class Recolector extends Artifact {
 
@@ -32,7 +34,7 @@ public class Recolector extends Artifact {
         configuracion.put("focos", focos);
         configuracion.put("fallos", fallos);
         configuracion.put("holgura", holgura);
-        metricas.valores().forEach(this::defineObsProperty);
+        defineObsProperty(Metricas.RONDAS, metricas.valores().get(Metricas.RONDAS));
     }
 
     /**
@@ -47,13 +49,21 @@ public class Recolector extends Artifact {
         } catch (ParseException | IllegalArgumentException e) {
             failed("evento no válido: " + evento + ": " + e.getMessage());
         }
-        // Solo se publica lo que cambia: cada actualización es un evento para todos los que observan el
-        // recolector, y con muchos mensajes publicarlas todas retrasa al lanzador.
-        metricas.valores().forEach((metrica, valor) -> {
-            if (!valor.equals(getObsProperty(metrica).getValue())) {
-                getObsProperty(metrica).updateValue(valor);
-            }
-        });
+        // Actualizarla sin que cambie también sería un evento para quien observa el recolector.
+        Double rondas = metricas.valores().get(Metricas.RONDAS);
+        if (!rondas.equals(getObsProperty(Metricas.RONDAS).getValue())) {
+            getObsProperty(Metricas.RONDAS).updateValue(rondas);
+        }
+    }
+
+    /** Devuelve el valor acumulado de una métrica. Falla si no existe. */
+    @OPERATION
+    void consultar(String metrica, OpFeedbackParam<Double> valor) {
+        Double acumulado = metricas.valores().get(metrica);
+        if (acumulado == null) {
+            failed("métrica desconocida: " + metrica);
+        }
+        valor.set(acumulado);
     }
 
     /**
