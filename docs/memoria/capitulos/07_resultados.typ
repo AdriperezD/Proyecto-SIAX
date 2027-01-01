@@ -244,7 +244,13 @@ La ventaja teórica de IDP se da frente a la enumeración de todas las particion
 
 *H2 no se confirma* con ninguna de las dos versiones: ambas necesitan de media más del 70 % del tiempo para alcanzar el 90 % del óptimo. IP adaptado sí es preferible en un dominio con plazos, pero por un motivo distinto del que supone la hipótesis: obtiene el óptimo en milisegundos, no una buena solución mucho antes de terminar.
 
-H2 mide el tiempo en relación con el total del propio algoritmo, así que penaliza a los que terminan pronto. En instancias más grandes, en las que la búsqueda pesara más que la preparación, el resultado podría ser distinto.
+La hipótesis supone una búsqueda larga que mejora poco a poco, y aquí casi nunca la hay:
+
+- *En IP adaptado, casi todo el tiempo es preparación*, como se ha visto en el análisis. En parte se debe a nuestra implementación, que procesa todas las coaliciones minimales antes de dar una solución.
+- *La calidad avanza a saltos.* La primera solución de IP adaptado atiende un solo foco, y hay pocos en cada ronda. Si lo óptimo es atender uno de valor 10 y otro de valor 5, se pasa del 67 % al 100 % sin nada intermedio, por lo que alcanzar el 90 % suele exigir encontrar casi el óptimo. Esa primera solución solo llega al 90 % en el 59 %, el 49 % y el 35 % de las rondas con 8, 15 y 25 unidades.
+- *En IP original, la cota orienta mal la búsqueda.* En el 10 % de rondas más largas con 15 unidades, la primera solución aparece al 0,1 % del tiempo, pero el 90 % del óptimo no se alcanza hasta el 34 % (medianas). Aunque la búsqueda es larga, tampoco se cumple H2.
+
+Además, H2 mide el tiempo en relación con el total del propio algoritmo, así que penaliza a los que terminan pronto. El resultado se refiere a estas implementaciones y a estos escenarios, no a los algoritmos _anytime_ en general. Con más focos por ronda y una búsqueda que pesara más que la preparación, podría ser distinto.
 
 === Contraste de H3
 

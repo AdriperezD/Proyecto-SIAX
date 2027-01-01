@@ -7,7 +7,7 @@
 - *La comparación es justa.* Todas las estrategias parten de las mismas coaliciones minimales y de la misma comprobación de factibilidad, y se enfrentan a los mismos escenarios. Ninguna tiene ventaja por los datos que recibe.
 - *Los resultados se pueden repetir.* Todo el azar depende de una semilla y el resultado no depende del orden en que se ejecutan los agentes. Los datos y los comandos están en el repositorio (Anexo C).
 - *La calidad se mide respecto al óptimo real de cada ronda.* Lo calcula una búsqueda independiente de las estrategias, que ha terminado en todas las rondas, también con 25 unidades.
-- *Los resultados negativos se explican.* Ninguna de las tres hipótesis se confirma, pero en cada caso se identifica la causa: el papel de las coaliciones minimales en H1, el peso de la preparación en H2 y la competencia externa en H3.
+- *Los resultados negativos se explican.* Ninguna de las tres hipótesis se confirma, pero en cada caso se identifica la causa: el papel de las coaliciones minimales en H1, el peso de la preparación y los pocos focos por ronda en H2 y la competencia externa en H3.
 
 == Debilidades
 
