@@ -57,3 +57,4 @@
 #include "capitulos/B_diagramas.typ"
 #include "capitulos/C_experimentos.typ"
 #include "capitulos/D_manual.typ"
+#include "capitulos/E_uso_ia.typ"
