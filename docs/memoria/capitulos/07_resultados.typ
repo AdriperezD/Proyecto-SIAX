@@ -236,7 +236,7 @@ Donde más se nota la ventaja de Shapley es dentro de la coalición. Con unidade
 *H1 no se confirma.*
 
 - *Tiempo:* IDP adaptado es más rápido que la exhaustiva con 15 unidades, pero unas 3 veces y no varios órdenes de magnitud. IDP original no la mejora con ningún tamaño.
-- *Memoria:* IDP necesita mucha más que la exhaustiva, como predice la teoría, pero en estos tamaños lo detiene antes el tiempo.
+- *Memoria:* IDP necesita mucha más que la exhaustiva, como predice la teoría, pero no se puede afirmar que lo limite antes que el tiempo. A IDP adaptado lo detiene el tiempo en las 5 ejecuciones que no termina. Con las versiones originales de IDP e IP y 25 unidades ocurren ambas cosas: de las 40 ejecuciones, 26 superan el límite de tiempo y 14, el máximo de 26 jugadores, que se fija para acotar la memoria que ocupa la tabla.
 
 La ventaja teórica de IDP se da frente a la enumeración de todas las particiones, cuyo número crece según la @eq-bell. Aquí, la Propiedad 1 reduce también el trabajo de la exhaustiva, que solo combina coaliciones minimales. Además, IDP adaptado no es el algoritmo de Rahwan y Jennings, sino otra programación dinámica, por lo que su resultado no se puede extender a IDP en general.
 
