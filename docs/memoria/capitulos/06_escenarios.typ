@@ -61,7 +61,7 @@ IDP e IP tienen tres versiones (@tab-versiones). Las dos hipótesis se contrasta
 
 Los tiempos y la memoria se miden aparte, con 15 focos y una sola ejecución a la vez, para que las ejecuciones no compitan por el procesador: con 8 unidades y las cuatro estrategias, y con 25 unidades. La exhaustiva con 15 unidades y las versiones de IDP e IP también se ejecutan así. Se resumen con la mediana y el máximo, porque unas pocas ejecuciones concentran la mayor parte y la media no representa a ninguna.
 
-Las ejecuciones que superan el límite no tienen métricas. Como suelen ser las de los escenarios más difíciles, la media de las que terminan no es comparable con la de las demás estrategias. Por eso se indica cuántas han terminado, y las comparaciones usan solo las semillas que ambas estrategias han completado.
+Las ejecuciones que superan el límite no tienen métricas. Como suelen ser las de los escenarios más difíciles, la media de las que terminan no es comparable con la de las demás estrategias. Por eso se indica cuántas han terminado, y las comparaciones usan solo las semillas completadas por ambas.
 
 === Métricas
 
@@ -85,7 +85,7 @@ Se comparan la exhaustiva, la voraz, Contract Net y la aleatoria con las mismas 
 
 === Métricas
 
-Porcentaje del valor total que se consigue, porcentaje de focos resueltos en plazo y obligaciones incumplidas.
+Porcentaje del valor conseguido, porcentaje de focos resueltos en plazo y obligaciones incumplidas.
 
 == Escenario 3: estabilidad del reparto <sec-escenario-h3>
 

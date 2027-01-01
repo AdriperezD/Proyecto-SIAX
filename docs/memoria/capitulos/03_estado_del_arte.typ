@@ -56,6 +56,7 @@ La @tab-comparativa resume la revisión. Cada fila es un trabajo o familia de tr
     table.hline(stroke: 1.2pt + luma(120)),
     [*Este trabajo*], [*Sí*], [*Sí*], [*Sí*], [*Sí*], [*Exhaustiva, IDP, IP _anytime_, voraz, Contract Net y aleatoria*],
   ),
+  placement: auto,
   caption: [Aspectos del problema tratados por cada trabajo revisado.],
 ) <tab-comparativa>
 
