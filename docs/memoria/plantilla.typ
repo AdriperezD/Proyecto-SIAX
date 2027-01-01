@@ -20,7 +20,8 @@
 #let CS = $C S$
 
 // ---------- Recuadro de ejemplo (fondo gris) ----------
-#let ejemplo(cuerpo) = block(
+#let ejemplo(partible: true, cuerpo) = block(
+  breakable: partible,
   fill: luma(244),
   inset: (x: 9pt, y: 8pt),
   radius: 3pt,

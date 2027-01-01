@@ -1,5 +1,8 @@
 #import "../plantilla.typ": *
 
+// Los fragmentos de código de este capítulo son cortos: no se parten entre páginas.
+#let ejemplo = ejemplo.with(partible: false)
+
 = Diseño de la implementación <cap-implementacion>
 
 Este capítulo describe cómo se ha llevado a código el diseño del Capítulo IV. Los detalles menos necesarios para seguirlo están en el Anexo A.
@@ -69,6 +72,10 @@ Los artefactos se crean en el workspace `zona`. `ZonaCatastrofe`, `CalculadoraSh
 
 La zona es una cuadrícula de $20 times 20$ casillas en la que las unidades y los focos se generan a partir de la semilla de la ejecución, con los rangos de la @tab-generacion. Las unidades, los focos y el calendario de apariciones usan secuencias aleatorias distintas. Por eso los focos y sus instantes de aparición no cambian al variar el número de unidades ni la estrategia. No se garantiza que exista una coalición factible para cada foco.
 
+El tiempo es discreto y lo gobierna la zona. Cada unidad invoca `avanzarTiempo` cuando ha terminado sus acciones en el instante actual, y solo cuando lo han hecho todas se abre una ronda o se pasa al instante siguiente. Esta barrera tiene dos consecuencias. La primera es que el resultado no depende del orden en que la plataforma ejecute los agentes. La segunda es que el tiempo de cómputo de los algoritmos no consume tiempo de simulación: se mide por separado y no hace vencer plazos.
+
+Las unidades se mueven en cada instante según su velocidad. Como los plazos son enteros, observar la llegada en el primer instante entero posterior no altera si se cumple la @eq-llegada. La avería se sortea al salir, con la probabilidad `fallos`, y el resultado no depende del orden en que salen las unidades. El Anexo A detalla el orden de los cambios en cada instante y el sorteo.
+
 #figure(
   table(
     columns: (1.6fr, 1.6fr),
@@ -85,10 +92,6 @@ La zona es una cuadrícula de $20 times 20$ casillas en la que las unidades y lo
   ),
   caption: [Rangos con los que se generan las unidades y los focos.],
 ) <tab-generacion>
-
-El tiempo es discreto y lo gobierna la zona. Cada unidad invoca `avanzarTiempo` cuando ha terminado sus acciones en el instante actual, y solo cuando lo han hecho todas se abre una ronda o se pasa al instante siguiente. Esta barrera tiene dos consecuencias. La primera es que el resultado no depende del orden en que la plataforma ejecute los agentes. La segunda es que el tiempo de cómputo de los algoritmos no consume tiempo de simulación: se mide por separado y no hace vencer plazos.
-
-Las unidades se mueven en cada instante según su velocidad. Como los plazos son enteros, observar la llegada en el primer instante entero posterior no altera si se cumple la @eq-llegada. La avería se sortea al salir, con la probabilidad `fallos`, y el resultado no depende del orden en que salen las unidades. El Anexo A detalla el orden de los cambios en cada instante y el sorteo.
 
 == Modelo de agentes
 
@@ -112,7 +115,7 @@ La mayoría de las creencias de los agentes no se escriben en su código, sino q
   caption: [Creencias propias de cada agente.],
 ) <tab-creencias>
 
-Las condiciones que se consultan con frecuencia se expresan como reglas. Por ejemplo, una unidad está ocupada mientras forme parte de una coalición vigente, es decir, que todavía tiene que atender su foco:
+#block(sticky: true)[Las condiciones que se consultan con frecuencia se expresan como reglas. Por ejemplo, una unidad está ocupada mientras forme parte de una coalición vigente, es decir, que todavía tiene que atender su foco:]
 
 #ejemplo[
 ```
@@ -183,7 +186,7 @@ Los agentes reaccionan sobre todo a cambios en las propiedades observables, incl
 
 #figure(
   table(
-    columns: (1.15fr, 1.1fr, 1.75fr),
+    columns: (1.2fr, 1.1fr, 2.3fr),
     table.header[Evento][Agente][Reacción],
     [`+ronda(R, Tau)`], [Unidad], [Si está libre, se ofrece; si está ocupada o averiada, termina el instante.],
     [`+ronda(R, Tau)`], [`centro_coordinacion`], [Atiende la ronda.],
@@ -276,44 +279,6 @@ La @tab-responsabilidades recoge la responsabilidad de cada artefacto. La lógic
 
 La @tab-operaciones enumera las operaciones e indica quién las invoca. Las que invoca la zona o una tarea son operaciones enlazadas.
 
-// La tabla puede ocupar más de una página.
-#show figure.where(label: <tab-operaciones>): set block(breakable: true)
-#figure(
-  table(
-    columns: (1.45fr, 0.85fr, 2fr),
-    stroke: lineas-grupo,
-    table.header[Operación][La invoca][Efecto],
-    fila-grupo(3)[`ZonaCatastrofe`],
-    [`programarFocos(n)`], [`lanzador`], [Sortea cuándo aparecen los $n$ focos.],
-    [`moverUnidad(i, destino)`], [Unidad], [Pone en camino a la unidad; falla si está averiada.],
-    [`avanzarTiempo(i)`], [Unidad], [Indica que la unidad ha terminado el instante.],
-    [`publicarCoalicion(t, coalicion)`], [`Tarea`], [Anuncia la coalición asignada al foco.],
-    [`liberarCoalicion(t)`], [`Tarea`], [Detiene a la coalición y la declara fallida.],
-    [`cerrarFoco(t, libera)`], [`Tarea`], [Retira el foco y libera a su coalición, si la tenía.],
-    [`consultarUnidades(ids)`], [`Tarea`], [Devuelve el instante y el estado de esas unidades.],
-    fila-grupo(3)[`Tarea`],
-    [`asignar(coalicion)`], [Quien forma la coalición], [Reserva el foco; falla si no está pendiente o ha vencido.],
-    [`atender(coalicion)`], [Líder], [Resuelve el foco si se cumplen la cobertura y el plazo.],
-    [`caducar(tau)`], [Zona], [Cierra el foco si su plazo ha vencido.],
-    [`anularAsignacion()`], [Zona], [Devuelve el foco a pendiente tras una avería.],
-    [`consultarPendiente(tau)`], [Zona], [Indica si el foco sigue pendiente y en plazo.],
-    fila-grupo(3)[`CalculadoraShapley`],
-    [`abrirRonda(r, unidades, focos, tau)`], [Centro o unidad libre], [Guarda la situación al abrirse la ronda.],
-    [`repartir(r, coalicion, foco, criterio, m)`], [Quien reparte], [Calcula los pagos; `m` son las permutaciones de Shapley aproximado.],
-    [`comprobarNucleo(r, pagos)`], [Quien reparte], [Aplica la Propiedad 2 e indica si existe un reparto estable.],
-    [`comprobarNucleoInterno(r, coalicion, foco, pagos)`], [Quien reparte], [Comprueba la estabilidad dentro de la coalición.],
-    [`calcularGini(pagos)`, \ `calcularErrorShapley(r, coalicion, foco, pagos)`], [Quien reparte], [Miden la equidad y el error de un reparto.],
-    [`calcularOptimo(r)`], [`lanzador`], [Calcula el óptimo de la ronda, al final de la ejecución para no interferir en los tiempos.],
-    fila-grupo(3)[`Recolector`],
-    [`registrar(evento, tau)`], [Todos], [Acumula un evento en las métricas.],
-    [`exportar(fichero)`], [`lanzador`], [Escribe los CSV de totales, de eventos y de perfiles _anytime_.],
-    fila-grupo(3)[`Grabadora` (opcional)],
-    [`anotar(suceso)`], [`observador`], [Guarda un suceso de la zona; falla si no llega en orden.],
-    [`escribirRepeticion(csv)`], [`lanzador`], [Añade la ejecución a la página HTML.],
-  ),
-  caption: [Operaciones de los artefactos. Quien reparte es el centro o, en la variante descentralizada, `lanzador`.],
-) <tab-operaciones>
-
 Tres aspectos afectan a la corrección:
 
 - *Exclusión.* CArtAgO ejecuta las operaciones de un artefacto de forma atómica, salvo cuando una de ellas espera a otro artefacto. `asignar` consulta primero a la zona y solo después comprueba que el foco siga pendiente y cambia su estado, sin esperas entre ambos pasos. Por eso un foco no puede quedar asignado a dos coaliciones.
@@ -321,6 +286,42 @@ Tres aspectos afectan a la corrección:
 - *Fallo explícito.* Una operación invocada en un estado no válido falla y activa el plan de fallo del agente. No hay correcciones silenciosas.
 
 El ciclo de vida de un foco es *pendiente* → *asignado* → *resuelto*. Un foco pendiente o asignado pasa a *caducado* si vence su plazo, y uno asignado vuelve a pendiente si se avería algún miembro de su coalición.
+
+#figure(
+  table(
+    columns: (1.4fr, 0.75fr, 2fr),
+    stroke: lineas-grupo,
+    table.header[Operación][La invoca][Efecto],
+    fila-grupo(3)[`ZonaCatastrofe`],
+    [`programarFocos(n)`], [`lanzador`], [Sortea cuándo aparecen los $n$ focos.],
+    [`moverUnidad(i, destino)`], [Unidad], [Pone en camino a la unidad, si no está averiada.],
+    [`avanzarTiempo(i)`], [Unidad], [La unidad ha terminado el instante.],
+    [`publicarCoalicion(t, coalicion)`], [`Tarea`], [Anuncia la coalición asignada al foco.],
+    [`liberarCoalicion(t)`], [`Tarea`], [Detiene a la coalición y la declara fallida.],
+    [`cerrarFoco(t, libera)`], [`Tarea`], [Retira el foco y libera a su coalición.],
+    [`consultarUnidades(ids)`], [`Tarea`], [Devuelve el instante y su estado.],
+    fila-grupo(3)[`Tarea`],
+    [`asignar(coalicion)`], [Quien la forma], [Reserva el foco, si está pendiente y en plazo.],
+    [`atender(coalicion)`], [Líder], [Resuelve el foco, si cumple cobertura y plazo.],
+    [`caducar(tau)`], [Zona], [Cierra el foco si su plazo ha vencido.],
+    [`anularAsignacion()`], [Zona], [Devuelve el foco a pendiente tras una avería.],
+    [`consultarPendiente(tau)`], [Zona], [Indica si el foco sigue pendiente y en plazo.],
+    fila-grupo(3)[`CalculadoraShapley`],
+    [`abrirRonda(r, unidades, focos, tau)`], [Centro o unidad libre], [Guarda la situación al abrirse la ronda.],
+    [`repartir(r, coalicion, foco, criterio, m)`], [Quien reparte], [Calcula los pagos; `m` son las permutaciones de Shapley aproximado.],
+    [`comprobarNucleo(r, pagos)`], [Quien reparte], [Aplica la Propiedad 2 y busca un reparto estable.],
+    [`comprobarNucleoInterno(r, coalicion, foco, pagos)`], [Quien reparte], [Comprueba la estabilidad dentro de la coalición.],
+    [`calcularGini(pagos)`, \ `calcularErrorShapley(r, coalicion, foco, pagos)`], [Quien reparte], [Miden la equidad y el error de un reparto.],
+    [`calcularOptimo(r)`], [`lanzador`], [Calcula el óptimo de la ronda, tras la simulación.],
+    fila-grupo(3)[`Recolector`],
+    [`registrar(evento, tau)`], [Todos], [Acumula un evento en las métricas.],
+    [`exportar(fichero)`], [`lanzador`], [Escribe los CSV de la ejecución (Anexo D).],
+    fila-grupo(3)[`Grabadora` (opcional)],
+    [`anotar(suceso)`], [`observador`], [Guarda un suceso de la zona, en orden.],
+    [`escribirRepeticion(csv)`], [`lanzador`], [Añade la ejecución a la página HTML.],
+  ),
+  caption: [Operaciones de los artefactos. Quien reparte es el centro o, en la variante descentralizada, `lanzador`.],
+) <tab-operaciones>
 
 === Observables
 
@@ -420,7 +421,7 @@ La implementación se comprueba en dos niveles, cuyo contenido se detalla en el 
 
 == Correspondencia entre el modelo y el código
 
-La @tab-trazabilidad resume dónde se implementa cada elemento del modelo formal. Los comentarios del código citan las principales ecuaciones y propiedades por su nombre en esta memoria.
+#block(sticky: true)[La @tab-trazabilidad resume dónde se implementa cada elemento del modelo formal. Los comentarios del código citan las principales ecuaciones y propiedades por su nombre en esta memoria.]
 
 #figure(
   table(
