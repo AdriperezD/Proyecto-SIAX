@@ -1,6 +1,6 @@
 #import "../plantilla.typ": *
 
-= Fundamentación técnica <cap-fundamentacion>
+= Fundamentación teórica <cap-fundamentacion>
 
 == Encuadre en el área de _MAS Foundations_
 

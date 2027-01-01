@@ -14,10 +14,10 @@
 #portada(
   titulo: "COALICIONES DE RESCATE",
   subtitulo: [Sistema Multiagente para la respuesta a una catástrofe urbana \ mediante la formación de coaliciones de equipos de rescate],
-  asignatura: [Proyecto de Sistemas basados en agentes, 4º curso de GRIA \ Curso académico 2026-2027],
+  asignatura: [Sistemas Basados en Agentes, 4º curso de GRIA \ Curso académico 2026-2027],
   coordinador: [Gabriel Macías Santiago],
   miembros: [Adrián Pérez Domínguez, David Rodríguez Dagas y Gabriel Macías Santiago],
-  fecha: [Fecha de entrega: 4 de enero],
+  fecha: [Fecha de entrega: 4 de enero de 2027],
 )
 
 #set page(numbering: "1")
